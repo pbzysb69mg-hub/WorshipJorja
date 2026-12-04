@@ -62,27 +62,61 @@
         .page-header { text-align: center; margin-bottom: 3rem; }
         .page-header h2 { font-size: 3rem; font-weight: 800; margin-bottom: 0.5rem; font-family: 'Space Grotesk', sans-serif; letter-spacing: -2px; }
         .page-header p { color: #ff9ed2; font-size: 1.15rem; }
-        .goon-chamber { background: #0a0014; border: 1px solid rgba(255, 105, 180, 0.2); border-radius: 24px; padding: 2.5rem; margin-bottom: 2rem; position: relative; overflow: hidden; }
+
+        #goon.section { padding-top: 0; }
+        #goon .container { padding: 0.45rem 1.5rem 1.5rem; }
+        #goon .page-header { margin-bottom: 0.6rem; }
+        #goon .page-header h2 { font-size: 1.7rem; margin-bottom: 0.1rem; letter-spacing: -1px; }
+        #goon .page-header p { font-size: 0.9rem; }
+
+        .goon-chamber { background: #0a0014; border: 1px solid rgba(255, 105, 180, 0.2); border-radius: 24px; padding: 1.15rem; margin-bottom: 0.85rem; position: relative; overflow: hidden; }
         .goon-chamber::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,0,170,0.06) 0%, transparent 70%); animation: pulse-bg 8s ease infinite; pointer-events: none; }
         @keyframes pulse-bg { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
-        .chamber-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
-        .intensity-controls { display: flex; gap: 8px; flex-wrap: wrap; }
-        .intensity-btn { padding: 8px 20px; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #ccc; font-size: 0.85rem; cursor: pointer; transition: all 0.2s ease; }
-        .intensity-btn.active { background: var(--hot-pink); color: white; border-color: var(--hot-pink); box-shadow: 0 0 15px rgba(255,0,170,0.5); }
-        .timer-display { font-size: 4.5rem; font-weight: 800; font-family: 'Space Grotesk', sans-serif; text-align: center; margin: 1.5rem 0; letter-spacing: -4px; color: #fff; text-shadow: 0 0 30px rgba(255, 0, 170, 0.6); }
-        .timer-controls { display: flex; justify-content: center; gap: 12px; margin-bottom: 2rem; flex-wrap: wrap; }
-        .chamber-main { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2rem; align-items: start; }
-        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
-        .metric-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,105,180,0.15); border-radius: 16px; padding: 1.25rem; text-align: center; }
-        .metric-value { font-size: 2.25rem; font-weight: 800; font-family: 'Space Grotesk', sans-serif; color: var(--pink); display: inline-block; transition: transform 0.28s, color 0.28s; }
-        .metric-label { font-size: 0.85rem; color: #aaa; margin-top: 4px; }
-        .brain-melt { margin: 2rem 0; }
-        .melt-bar { height: 14px; background: rgba(255,255,255,0.1); border-radius: 9999px; overflow: hidden; position: relative; }
+
+        .chamber-stage { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(280px, 1fr); gap: 1.15rem; align-items: stretch; overflow: hidden; height: calc(100vh - 210px); max-height: calc(100vh - 210px); height: calc(100svh - 210px); max-height: calc(100svh - 210px); }
+        .chamber-video-wrap { position: relative; background: #000; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,105,180,0.25); display: flex; flex-direction: column; min-height: 0; max-height: 100%; box-shadow: 0 0 28px rgba(255,0,170,0.18); }
+        .chamber-video-label { position: absolute; top: 0; left: 0; right: 0; z-index: 2; padding: 7px 12px; background: linear-gradient(to bottom, rgba(5,0,10,0.85), transparent); font-size: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+        .chamber-video-label span:first-child { color: #ff9ed2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chamber-video-dur { font-size: 0.7rem; opacity: 0.65; flex-shrink: 0; }
+        #goonTeaseVideo { display: block; width: 100%; height: 100%; max-height: 100%; object-fit: contain; background: #000; cursor: pointer; flex: 1; min-height: 0; }
+        .chamber-video-hint { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 8px 10px 7px; text-align: center; font-size: 0.72rem; color: #ddd; background: linear-gradient(to top, rgba(5,0,10,0.8), transparent); pointer-events: none; }
+
+        .chamber-controls { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.85rem; min-width: 0; }
+        .chamber-timer-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+        .chamber-timer-block { text-align: left; flex: 1 1 auto; }
+        .session-label { font-size: 0.72rem; color: #888; letter-spacing: 0.12em; }
+        .timer-display { font-size: 3.2rem; font-weight: 800; font-family: 'Space Grotesk', sans-serif; text-align: left; margin: 0; letter-spacing: -3px; color: #fff; text-shadow: 0 0 30px rgba(255, 0, 170, 0.6); line-height: 1; }
+        .timer-controls { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+        #goon .timer-controls .btn { padding: 10px 18px; font-size: 0.88rem; min-height: 44px; }
+
+        .metrics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin: 0; }
+        .metric-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,105,180,0.15); border-radius: 14px; padding: 0.7rem 0.8rem 0.8rem; text-align: center; }
+        .metric-value { font-size: 1.85rem; font-weight: 800; font-family: 'Space Grotesk', sans-serif; color: var(--pink); display: inline-block; transition: transform 0.28s, color 0.28s; line-height: 1.1; }
+        .metric-label { font-size: 0.72rem; color: #aaa; margin-top: 2px; letter-spacing: 0.08em; }
+        .brain-melt { margin: 0.4rem 0 0; }
+        .melt-bar { height: 10px; background: rgba(255,255,255,0.1); border-radius: 9999px; overflow: hidden; position: relative; }
         .melt-fill { height: 100%; background: linear-gradient(90deg, #ff69b4, #ff00aa); transition: width 0.4s cubic-bezier(0.23, 1, 0.32, 1); box-shadow: 0 0 20px #ff00aa; }
-        .mantra-display { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,105,180,0.3); border-radius: 16px; padding: 1.75rem 2rem; text-align: center; min-height: 92px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; font-weight: 600; color: #ff9ed2; position: relative; }
+
+        .chamber-primary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .chamber-action-btn { border: none; border-radius: 9999px; min-height: 52px; padding: 12px 14px; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.03em; cursor: pointer; color: #fff; font-family: 'Space Grotesk', sans-serif; }
+        .chamber-action-edge { background: linear-gradient(135deg, var(--hot-pink), #ff1493); box-shadow: 0 6px 20px rgba(255, 0, 170, 0.45); }
+        .chamber-action-melt { background: transparent; color: #fff; border: 2px solid #fff; }
+        .chamber-action-edge:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(255, 0, 170, 0.6); }
+        .chamber-action-melt:hover { background: rgba(255,255,255,0.1); }
+
+        .chamber-secondary { position: relative; z-index: 1; margin-top: 1.15rem; padding-top: 1.05rem; border-top: 1px solid rgba(255,105,180,0.18); }
+        .chamber-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.6rem; }
+        .intensity-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+        .intensity-btn { padding: 8px 18px; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #ccc; font-size: 0.85rem; cursor: pointer; transition: all 0.2s ease; }
+        .intensity-btn.active { background: var(--hot-pink); color: white; border-color: var(--hot-pink); box-shadow: 0 0 15px rgba(255,0,170,0.5); }
+        .chamber-mantra { margin: 0.9rem 0 1rem; }
+        .mantra-kicker { font-size: 0.72rem; text-align: center; color: #888; margin-bottom: 6px; letter-spacing: 1px; }
+        .mantra-display { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,105,180,0.3); border-radius: 16px; padding: 1rem 1.25rem; text-align: center; min-height: 64px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 600; color: #ff9ed2; position: relative; }
         .quick-tributes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
         .tribute-pill { background: rgba(255,105,180,0.1); border: 1px solid rgba(255,105,180,0.3); color: #fff; padding: 10px 22px; border-radius: 9999px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; font-size: 0.95rem; }
         .tribute-pill:hover { background: var(--hot-pink); transform: scale(1.05); box-shadow: 0 0 20px rgba(255,0,170,0.5); }
+        .chamber-shortcuts-hint { text-align: center; color: #777; font-size: 0.85rem; }
+
         .confetti { position: fixed; z-index: 9999; pointer-events: none; animation: confetti-fall 3.2s linear forwards; }
         @keyframes confetti-fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
 
@@ -91,10 +125,30 @@
             .nav-links.show { display: flex; }
             .hamburger { display: block; }
             .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-            .timer-display { font-size: 3.2rem; }
-            .goon-chamber { padding: 1.25rem; }
-            .chamber-main { grid-template-columns: 1fr; }
             .page-header h2 { font-size: 2.2rem; }
+
+            #goon .container { padding: 0.35rem 0.7rem 1.25rem; }
+            #goon .page-header { margin-bottom: 0.3rem; }
+            #goon .page-header h2 { font-size: 1.15rem; letter-spacing: 0; }
+            #goon .page-header p { display: none; }
+            .goon-chamber { padding: 0.55rem; border-radius: 16px; margin-bottom: 0.6rem; }
+            .chamber-stage { display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; height: auto; max-height: none; }
+            .chamber-video-wrap { height: 38vh; max-height: 38vh; height: 38svh; max-height: 38svh; flex-shrink: 0; }
+            #goonTeaseVideo { min-height: 0; height: 100%; max-height: 100%; object-fit: cover; }
+            .chamber-video-label { font-size: 0.65rem; padding: 6px 10px; }
+            .chamber-video-hint { font-size: 0.65rem; padding: 6px 8px; }
+
+            .chamber-controls { position: sticky; bottom: 0; z-index: 30; gap: 0.5rem; padding: 0.65rem 0.7rem calc(0.7rem + env(safe-area-inset-bottom, 0px)); background: rgba(10, 0, 20, 0.94); border: 1px solid rgba(255,105,180,0.35); border-radius: 16px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 -8px 28px rgba(5,0,10,0.45); }
+            .chamber-timer-row { flex-wrap: nowrap; gap: 0.45rem; }
+            .timer-display { font-size: 1.85rem; letter-spacing: -1px; }
+            #goon .timer-controls .btn { padding: 8px 12px; font-size: 0.78rem; min-height: 44px; }
+            .metrics-grid { gap: 0.45rem; }
+            .metric-card { padding: 0.4rem 0.5rem 0.5rem; border-radius: 12px; }
+            .metric-value { font-size: 1.35rem; }
+            .melt-bar { height: 8px; }
+            .chamber-action-btn { min-height: 48px; padding: 11px 8px; font-size: 0.82rem; }
+            .chamber-secondary { margin-top: 0.85rem; padding-top: 0.85rem; }
+            .mantra-display { min-height: 56px; padding: 0.8rem 1rem; font-size: 1rem; }
         }
     </style>
 </head>
@@ -146,35 +200,35 @@
             </div>
 
             <div class="goon-chamber glass">
-                <div class="chamber-header">
-                    <div>
-                        <span style="font-size:0.9rem; color:#ff9ed2;">INTENSITY LEVEL</span>
+                <div class="chamber-stage">
+                    <div class="chamber-video-wrap">
+                        <div class="chamber-video-label">
+                            <span>🔥 VIRAL TEASE — SCOUSE SUPREMACY (78 likes)</span>
+                            <span class="chamber-video-dur">15s</span>
+                        </div>
+                        <video id="goonTeaseVideo" muted loop playsinline>
+                            <source src="https://video.twimg.com/amplify_video/2072054474596552704/vid/avc1/1080x1920/YFb9XjgqfeJbkSUC.mp4" type="video/mp4">
+                            <source src="https://files.catbox.moe/jv8vol.mp4" type="video/mp4">
+                        </video>
+                        <div class="chamber-video-hint">Watch Princess while you edge • Click to unmute</div>
                     </div>
-                    <div class="intensity-controls">
-                        <button class="intensity-btn active" data-level="1" onclick="setIntensity(1)">SOFT</button>
-                        <button class="intensity-btn" data-level="2" onclick="setIntensity(2)">MEDIUM</button>
-                        <button class="intensity-btn" data-level="3" onclick="setIntensity(3)">HARD</button>
-                        <button class="intensity-btn" data-level="4" onclick="setIntensity(4)">BRAINDEAD</button>
-                    </div>
-                </div>
 
-                <div class="chamber-main">
-                    <div>
-                        <div style="text-align:center;">
-                            <div style="font-size:0.85rem; color:#888; margin-bottom:4px;">SESSION ELAPSED</div>
-                            <div id="timerDisplay" class="timer-display">00:00</div>
-
+                    <div class="chamber-controls">
+                        <div class="chamber-timer-row">
+                            <div class="chamber-timer-block">
+                                <div class="session-label">SESSION ELAPSED</div>
+                                <div id="timerDisplay" class="timer-display">00:00</div>
+                            </div>
                             <div class="timer-controls">
-                                <button onclick="toggleTimer()" id="timerBtn" class="btn btn-pink" style="padding:12px 32px; font-size:0.95rem;">▶ START GOONING</button>
-                                <button onclick="resetTimer()" class="btn btn-secondary" style="padding:12px 24px; font-size:0.95rem;">RESET</button>
+                                <button onclick="toggleTimer()" id="timerBtn" class="btn btn-pink">▶ START GOONING</button>
+                                <button onclick="resetTimer()" class="btn btn-secondary">RESET</button>
                             </div>
                         </div>
 
-                        <div class="metrics-grid" style="margin-top:1.5rem;">
+                        <div class="metrics-grid">
                             <div class="metric-card">
                                 <div id="edgeCount" class="metric-value">0</div>
                                 <div class="metric-label">EDGES</div>
-                                <button onclick="addEdge()" style="margin-top:10px; background:rgba(255,105,180,0.15); border:1px solid #ff69b4; color:#fff; padding:6px 18px; border-radius:9999px; font-size:0.8rem; cursor:pointer;">+ EDGE</button>
                             </div>
                             <div class="metric-card">
                                 <div id="brainMelt" class="metric-value">12</div>
@@ -186,41 +240,41 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div style="background:#000; border-radius:16px; overflow:hidden; border:1px solid rgba(255,105,180,0.2);">
-                        <div style="padding:8px 12px; background:rgba(255,0,170,0.1); font-size:0.8rem; display:flex; align-items:center; justify-content:space-between;">
-                            <span style="color:#ff9ed2;">🔥 VIRAL TEASE — SCOUSE SUPREMACY (78 likes)</span>
-                            <span style="font-size:0.7rem; opacity:0.6;">15s</span>
-                        </div>
-                        <video id="goonTeaseVideo" width="100%" height="auto" muted loop playsinline style="display:block; max-height:280px; object-fit:cover; cursor:pointer;">
-                            <source src="https://video.twimg.com/amplify_video/2072054474596552704/vid/avc1/1080x1920/YFb9XjgqfeJbkSUC.mp4" type="video/mp4">
-                            <source src="https://files.catbox.moe/jv8vol.mp4" type="video/mp4">
-                        </video>
-                        <div style="padding:8px; text-align:center; font-size:0.75rem; color:#888;">
-                            Watch Princess while you edge • Click to unmute
+                        <div class="chamber-primary-actions">
+                            <button type="button" onclick="addEdge()" class="chamber-action-btn chamber-action-edge">+ EDGE</button>
+                            <button type="button" onclick="boostMelt()" class="chamber-action-btn chamber-action-melt">🔥 FORCE BRAIN MELT</button>
                         </div>
                     </div>
                 </div>
 
-                <div style="margin: 2rem 0 1rem;">
-                    <div style="font-size:0.8rem; text-align:center; color:#888; margin-bottom:8px; letter-spacing:1px;">ROTATING MANTRA</div>
-                    <div id="mantraDisplay" class="mantra-display glass"></div>
-                </div>
+                <div class="chamber-secondary">
+                    <div class="chamber-header">
+                        <div>
+                            <span style="font-size:0.9rem; color:#ff9ed2;">INTENSITY LEVEL</span>
+                        </div>
+                        <div class="intensity-controls">
+                            <button class="intensity-btn active" data-level="1" onclick="setIntensity(1)">SOFT</button>
+                            <button class="intensity-btn" data-level="2" onclick="setIntensity(2)">MEDIUM</button>
+                            <button class="intensity-btn" data-level="3" onclick="setIntensity(3)">HARD</button>
+                            <button class="intensity-btn" data-level="4" onclick="setIntensity(4)">BRAINDEAD</button>
+                        </div>
+                    </div>
 
-                <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; align-items:center;">
-                    <button onclick="boostMelt()" class="btn btn-secondary" style="font-size:0.9rem; padding:10px 28px;">
-                        🔥 FORCE BRAIN MELT
-                    </button>
+                    <div class="chamber-mantra">
+                        <div class="mantra-kicker">ROTATING MANTRA</div>
+                        <div id="mantraDisplay" class="mantra-display glass"></div>
+                    </div>
+
                     <div class="quick-tributes">
-                        <div onclick="quickTribute(10, true)" class="tribute-pill" style="padding:6px 16px; font-size:0.8rem;">£10</div>
-                        <div onclick="quickTribute(25, true)" class="tribute-pill" style="padding:6px 16px; font-size:0.8rem;">£25</div>
-                        <div onclick="quickTribute(50, true)" class="tribute-pill" style="padding:6px 16px; font-size:0.8rem;">£50</div>
+                        <div onclick="quickTribute(10, true)" class="tribute-pill">£10</div>
+                        <div onclick="quickTribute(25, true)" class="tribute-pill">£25</div>
+                        <div onclick="quickTribute(50, true)" class="tribute-pill">£50</div>
                     </div>
                 </div>
             </div>
 
-            <div style="text-align:center; color:#777; font-size:0.85rem;">
+            <div class="chamber-shortcuts-hint">
                 Press <strong>SPACE</strong> to pause • <strong>E</strong> to edge • <strong>M</strong> to melt • Video clicks to toggle sound
             </div>
         </div>
