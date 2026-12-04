@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="age-gated">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        try { if (sessionStorage.getItem('worshipjorja-18plus') === '1') document.documentElement.classList.remove('age-gated'); } catch (e) {}
+    </script>
     <title>WORSHIP JORJA • Pink Y2K Findom Temple v2</title>
     <meta name="description" content="Spoilt, scouse & paid to exist. Futuristic pink Y2K findom & gooner paradise.">
     <style>
@@ -155,9 +158,33 @@
             .chamber-secondary { margin-top: 0.85rem; padding-top: 0.85rem; }
             .mantra-display { min-height: 56px; padding: 0.8rem 1rem; font-size: 1rem; }
         }
+
+        html.age-gated, html.age-gated body { overflow: hidden !important; height: 100%; overscroll-behavior: none; }
+        html.age-gated body > *:not(#ageGate) { visibility: hidden !important; pointer-events: none !important; }
+        #ageGate { display: none; position: fixed; inset: 0; z-index: 10000; align-items: center; justify-content: center; padding: 1.5rem; background: var(--darker); background-image: radial-gradient(circle at 50% 18%, rgba(255, 0, 170, 0.22), transparent 58%); }
+        html.age-gated #ageGate { display: flex; visibility: visible !important; pointer-events: auto !important; }
+        .age-gate-card { width: min(540px, 100%); text-align: center; padding: 2.4rem 1.8rem; border-radius: 24px; background: var(--glass); border: 1px solid var(--glass-border); }
+        .age-gate-brand { font-family: 'Space Grotesk', sans-serif; font-size: 1.4rem; font-weight: 700; background: linear-gradient(90deg, #fff, var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 1.2rem; letter-spacing: -0.5px; }
+        .age-gate-card h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2.1rem, 7vw, 3rem); font-weight: 800; letter-spacing: -1px; text-shadow: var(--neon-glow); margin-bottom: 1rem; color: #fff; }
+        .age-gate-card p { color: #ff9ed2; font-size: 1.02rem; margin-bottom: 1.85rem; }
+        .age-gate-actions { display: flex; flex-direction: column; gap: 12px; }
+        .age-gate-actions .btn { width: 100%; justify-content: center; font-family: 'Inter', system-ui, sans-serif; font-size: 0.95rem; }
+        @media (min-width: 700px) { .age-gate-actions { flex-direction: row; } .age-gate-actions .btn { width: auto; flex: 1; } }
     </style>
 </head>
 <body>
+    <div id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageGateHeading" aria-describedby="ageGateText">
+        <div class="age-gate-card">
+            <div class="age-gate-brand">WORSHIP JORJA</div>
+            <h1 id="ageGateHeading">18+ only</h1>
+            <p id="ageGateText">This site contains adult content intended only for adults aged 18 or over. By entering you confirm you are 18 or over and that viewing adult content is legal where you are.</p>
+            <div class="age-gate-actions">
+                <button type="button" id="ageGateEnter" class="btn btn-pink" onclick="enterAgeGate()">I'm 18 or over, enter</button>
+                <button type="button" id="ageGateLeave" class="btn btn-secondary" onclick="leaveAgeGate()">I'm under 18, leave</button>
+            </div>
+        </div>
+    </div>
+
     <!-- NAVBAR -->
     <nav class="navbar">
         <div class="nav-container">
@@ -429,6 +456,37 @@
             { url: "https://i.postimg.cc/ZnLnpW2g/IMG-0740.jpg", caption: "Latex gloves" },
             { url: "https://i.postimg.cc/3NhWkXfQ/IMG-9737.jpg", caption: "Bathroom mirror" }
         ];
+
+        const AGE_GATE_KEY = 'worshipjorja-18plus';
+
+        function isAgeVerified() {
+            try { return sessionStorage.getItem(AGE_GATE_KEY) === '1'; } catch (e) { return false; }
+        }
+
+        function setSiteInert(inert) {
+            document.querySelectorAll('body > *:not(#ageGate)').forEach(el => { el.inert = inert; });
+        }
+
+        function syncAgeGate() {
+            if (isAgeVerified()) {
+                document.documentElement.classList.remove('age-gated');
+                setSiteInert(false);
+            } else {
+                document.documentElement.classList.add('age-gated');
+                setSiteInert(true);
+                const enter = document.getElementById('ageGateEnter');
+                if (enter) enter.focus();
+            }
+        }
+
+        function enterAgeGate() {
+            try { sessionStorage.setItem(AGE_GATE_KEY, '1'); } catch (e) {}
+            syncAgeGate();
+        }
+
+        function leaveAgeGate() {
+            window.location.replace('https://www.google.com/');
+        }
 
         function navigateTo(section) {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -831,7 +889,10 @@
         if (mantraEl) mantraEl.innerHTML = mantras[0];
         updateBrainMelt();
 
+        syncAgeGate();
+
         window.onload = () => {
+            syncAgeGate();
             const hash = window.location.hash.substring(1);
             if (hash && document.getElementById(hash)) navigateTo(hash);
             else navigateTo('home');
