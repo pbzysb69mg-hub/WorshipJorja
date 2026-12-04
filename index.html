@@ -170,6 +170,13 @@
         .age-gate-actions { display: flex; flex-direction: column; gap: 12px; }
         .age-gate-actions .btn { width: 100%; justify-content: center; font-family: 'Inter', system-ui, sans-serif; font-size: 0.95rem; }
         @media (min-width: 700px) { .age-gate-actions { flex-direction: row; } .age-gate-actions .btn { width: auto; flex: 1; } }
+
+        .site-footer { border-top: 1px solid rgba(255, 105, 180, 0.2); background: rgba(5, 0, 10, 0.95); padding: 1.1rem 1.5rem 1.35rem; text-align: center; }
+        .site-footer .footer-inner { max-width: 1280px; margin: 0 auto; }
+        .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem 1.35rem; margin-bottom: 0.55rem; }
+        .footer-links a { color: #ff9ed2; text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+        .footer-links a:hover { color: #fff; text-decoration: underline; }
+        .footer-2257 { color: #aaa; font-size: 0.78rem; line-height: 1.45; }
     </style>
 </head>
 <body>
@@ -394,6 +401,18 @@
             <button onclick="navigateTo('tribute')" style="margin-top:3rem; padding:16px 48px; background:#ff00aa; color:white; border:none; border-radius:9999px; cursor:pointer;">START YOUR BNWO WORSHIP JOURNEY →</button>
         </div>
     </section>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <nav class="footer-links" aria-label="Legal">
+                <a href="terms.html">Terms</a>
+                <a href="privacy.html">Privacy</a>
+                <a href="refund.html">Refunds</a>
+                <a href="contact.html">Contact</a>
+            </nav>
+            <p class="footer-2257">18+ only. All people depicted were 18 or over at the time of creation.</p>
+        </div>
+    </footer>
 
     <!-- LIGHTBOX -->
     <div id="lightbox" class="lightbox" onclick="if (event.target.id === 'lightbox') closeLightbox()">
