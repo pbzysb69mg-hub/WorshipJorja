@@ -17,6 +17,7 @@
             --glass: rgba(255, 105, 180, 0.08);
             --glass-border: rgba(255, 255, 255, 0.15);
             --neon-glow: 0 0 15px #ff00aa, 0 0 30px #ff00aa;
+            --chrome: linear-gradient(145deg, #ffffff, #c0c0c0, #ffffff);
         }
         
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -55,11 +56,45 @@
         .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.96); z-index: 3000; display: none; align-items: center; justify-content: center; }
         .lightbox.active { display: flex; }
         
+        .glass { background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+        .chrome-text { background: var(--chrome); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; letter-spacing: -1px; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 2rem; }
+        .page-header { text-align: center; margin-bottom: 3rem; }
+        .page-header h2 { font-size: 3rem; font-weight: 800; margin-bottom: 0.5rem; font-family: 'Space Grotesk', sans-serif; letter-spacing: -2px; }
+        .page-header p { color: #ff9ed2; font-size: 1.15rem; }
+        .goon-chamber { background: #0a0014; border: 1px solid rgba(255, 105, 180, 0.2); border-radius: 24px; padding: 2.5rem; margin-bottom: 2rem; position: relative; overflow: hidden; }
+        .goon-chamber::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,0,170,0.06) 0%, transparent 70%); animation: pulse-bg 8s ease infinite; pointer-events: none; }
+        @keyframes pulse-bg { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .chamber-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+        .intensity-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+        .intensity-btn { padding: 8px 20px; border-radius: 9999px; border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #ccc; font-size: 0.85rem; cursor: pointer; transition: all 0.2s ease; }
+        .intensity-btn.active { background: var(--hot-pink); color: white; border-color: var(--hot-pink); box-shadow: 0 0 15px rgba(255,0,170,0.5); }
+        .timer-display { font-size: 4.5rem; font-weight: 800; font-family: 'Space Grotesk', sans-serif; text-align: center; margin: 1.5rem 0; letter-spacing: -4px; color: #fff; text-shadow: 0 0 30px rgba(255, 0, 170, 0.6); }
+        .timer-controls { display: flex; justify-content: center; gap: 12px; margin-bottom: 2rem; flex-wrap: wrap; }
+        .chamber-main { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2rem; align-items: start; }
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+        .metric-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,105,180,0.15); border-radius: 16px; padding: 1.25rem; text-align: center; }
+        .metric-value { font-size: 2.25rem; font-weight: 800; font-family: 'Space Grotesk', sans-serif; color: var(--pink); display: inline-block; transition: transform 0.28s, color 0.28s; }
+        .metric-label { font-size: 0.85rem; color: #aaa; margin-top: 4px; }
+        .brain-melt { margin: 2rem 0; }
+        .melt-bar { height: 14px; background: rgba(255,255,255,0.1); border-radius: 9999px; overflow: hidden; position: relative; }
+        .melt-fill { height: 100%; background: linear-gradient(90deg, #ff69b4, #ff00aa); transition: width 0.4s cubic-bezier(0.23, 1, 0.32, 1); box-shadow: 0 0 20px #ff00aa; }
+        .mantra-display { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,105,180,0.3); border-radius: 16px; padding: 1.75rem 2rem; text-align: center; min-height: 92px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; font-weight: 600; color: #ff9ed2; position: relative; }
+        .quick-tributes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+        .tribute-pill { background: rgba(255,105,180,0.1); border: 1px solid rgba(255,105,180,0.3); color: #fff; padding: 10px 22px; border-radius: 9999px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; font-size: 0.95rem; }
+        .tribute-pill:hover { background: var(--hot-pink); transform: scale(1.05); box-shadow: 0 0 20px rgba(255,0,170,0.5); }
+        .confetti { position: fixed; z-index: 9999; pointer-events: none; animation: confetti-fall 3.2s linear forwards; }
+        @keyframes confetti-fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+
         @media (max-width: 768px) {
             .nav-links { display: none; position: absolute; top: 76px; left: 0; right: 0; background: #0a0014; flex-direction: column; padding: 1.5rem; }
             .nav-links.show { display: flex; }
             .hamburger { display: block; }
             .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+            .timer-display { font-size: 3.2rem; }
+            .goon-chamber { padding: 1.25rem; }
+            .chamber-main { grid-template-columns: 1fr; }
+            .page-header h2 { font-size: 2.2rem; }
         }
     </style>
 </head>
@@ -104,17 +139,89 @@
 
     <!-- GOON CHAMBER -->
     <section id="goon" class="section">
-        <div style="max-width:1280px; margin:0 auto; padding:3rem 2rem; text-align:center;">
-            <h2 style="font-size:3rem; margin-bottom:1rem;">GOON CHAMBER</h2>
-            <p style="color:#ff9ed2; margin-bottom:2rem;">Edge. Melt. Send. Repeat.</p>
-            <div style="background:#000; border-radius:16px; max-width:600px; margin:0 auto;">
-                <video id="goonTeaseVideo" width="100%" muted loop playsinline style="max-height:420px; object-fit:contain;">
-                    <source src="https://files.catbox.moe/jv8vol.mp4" type="video/mp4">
-                </video>
+        <div class="container">
+            <div class="page-header">
+                <h2 class="chrome-text">GOON CHAMBER</h2>
+                <p>Edge. Melt. Send. Repeat. ♻️ • Watch Princess while you goon</p>
             </div>
-            <div style="margin-top:2rem;">
-                <div id="timerDisplay" style="font-size:4rem; font-weight:800;">00:00</div>
-                <button onclick="toggleTimer()" id="timerBtn" class="btn btn-pink">▶ START GOONING</button>
+
+            <div class="goon-chamber glass">
+                <div class="chamber-header">
+                    <div>
+                        <span style="font-size:0.9rem; color:#ff9ed2;">INTENSITY LEVEL</span>
+                    </div>
+                    <div class="intensity-controls">
+                        <button class="intensity-btn active" data-level="1" onclick="setIntensity(1)">SOFT</button>
+                        <button class="intensity-btn" data-level="2" onclick="setIntensity(2)">MEDIUM</button>
+                        <button class="intensity-btn" data-level="3" onclick="setIntensity(3)">HARD</button>
+                        <button class="intensity-btn" data-level="4" onclick="setIntensity(4)">BRAINDEAD</button>
+                    </div>
+                </div>
+
+                <div class="chamber-main">
+                    <div>
+                        <div style="text-align:center;">
+                            <div style="font-size:0.85rem; color:#888; margin-bottom:4px;">SESSION ELAPSED</div>
+                            <div id="timerDisplay" class="timer-display">00:00</div>
+
+                            <div class="timer-controls">
+                                <button onclick="toggleTimer()" id="timerBtn" class="btn btn-pink" style="padding:12px 32px; font-size:0.95rem;">▶ START GOONING</button>
+                                <button onclick="resetTimer()" class="btn btn-secondary" style="padding:12px 24px; font-size:0.95rem;">RESET</button>
+                            </div>
+                        </div>
+
+                        <div class="metrics-grid" style="margin-top:1.5rem;">
+                            <div class="metric-card">
+                                <div id="edgeCount" class="metric-value">0</div>
+                                <div class="metric-label">EDGES</div>
+                                <button onclick="addEdge()" style="margin-top:10px; background:rgba(255,105,180,0.15); border:1px solid #ff69b4; color:#fff; padding:6px 18px; border-radius:9999px; font-size:0.8rem; cursor:pointer;">+ EDGE</button>
+                            </div>
+                            <div class="metric-card">
+                                <div id="brainMelt" class="metric-value">12</div>
+                                <div class="metric-label">% BRAIN MELT</div>
+                                <div class="brain-melt">
+                                    <div class="melt-bar">
+                                        <div id="meltFill" class="melt-fill" style="width:12%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background:#000; border-radius:16px; overflow:hidden; border:1px solid rgba(255,105,180,0.2);">
+                        <div style="padding:8px 12px; background:rgba(255,0,170,0.1); font-size:0.8rem; display:flex; align-items:center; justify-content:space-between;">
+                            <span style="color:#ff9ed2;">🔥 VIRAL TEASE — SCOUSE SUPREMACY (78 likes)</span>
+                            <span style="font-size:0.7rem; opacity:0.6;">15s</span>
+                        </div>
+                        <video id="goonTeaseVideo" width="100%" height="auto" muted loop playsinline style="display:block; max-height:280px; object-fit:cover; cursor:pointer;">
+                            <source src="https://video.twimg.com/amplify_video/2072054474596552704/vid/avc1/1080x1920/YFb9XjgqfeJbkSUC.mp4" type="video/mp4">
+                            <source src="https://files.catbox.moe/jv8vol.mp4" type="video/mp4">
+                        </video>
+                        <div style="padding:8px; text-align:center; font-size:0.75rem; color:#888;">
+                            Watch Princess while you edge • Click to unmute
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin: 2rem 0 1rem;">
+                    <div style="font-size:0.8rem; text-align:center; color:#888; margin-bottom:8px; letter-spacing:1px;">ROTATING MANTRA</div>
+                    <div id="mantraDisplay" class="mantra-display glass"></div>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; align-items:center;">
+                    <button onclick="boostMelt()" class="btn btn-secondary" style="font-size:0.9rem; padding:10px 28px;">
+                        🔥 FORCE BRAIN MELT
+                    </button>
+                    <div class="quick-tributes">
+                        <div onclick="quickTribute(10, true)" class="tribute-pill" style="padding:6px 16px; font-size:0.8rem;">£10</div>
+                        <div onclick="quickTribute(25, true)" class="tribute-pill" style="padding:6px 16px; font-size:0.8rem;">£25</div>
+                        <div onclick="quickTribute(50, true)" class="tribute-pill" style="padding:6px 16px; font-size:0.8rem;">£50</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align:center; color:#777; font-size:0.85rem;">
+                Press <strong>SPACE</strong> to pause • <strong>E</strong> to edge • <strong>M</strong> to melt • Video clicks to toggle sound
             </div>
         </div>
     </section>
@@ -227,6 +334,24 @@
         let timerInterval = null;
         let timerSeconds = 0;
         let isTimerRunning = false;
+        let edgeCount = 0;
+        let brainMeltPercent = 12;
+        let currentIntensity = 1;
+        let currentMantraIndex = 0;
+        let mantraInterval = null;
+
+        const mantras = [
+            "STROKE FOR PRINCESS 💖",
+            "SEND. EDGE. REPEAT. ♻️",
+            "YOUR WALLET BELONGS TO ME 💸",
+            "GOOD GOONERS PAY TO EXIST",
+            "BRAIN MELTING... DON'T STOP 🧠",
+            "PINK HEELS OWN YOUR SOUL 👠",
+            "NO CUM WITHOUT TRIBUTE ❌",
+            "WEAKER. POORER. HAPPIER.",
+            "I EXIST TO BE SPOILED ✨",
+            "SCOUSE BRAT OWNS YOU NOW"
+        ];
 
         const goonPhotos = [
             { url: "https://i.postimg.cc/gjprxVSg/IMG-0292.jpg", caption: "Black shorts & fishnets 💸" },
@@ -258,8 +383,12 @@
                     setTimeout(() => switchGoonTab('photos'), 200);
                 }
                 if (section === 'goon') {
+                    if (!mantraInterval) startMantraRotation();
                     const vid = document.getElementById('goonTeaseVideo');
-                    if (vid) vid.play().catch(() => {});
+                    if (vid) {
+                        vid.muted = true;
+                        vid.play().catch(() => {});
+                    }
                 }
             }
             document.getElementById('navLinks').classList.remove('show');
@@ -307,7 +436,11 @@
             document.getElementById('lightbox').classList.remove('active');
         }
 
-        function openTributeModal() {
+        function openTributeModal(prefillAmount) {
+            if (prefillAmount != null) {
+                document.getElementById('amountSlider').value = prefillAmount;
+                updateModalAmount();
+            }
             document.getElementById('tributeModal').style.display = 'flex';
         }
 
@@ -325,23 +458,288 @@
             openTributeModal();
         }
 
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSeconds / 60);
+            const secs = timerSeconds % 60;
+            document.getElementById('timerDisplay').textContent =
+                `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
         function toggleTimer() {
             const btn = document.getElementById('timerBtn');
+            const teaseVid = document.getElementById('goonTeaseVideo');
+
             if (!isTimerRunning) {
                 isTimerRunning = true;
-                btn.textContent = '⏸ PAUSE';
+                btn.innerHTML = '⏸ PAUSE GOONING';
+                btn.style.background = 'linear-gradient(135deg, #c0267a, #9c1a5e)';
+
                 timerInterval = setInterval(() => {
                     timerSeconds++;
-                    const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
-                    const s = String(timerSeconds % 60).padStart(2, '0');
-                    document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+                    updateTimerDisplay();
+
+                    if (brainMeltPercent < 100 && Math.random() < 0.55) {
+                        brainMeltPercent = Math.min(100, brainMeltPercent + 0.7);
+                        updateBrainMelt();
+                    }
+
+                    if (currentIntensity >= 3 && Math.random() < 0.018) {
+                        addEdge(true);
+                    }
                 }, 1000);
+
+                if (teaseVid) {
+                    teaseVid.play().catch(() => {});
+                }
+
+                if (!mantraInterval) startMantraRotation();
             } else {
                 isTimerRunning = false;
-                btn.textContent = '▶ RESUME';
+                btn.innerHTML = '▶ RESUME GOONING';
+                btn.style.background = 'linear-gradient(135deg, #ff00aa, #ff1493)';
                 clearInterval(timerInterval);
+
+                if (teaseVid) teaseVid.pause();
             }
         }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timerSeconds = 0;
+            updateTimerDisplay();
+
+            const btn = document.getElementById('timerBtn');
+            btn.innerHTML = '▶ START GOONING';
+            btn.style.background = 'linear-gradient(135deg, #ff00aa, #ff1493)';
+
+            const teaseVid = document.getElementById('goonTeaseVideo');
+            if (teaseVid) teaseVid.pause();
+
+            if (confirm('Reset everything including edges and melt?')) {
+                edgeCount = 0;
+                brainMeltPercent = 8;
+                document.getElementById('edgeCount').textContent = edgeCount;
+                updateBrainMelt();
+            }
+        }
+
+        function addEdge(auto = false) {
+            edgeCount++;
+            document.getElementById('edgeCount').textContent = edgeCount;
+
+            brainMeltPercent = Math.min(100, brainMeltPercent + (auto ? 5 : 9));
+            updateBrainMelt();
+
+            const edgeEl = document.getElementById('edgeCount');
+            edgeEl.style.transform = 'scale(1.4)';
+            edgeEl.style.color = '#ff00aa';
+            setTimeout(() => {
+                edgeEl.style.transform = 'scale(1)';
+                edgeEl.style.color = '#ff69b4';
+            }, 280);
+
+            if (edgeCount % 7 === 0 && edgeCount > 6) {
+                setTimeout(() => {
+                    if (confirm('You\'ve edged ' + edgeCount + ' times... ready to tribute Princess?')) {
+                        openTributeModal();
+                    }
+                }, 1200);
+            }
+        }
+
+        function updateBrainMelt() {
+            const fill = document.getElementById('meltFill');
+            const value = document.getElementById('brainMelt');
+
+            fill.style.width = brainMeltPercent + '%';
+            value.textContent = Math.floor(brainMeltPercent);
+
+            const chamber = document.querySelector('.goon-chamber');
+            if (brainMeltPercent > 75) {
+                chamber.style.boxShadow = '0 0 40px rgba(255, 0, 170, 0.4)';
+                if (brainMeltPercent > 92) {
+                    chamber.style.animation = 'pulse-bg 1.2s ease infinite';
+                }
+            } else {
+                chamber.style.boxShadow = 'none';
+                chamber.style.animation = 'none';
+            }
+
+            if (brainMeltPercent >= 100) {
+                value.style.color = '#ff00aa';
+                launchConfetti(45);
+                setTimeout(() => {
+                    if (brainMeltPercent >= 100) {
+                        document.getElementById('mantraDisplay').innerHTML =
+                            '<span style="color:#ff00aa; font-size:1.1rem;">COMPLETELY MELTED FOR PRINCESS 🧠💦</span>';
+                    }
+                }, 800);
+            }
+        }
+
+        function boostMelt() {
+            brainMeltPercent = Math.min(100, brainMeltPercent + 24);
+            updateBrainMelt();
+
+            const mantra = document.getElementById('mantraDisplay');
+            mantra.style.transition = 'all 0.1s';
+            mantra.style.transform = 'scale(1.08)';
+            setTimeout(() => {
+                mantra.style.transform = 'scale(1)';
+            }, 180);
+
+            if (brainMeltPercent > 65 && Math.random() < 0.7) {
+                launchConfetti(30);
+            }
+        }
+
+        function setIntensity(level) {
+            currentIntensity = level;
+
+            document.querySelectorAll('.intensity-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', (i + 1) === level);
+            });
+
+            const chamber = document.querySelector('.goon-chamber');
+            const timer = document.getElementById('timerDisplay');
+
+            if (level === 1) {
+                chamber.style.borderColor = 'rgba(255,105,180,0.2)';
+                timer.style.textShadow = '0 0 20px rgba(255, 0, 170, 0.3)';
+            } else if (level === 2) {
+                chamber.style.borderColor = 'rgba(255,105,180,0.4)';
+                timer.style.textShadow = '0 0 30px rgba(255, 0, 170, 0.5)';
+            } else if (level === 3) {
+                chamber.style.borderColor = '#ff00aa';
+                timer.style.textShadow = '0 0 40px rgba(255, 0, 170, 0.7)';
+            } else if (level === 4) {
+                chamber.style.borderColor = '#ff00aa';
+                chamber.style.boxShadow = '0 0 60px rgba(255, 0, 170, 0.35)';
+                timer.style.textShadow = '0 0 50px #ff00aa, 0 0 80px #ff00aa';
+                brainMeltPercent = Math.min(100, brainMeltPercent + 20);
+                updateBrainMelt();
+            }
+
+            if (mantraInterval) {
+                clearInterval(mantraInterval);
+                startMantraRotation(level);
+            }
+        }
+
+        function startMantraRotation(speed = 1) {
+            if (mantraInterval) clearInterval(mantraInterval);
+
+            const display = document.getElementById('mantraDisplay');
+
+            function showNextMantra() {
+                display.style.transition = 'opacity 0.25s ease';
+                display.style.opacity = '0';
+
+                setTimeout(() => {
+                    currentMantraIndex = (currentMantraIndex + 1) % mantras.length;
+                    display.innerHTML = mantras[currentMantraIndex];
+                    display.style.opacity = '1';
+                }, 260);
+            }
+
+            display.innerHTML = mantras[currentMantraIndex];
+
+            const intervalTime = speed >= 3 ? 2100 : (speed === 2 ? 3100 : 4100);
+            mantraInterval = setInterval(showNextMantra, intervalTime);
+        }
+
+        function quickTribute(amount, fromGoon = false) {
+            launchConfetti(55);
+
+            const toast = document.createElement('div');
+            toast.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#ff00aa;color:white;padding:12px 26px;border-radius:9999px;font-weight:700;box-shadow:0 10px 30px rgba(255,0,170,0.4);z-index:9999;';
+            toast.textContent = `+£${amount} sent to Princess 💖`;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.transition = 'all 0.4s ease';
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 1400);
+
+            if (!fromGoon && Math.random() < 0.35) {
+                setTimeout(() => openTributeModal(amount), 1600);
+            }
+        }
+
+        function setupGoonKeyboard() {
+            document.addEventListener('keydown', function(e) {
+                if (currentSection !== 'goon') return;
+                const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+
+                if (e.key === ' ' || e.key === 'Spacebar') {
+                    e.preventDefault();
+                    toggleTimer();
+                }
+                if (e.key.toLowerCase() === 'e') {
+                    addEdge();
+                }
+                if (e.key.toLowerCase() === 'm') {
+                    boostMelt();
+                }
+                if (e.key === 'Escape' && isTimerRunning) {
+                    toggleTimer();
+                }
+            });
+
+            const teaseVid = document.getElementById('goonTeaseVideo');
+            if (teaseVid) {
+                const fallback = 'https://files.catbox.moe/jv8vol.mp4';
+                const onFail = () => {
+                    if (teaseVid.dataset.fallback) return;
+                    teaseVid.dataset.fallback = '1';
+                    teaseVid.src = fallback;
+                    teaseVid.load();
+                    if (currentSection === 'goon') teaseVid.play().catch(() => {});
+                };
+                teaseVid.addEventListener('error', onFail);
+                const srcEl = teaseVid.querySelector('source');
+                if (srcEl) srcEl.addEventListener('error', onFail);
+                teaseVid.addEventListener('click', () => {
+                    teaseVid.muted = !teaseVid.muted;
+                    if (teaseVid.paused) teaseVid.play().catch(()=>{});
+                });
+            }
+        }
+
+        function launchConfetti(count = 80) {
+            const colors = ['#ff69b4', '#ff00aa', '#ffffff', '#ffd700', '#ff1493'];
+
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'confetti';
+
+                    const size = Math.random() * 11 + 7;
+                    particle.style.width = `${size}px`;
+                    particle.style.height = `${size}px`;
+                    particle.style.left = `${Math.random() * 100}vw`;
+                    particle.style.top = `-20px`;
+                    particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    particle.style.borderRadius = Math.random() > 0.6 ? '50%' : '2px';
+                    particle.style.opacity = Math.random() * 0.7 + 0.5;
+                    particle.style.zIndex = '9999';
+
+                    const duration = Math.random() * 2.8 + 2.4;
+                    particle.style.animation = `confetti-fall ${duration}s linear forwards`;
+                    particle.style.transform = `rotate(${Math.random() * 360}deg)`;
+
+                    document.body.appendChild(particle);
+
+                    setTimeout(() => {
+                        if (particle.parentNode) particle.parentNode.removeChild(particle);
+                    }, duration * 1000 + 200);
+                }, i * 1.8);
+            }
+        }
+
 
         document.getElementById('hamburger').addEventListener('click', () => {
             document.getElementById('navLinks').classList.toggle('show');
@@ -365,6 +763,11 @@
                 navigateTo(hash);
             }
         });
+
+        setupGoonKeyboard();
+        const mantraEl = document.getElementById('mantraDisplay');
+        if (mantraEl) mantraEl.innerHTML = mantras[0];
+        updateBrainMelt();
 
         window.onload = () => {
             const hash = window.location.hash.substring(1);
