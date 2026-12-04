@@ -1,3 +1,9 @@
 private/config.php
 api/diag.php
 .hostinger/
+# adult media is NEVER committed (GitHub bans it). Lives in /workspace/WorshipJorja-media and is added by deploy.sh
+media/
+private/videos/
+*.mp4
+*.mov
+*.webm

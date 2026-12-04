@@ -68,6 +68,22 @@
         .ml-status.ok { color: #7dffb8; }
         .ml-status.err { color: #ff8aa0; }
         @media (max-width: 480px) { .members-card { padding: 1.4rem 1.1rem; } .ml-btn { font-size: 1.05rem; } }
+        .vid-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; max-width: 1100px; margin: 0 auto; text-align: left; }
+        @media (min-width: 560px) { .vid-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 900px) { .vid-grid { grid-template-columns: repeat(3, 1fr); } }
+        .vid-card { background: rgba(255,105,180,0.08); border: 1px solid rgba(255,105,180,0.3); border-radius: 22px; overflow: hidden; box-shadow: 0 0 30px rgba(255,0,170,0.12); display: flex; flex-direction: column; }
+        .vid-thumb { position: relative; aspect-ratio: 4 / 3; background: radial-gradient(circle at 50% 35%, rgba(255,0,170,0.35), #0a0014 70%); overflow: hidden; }
+        .vid-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .vid-lock { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: rgba(10,0,20,0.62); border: 2px solid var(--hot-pink); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 22px rgba(255,0,170,0.6); }
+        .vid-lock svg { width: 30px; height: 30px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .vid-badge { position: absolute; top: 10px; right: 10px; background: rgba(10,0,20,0.7); border: 1px solid rgba(255,105,180,0.6); color: #ffd3ec; border-radius: 9999px; padding: 4px 12px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; }
+        .vid-body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+        .vid-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; color: #fff; line-height: 1.2; }
+        .vid-price { color: var(--light-pink); font-size: 1.15rem; font-weight: 700; }
+        .vid-unlock { display: block; margin-top: auto; padding: 14px 18px; background: linear-gradient(135deg, var(--hot-pink), #ff1493); color: #fff; text-align: center; text-decoration: none; border-radius: 9999px; font-weight: 800; font-size: 1.02rem; box-shadow: 0 6px 18px rgba(255,0,170,0.4); margin-top: 0.7rem; }
+        .vid-note { max-width: 640px; margin: 0 auto 1.8rem; color: rgba(255,255,255,0.7); font-size: 0.9rem; line-height: 1.5; }
+        .vid-note a { color: var(--light-pink); }
+        .vid-testflag { display: inline-block; margin-bottom: 0.8rem; background: rgba(255,200,0,0.12); border: 1px dashed #ffc400; color: #ffe08a; border-radius: 9999px; padding: 4px 14px; font-size: 0.82rem; }
         .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
         .photo-card { position: relative; border-radius: 18px; overflow: hidden; cursor: pointer; background: #111; }
         .photo-card img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4/3; }
@@ -410,12 +426,16 @@
         <div style="max-width:1280px; margin:0 auto; padding:3rem 2rem; text-align:center;">
             <h2 style="font-size:3.2rem; color:#ff00aa;">GOON GALLERY</h2>
             <p style="color:#ff9ed2; margin-bottom:2.5rem;">Premium stroke fuel</p>
-            <div style="display:flex; justify-content:center; gap:12px; margin-bottom:2.5rem;">
-                <div onclick="switchGoonTab('photos')" id="goon-tab-photos" style="padding:12px 40px; border-radius:9999px; background:#ff00aa; color:white; font-weight:700; cursor:pointer;">PHOTOS</div>
-                <div onclick="switchGoonTab('videos')" id="goon-tab-videos" style="padding:12px 40px; border-radius:9999px; background:rgba(255,255,255,0.1); cursor:pointer;">VIDEOS</div>
+            <div style="display:flex; justify-content:center; gap:12px; margin-bottom:1.5rem; flex-wrap:wrap;">
+                <div onclick="switchGoonTab('photos')" id="goon-tab-photos" style="padding:12px 40px; border-radius:9999px; background:rgba(255,255,255,0.1); font-weight:700; cursor:pointer;">PHOTOS</div>
+                <div onclick="switchGoonTab('videos')" id="goon-tab-videos" style="padding:12px 40px; border-radius:9999px; background:#ff00aa; color:white; font-weight:700; cursor:pointer;">VIDEOS</div>
             </div>
-            <div id="goonPhotosGrid" class="gallery-grid"></div>
-            <div id="goonVideosGrid" class="gallery-grid" style="display:none;"></div>
+            <div id="goonPhotosGrid" class="gallery-grid" style="display:none;"></div>
+            <div id="goonVideosWrap">
+                <div id="vidTestFlag" class="vid-testflag" hidden>TEST MODE: payments aren't connected yet</div>
+                <p class="vid-note">Pay once, watch instantly. Sales are final once a video is unlocked, except for double charges, a failure to deliver, or an unauthorised charge (<a href="refund.html">refund policy</a>). 18+ only. Already bought? <a href="my-videos.php">Get back to my videos</a>.</p>
+                <div id="goonVideosGrid" class="vid-grid" aria-live="polite"></div>
+            </div>
         </div>
     </section>
 
@@ -549,7 +569,7 @@
                 });
 
                 if (section === 'goongallery') {
-                    setTimeout(() => switchGoonTab('photos'), 200);
+                    setTimeout(() => switchGoonTab('videos'), 200);
                 }
                 if (section === 'goon') {
                     if (!mantraInterval) startMantraRotation();
@@ -578,21 +598,61 @@
 
         function switchGoonTab(tab) {
             const photosGrid = document.getElementById('goonPhotosGrid');
-            const videosGrid = document.getElementById('goonVideosGrid');
+            const videosWrap = document.getElementById('goonVideosWrap');
             const photosTab = document.getElementById('goon-tab-photos');
             const videosTab = document.getElementById('goon-tab-videos');
             if (tab === 'photos') {
                 photosGrid.style.display = 'grid';
-                videosGrid.style.display = 'none';
+                videosWrap.style.display = 'none';
                 photosTab.style.background = '#ff00aa';
                 videosTab.style.background = 'rgba(255,255,255,0.1)';
                 renderGoonPhotos();
             } else if (tab === 'videos') {
                 photosGrid.style.display = 'none';
-                videosGrid.style.display = 'grid';
+                videosWrap.style.display = 'block';
                 photosTab.style.background = 'rgba(255,255,255,0.1)';
                 videosTab.style.background = '#ff00aa';
+                loadGoonVideos();
             }
+        }
+
+        // Locked video cards come from api/videos.php (data in private/videos.json).
+        let goonVideosLoaded = false;
+        function loadGoonVideos() {
+            if (goonVideosLoaded) return;
+            const grid = document.getElementById('goonVideosGrid');
+            grid.textContent = 'Loading…';
+            fetch('api/videos.php', { cache: 'no-cache' })
+                .then(r => r.json())
+                .then(d => {
+                    grid.textContent = '';
+                    document.getElementById('vidTestFlag').hidden = d.mode !== 'test';
+                    if (!d.videos || !d.videos.length) { grid.textContent = 'New videos coming soon 💖'; return; }
+                    d.videos.forEach(v => grid.appendChild(buildVideoCard(v)));
+                    goonVideosLoaded = true;
+                })
+                .catch(() => { grid.textContent = "Couldn't load the videos. Please refresh."; });
+        }
+
+        function buildVideoCard(v) {
+            const price = '£' + (Number.isInteger(v.price_gbp) ? v.price_gbp : v.price_gbp.toFixed(2));
+            const card = document.createElement('article');
+            card.className = 'vid-card';
+            const thumb = document.createElement('div');
+            thumb.className = 'vid-thumb';
+            const img = document.createElement('img');
+            img.src = v.preview; img.alt = 'Blurred preview of ' + v.title; img.loading = 'lazy'; img.decoding = 'async';
+            thumb.appendChild(img);
+            thumb.insertAdjacentHTML('beforeend', '<div class="vid-lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></div><div class="vid-badge">LOCKED</div>');
+            const body = document.createElement('div');
+            body.className = 'vid-body';
+            const t = document.createElement('div'); t.className = 'vid-title'; t.textContent = v.title;
+            const p = document.createElement('div'); p.className = 'vid-price'; p.textContent = price;
+            const a = document.createElement('a'); a.className = 'vid-unlock'; a.href = 'checkout.php?v=' + encodeURIComponent(v.id);
+            a.textContent = 'UNLOCK ' + price; a.setAttribute('aria-label', 'Unlock ' + v.title + ' for ' + price);
+            body.append(t, p, a);
+            card.append(thumb, body);
+            return card;
         }
 
         function openLightbox(index) {
