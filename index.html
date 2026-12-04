@@ -49,6 +49,25 @@
         .btn-pink { background: linear-gradient(135deg, var(--hot-pink), #ff1493); color: white; }
         .btn-secondary { background: transparent; color: #fff; border: 2px solid #fff; }
         
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+        .members-wrap { max-width: 900px; margin: 0 auto; padding: 3rem 1.25rem; text-align: center; }
+        .members-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2rem, 8vw, 3rem); color: var(--hot-pink); text-shadow: 0 0 18px rgba(255,0,170,0.45); line-height: 1.1; }
+        .members-sub { color: var(--light-pink); margin: 0.9rem auto 2rem; max-width: 460px; font-size: 1.05rem; }
+        .members-sub strong { color: #fff; }
+        .members-card { background: rgba(255,105,180,0.08); border: 1px solid rgba(255,105,180,0.3); border-radius: 24px; padding: 2.2rem; max-width: 520px; margin: 0 auto; text-align: left; box-shadow: 0 0 40px rgba(255,0,170,0.12); }
+        .ml-input { width: 100%; padding: 16px; margin: 8px 0; background: rgba(0,0,0,0.4); border: 1px solid var(--hot-pink); border-radius: 12px; color: #fff; font-size: 16px; font-family: inherit; }
+        .ml-input::placeholder { color: rgba(255,255,255,0.55); }
+        .ml-input:focus { outline: none; box-shadow: 0 0 0 3px rgba(255,0,170,0.35); }
+        .ml-hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+        .ml-consent { display: flex; gap: 12px; align-items: flex-start; margin: 1rem 0 0.4rem; color: #ffd3ec; font-size: 0.92rem; line-height: 1.45; cursor: pointer; }
+        .ml-consent input { flex: 0 0 22px; width: 22px; height: 22px; margin-top: 2px; accent-color: var(--hot-pink); cursor: pointer; }
+        .ml-consent a { color: var(--pink); }
+        .ml-btn { width: 100%; padding: 18px; margin-top: 1rem; background: linear-gradient(135deg, var(--hot-pink), #ff1493); color: #fff; border: none; border-radius: 9999px; font-size: 1.2rem; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 6px 20px rgba(255,0,170,0.4); }
+        .ml-btn:disabled { opacity: 0.6; cursor: wait; }
+        .ml-status { min-height: 1.4em; margin-top: 1rem; text-align: center; font-weight: 600; }
+        .ml-status.ok { color: #7dffb8; }
+        .ml-status.err { color: #ff8aa0; }
+        @media (max-width: 480px) { .members-card { padding: 1.4rem 1.1rem; } .ml-btn { font-size: 1.05rem; } }
         .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
         .photo-card { position: relative; border-radius: 18px; overflow: hidden; cursor: pointer; background: #111; }
         .photo-card img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4/3; }
@@ -353,16 +372,27 @@
         </div>
     </section>
 
-    <!-- MEMBERS -->
+    <!-- MEMBERS (free mailing list) -->
     <section id="gallery" class="section">
-        <div style="max-width:900px; margin:0 auto; padding:3rem 2rem; text-align:center;">
-            <h2 style="font-size:3rem; color:#ff00aa;">THE MEMBERS SECTION</h2>
-            <p style="color:#ff9ed2; margin-bottom:2rem;">Join the inner circle</p>
-            <div style="background:rgba(255,105,180,0.08); border:1px solid rgba(255,105,180,0.3); border-radius:24px; padding:3rem; max-width:520px; margin:0 auto;">
-                <input type="text" id="username" placeholder="Choose username" style="width:100%; padding:16px; margin:10px 0; background:rgba(0,0,0,0.4); border:1px solid #ff00aa; border-radius:12px; color:white;">
-                <input type="email" id="email" placeholder="Your email" style="width:100%; padding:16px; margin:10px 0; background:rgba(0,0,0,0.4); border:1px solid #ff00aa; border-radius:12px; color:white;">
-                <button onclick="alert('Members signup coming soon ✨')" style="width:100%; padding:18px; margin-top:1.5rem; background:linear-gradient(135deg, #ff00aa, #ff1493); color:white; border:none; border-radius:9999px; font-size:1.2rem; font-weight:700; cursor:pointer;">JOIN FOR £40 / MONTH 💸</button>
-            </div>
+        <div class="members-wrap">
+            <h2 class="members-title">THE MEMBERS SECTION</h2>
+            <p class="members-sub">Join the inner circle, it's <strong>free</strong> 💖<br>Be first to know about new videos, pics &amp; upcoming sessions.</p>
+            <form id="mailingForm" class="members-card" novalidate>
+                <label class="sr-only" for="mlName">Name or username (optional)</label>
+                <input type="text" id="mlName" name="name" class="ml-input" placeholder="Name or username (optional)" maxlength="60" autocomplete="nickname">
+                <label class="sr-only" for="mlEmail">Your email</label>
+                <input type="email" id="mlEmail" name="email" class="ml-input" placeholder="Your email" maxlength="254" autocomplete="email" inputmode="email" required>
+                <div class="ml-hp" aria-hidden="true">
+                    <label for="mlWebsite">Leave this field empty</label>
+                    <input type="text" id="mlWebsite" name="website" tabindex="-1" autocomplete="off">
+                </div>
+                <label class="ml-consent" for="mlConsent">
+                    <input type="checkbox" id="mlConsent" name="consent" value="1" required>
+                    <span>Yes, email me about new videos, pics and sessions. I'm 18+. Unsubscribe anytime. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></span>
+                </label>
+                <button type="submit" id="mlSubmit" class="ml-btn">JOIN FREE 💅</button>
+                <div id="mlStatus" class="ml-status" role="status" aria-live="polite"></div>
+            </form>
         </div>
     </section>
 
@@ -907,6 +937,34 @@
         const mantraEl = document.getElementById('mantraDisplay');
         if (mantraEl) mantraEl.innerHTML = mantras[0];
         updateBrainMelt();
+
+        // Free mailing list sign-up
+        (function () {
+            const form = document.getElementById('mailingForm');
+            if (!form) return;
+            const status = document.getElementById('mlStatus');
+            const btn = document.getElementById('mlSubmit');
+            const loadedAt = Date.now();
+            function show(type, msg) { status.className = 'ml-status ' + type; status.textContent = msg; }
+            form.addEventListener('submit', async function (ev) {
+                ev.preventDefault();
+                const email = form.email.value.trim();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { show('err', 'Please enter a valid email address.'); form.email.focus(); return; }
+                if (!form.consent.checked) { show('err', 'Please tick the box so I know you want emails (and that you are 18+).'); return; }
+                const data = new FormData(form);
+                data.set('elapsed', String(Date.now() - loadedAt));
+                btn.disabled = true; show('', 'Adding you... ✨');
+                try {
+                    const res = await fetch('api/subscribe.php', { method: 'POST', body: data, headers: { 'Accept': 'application/json' } });
+                    let out = null;
+                    try { out = await res.json(); } catch (e) {}
+                    if (res.ok && out && out.ok) { show('ok', out.message); form.reset(); }
+                    else { show('err', (out && out.message) || 'Something went wrong. Please try again.'); }
+                } catch (e) {
+                    show('err', 'Could not connect. Please check your internet and try again.');
+                } finally { btn.disabled = false; }
+            });
+        })();
 
         syncAgeGate();
 
