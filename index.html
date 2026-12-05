@@ -2,7 +2,7 @@
 <html lang="en" class="age-gated">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <script>
         try { if (sessionStorage.getItem('worshipjorja-18plus') === '1') document.documentElement.classList.remove('age-gated'); } catch (e) {}
     </script>
@@ -218,6 +218,105 @@
             .mantra-display { min-height: 56px; padding: 0.8rem 1rem; font-size: 1rem; }
         }
 
+
+        /* Theatre / fullscreen goon chamber */
+        .chamber-theatre-btn, .chamber-theatre-exit {
+            position: absolute; z-index: 5; border: 0; cursor: pointer; color: #fff;
+            background: rgba(5,0,10,0.62); border: 1px solid rgba(255,105,180,0.45);
+            font-family: 'Space Grotesk', sans-serif; line-height: 1;
+        }
+        .chamber-theatre-btn {
+            top: 8px; right: 8px; border-radius: 9999px; min-width: 36px; min-height: 36px;
+            padding: 7px 10px; font-size: 0.78rem; letter-spacing: 0.04em; pointer-events: auto;
+        }
+        .chamber-theatre-btn:hover, .chamber-theatre-exit:hover { background: rgba(255,0,170,0.35); border-color: var(--pink); }
+        .chamber-theatre-exit {
+            display: none; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px));
+            width: 42px; height: 42px; border-radius: 9999px; font-size: 1.25rem; font-weight: 700;
+        }
+        .goon-chamber.is-theatre .chamber-theatre-btn { display: none; }
+        .goon-chamber.is-theatre .chamber-theatre-exit { display: flex; align-items: center; justify-content: center; }
+        .goon-chamber.is-theatre .chamber-video-hint,
+        .goon-chamber.is-theatre .chamber-secondary { display: none; }
+        .goon-chamber.is-theatre {
+            background: #05000a; border: none; border-radius: 0; padding: 0; overflow: hidden;
+        }
+        .goon-chamber.is-theatre::before { opacity: 0.45; }
+        .goon-chamber.is-theatre:fullscreen,
+        .goon-chamber.is-theatre:-webkit-full-screen {
+            width: 100%; height: 100%; max-height: 100%; background: #05000a; border-radius: 0; padding: 0;
+        }
+        .goon-chamber.is-theatre.is-theatre-fallback {
+            position: fixed; inset: 0; z-index: 20000; width: 100%;
+            height: 100dvh; max-height: 100dvh; height: 100svh; max-height: 100svh;
+            border-radius: 0; padding: 0;
+            padding-top: env(safe-area-inset-top, 0px);
+        }
+        .goon-chamber.is-theatre .chamber-stage {
+            display: block; position: relative; height: 100%; max-height: none;
+            min-height: 100%; width: 100%; overflow: hidden; gap: 0;
+        }
+        .goon-chamber.is-theatre .chamber-video-wrap {
+            position: absolute; inset: 0; height: 100%; max-height: none; width: 100%;
+            border-radius: 0; border: 0; box-shadow: none;
+        }
+        .goon-chamber.is-theatre #goonTeaseVideo {
+            width: 100%; height: 100%; max-height: none; object-fit: cover; flex: none;
+        }
+        .goon-chamber.is-theatre .chamber-video-label {
+            right: 56px; padding-top: calc(8px + env(safe-area-inset-top, 0px));
+            pointer-events: none;
+        }
+        .goon-chamber.is-theatre .chamber-controls {
+            position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+            display: flex; flex-direction: column; justify-content: flex-end;
+            gap: 8px; margin: 0; border: 0; border-radius: 0; box-shadow: none;
+            padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+            background: linear-gradient(to top, rgba(5,0,10,0.94) 0%, rgba(5,0,10,0.78) 62%, rgba(5,0,10,0));
+            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+        }
+        .goon-chamber.is-theatre .chamber-timer-row { flex-wrap: wrap; gap: 8px; align-items: center; }
+        .goon-chamber.is-theatre .session-label { display: none; }
+        .goon-chamber.is-theatre .timer-display { font-size: 1.55rem; letter-spacing: -1px; text-shadow: 0 0 18px rgba(255,0,170,0.7); }
+        .goon-chamber.is-theatre .timer-controls { gap: 6px; }
+        .goon-chamber.is-theatre #goon .timer-controls .btn,
+        #goon .goon-chamber.is-theatre .timer-controls .btn {
+            padding: 8px 12px; font-size: 0.75rem; min-height: 40px;
+        }
+        .goon-chamber.is-theatre .metrics-grid { display: flex; gap: 10px; margin: 0; flex: 1 1 auto; }
+        .goon-chamber.is-theatre .metric-card { padding: 4px 10px; border-radius: 12px; background: rgba(255,105,180,0.12); flex: 0 1 auto; }
+        .goon-chamber.is-theatre .metric-value { font-size: 1.15rem; }
+        .goon-chamber.is-theatre .metric-label { font-size: 0.62rem; }
+        .goon-chamber.is-theatre .melt-bar { height: 6px; }
+        .goon-chamber.is-theatre .brain-melt { margin: 2px 0 0; }
+        .goon-chamber.is-theatre .chamber-primary-actions { grid-template-columns: 1fr 1fr; gap: 8px; }
+        .goon-chamber.is-theatre .chamber-action-btn { min-height: 42px; padding: 8px 10px; font-size: 0.78rem; }
+        @media (max-width: 768px) {
+            .goon-chamber.is-theatre .chamber-controls { position: absolute; bottom: 0; gap: 6px; }
+            .goon-chamber.is-theatre .timer-display { font-size: 1.35rem; }
+            .goon-chamber.is-theatre .chamber-action-btn { min-height: 40px; font-size: 0.72rem; }
+            .chamber-theatre-btn { top: 6px; right: 6px; }
+        }
+        @media (max-width: 400px) {
+            .goon-chamber.is-theatre .chamber-timer-row { gap: 6px; }
+            .goon-chamber.is-theatre .timer-controls .btn { padding: 7px 9px; font-size: 0.7rem; }
+            .goon-chamber.is-theatre .chamber-action-btn { font-size: 0.68rem; padding: 7px 6px; }
+        }
+        @media (min-width: 900px) {
+            .goon-chamber.is-theatre .chamber-controls {
+                flex-direction: row; flex-wrap: wrap; align-items: flex-end;
+                justify-content: flex-start; gap: 14px 18px;
+            }
+            .goon-chamber.is-theatre .chamber-timer-row { flex: 0 0 auto; margin-right: 8px; }
+            .goon-chamber.is-theatre .metrics-grid { flex: 0 0 auto; }
+            .goon-chamber.is-theatre .chamber-primary-actions {
+                display: flex; flex: 0 1 auto; width: auto; max-width: 560px;
+                margin-left: auto; grid-template-columns: none;
+            }
+            .goon-chamber.is-theatre .chamber-action-btn { min-width: 180px; padding: 10px 18px; }
+            .goon-chamber.is-theatre .timer-display { font-size: 1.85rem; }
+        }
+
         html.age-gated, html.age-gated body { overflow: hidden !important; height: 100%; overscroll-behavior: none; }
         html.age-gated body > *:not(#ageGate) { visibility: hidden !important; pointer-events: none !important; }
         #ageGate { display: none; position: fixed; inset: 0; z-index: 10000; align-items: center; justify-content: center; padding: 1.5rem; background: var(--darker); background-image: radial-gradient(circle at 50% 18%, rgba(255, 0, 170, 0.22), transparent 58%); }
@@ -285,7 +384,7 @@
                 <h1>WORSHIP<br>JORJA</h1>
                 <p style="font-size:1.35rem; color:#ff9ed2; margin-bottom:2.5rem;">"Spoilt, scouse & paid to exist"</p>
                 <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
-                    <button onclick="navigateTo('goon')" class="btn btn-pink">ENTER GOON CHAMBER →</button>
+                    <button type="button" onclick="enterGoonFromCta()" class="btn btn-pink">ENTER GOON CHAMBER →</button>
                     <a href="https://throne.com/worshipjorja" target="_blank" class="btn btn-secondary">TRIBUTE NOW</a>
                 </div>
             </div>
@@ -300,7 +399,7 @@
                 <p>Edge. Melt. Send. Repeat. ♻️ • Watch Princess while you goon</p>
             </div>
 
-            <div class="goon-chamber glass">
+            <div class="goon-chamber glass" id="goonChamber">
                 <div class="chamber-stage">
                     <div class="chamber-video-wrap">
                         <div class="chamber-video-label">
@@ -311,6 +410,8 @@
                             <source src="https://video.twimg.com/amplify_video/2072054474596552704/vid/avc1/1080x1920/YFb9XjgqfeJbkSUC.mp4" type="video/mp4">
                             <source src="https://files.catbox.moe/jv8vol.mp4" type="video/mp4">
                         </video>
+                        <button type="button" class="chamber-theatre-btn" id="theatreEnterBtn" aria-label="Theatre mode" title="Theatre mode">⛶ FULL</button>
+                        <button type="button" class="chamber-theatre-exit" id="theatreExitBtn" aria-label="Exit theatre" title="Exit theatre">✕</button>
                         <div class="chamber-video-hint">Watch Princess while you edge • Click to unmute</div>
                     </div>
 
@@ -321,7 +422,7 @@
                                 <div id="timerDisplay" class="timer-display">00:00</div>
                             </div>
                             <div class="timer-controls">
-                                <button onclick="toggleTimer()" id="timerBtn" class="btn btn-pink">▶ START GOONING</button>
+                                <button type="button" onclick="onGoonTimerClick()" id="timerBtn" class="btn btn-pink">▶ START GOONING</button>
                                 <button onclick="resetTimer()" class="btn btn-secondary">RESET</button>
                             </div>
                         </div>
@@ -612,7 +713,7 @@
                     if (!mantraInterval) startMantraRotation();
                     const vid = document.getElementById('goonTeaseVideo');
                     if (vid) {
-                        vid.muted = true;
+                        if (!goonTheatreOn) vid.muted = true;
                         vid.play().catch(() => {});
                     }
                 }
@@ -737,8 +838,7 @@
 
             if (!isTimerRunning) {
                 isTimerRunning = true;
-                btn.innerHTML = '⏸ PAUSE GOONING';
-                btn.style.background = 'linear-gradient(135deg, #c0267a, #9c1a5e)';
+                syncTimerBtn();
 
                 timerInterval = setInterval(() => {
                     timerSeconds++;
@@ -761,8 +861,7 @@
                 if (!mantraInterval) startMantraRotation();
             } else {
                 isTimerRunning = false;
-                btn.innerHTML = '▶ RESUME GOONING';
-                btn.style.background = 'linear-gradient(135deg, #ff00aa, #ff1493)';
+                syncTimerBtn();
                 clearInterval(timerInterval);
 
                 if (teaseVid) teaseVid.pause();
@@ -775,9 +874,7 @@
             timerSeconds = 0;
             updateTimerDisplay();
 
-            const btn = document.getElementById('timerBtn');
-            btn.innerHTML = '▶ START GOONING';
-            btn.style.background = 'linear-gradient(135deg, #ff00aa, #ff1493)';
+            syncTimerBtn();
 
             const teaseVid = document.getElementById('goonTeaseVideo');
             if (teaseVid) teaseVid.pause();
@@ -934,6 +1031,147 @@
             }
         }
 
+
+        let goonTheatreOn = false;
+        let goonTheatreFallback = false;
+        let goonTheatreScrollY = 0;
+
+        function isGoonTheatre() { return goonTheatreOn; }
+
+        function goonChamberEl() { return document.getElementById('goonChamber'); }
+
+        function fsElement() {
+            return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || null;
+        }
+        function requestFs(el) {
+            const fn = el && (el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen);
+            return fn ? fn.call(el) : null;
+        }
+        function exitFs() {
+            const fn = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+            if (fn && fsElement()) {
+                const p = fn.call(document);
+                if (p && p.catch) p.catch(function () {});
+            }
+        }
+
+        function syncTimerBtn() {
+            const btn = document.getElementById('timerBtn');
+            if (!btn) return;
+            const short = goonTheatreOn;
+            if (isTimerRunning) {
+                btn.innerHTML = short ? '⏸ PAUSE' : '⏸ PAUSE GOONING';
+                btn.style.background = 'linear-gradient(135deg, #c0267a, #9c1a5e)';
+            } else if (timerSeconds > 0) {
+                btn.innerHTML = short ? '▶ RESUME' : '▶ RESUME GOONING';
+                btn.style.background = 'linear-gradient(135deg, #ff00aa, #ff1493)';
+            } else {
+                btn.innerHTML = short ? '▶ START' : '▶ START GOONING';
+                btn.style.background = 'linear-gradient(135deg, #ff00aa, #ff1493)';
+            }
+        }
+
+        function startTeaseWithAudio() {
+            const vid = document.getElementById('goonTeaseVideo');
+            if (!vid) return;
+            vid.defaultMuted = false;
+            vid.removeAttribute('muted');
+            vid.muted = false;
+            const play = vid.play();
+            if (play && play.catch) play.catch(function () {});
+        }
+
+        function lockGoonScroll() {
+            goonTheatreScrollY = window.scrollY || window.pageYOffset || 0;
+            document.body.dataset.goonScroll = String(goonTheatreScrollY);
+            document.body.style.position = 'fixed';
+            document.body.style.top = '-' + goonTheatreScrollY + 'px';
+            document.body.style.left = '0';
+            document.body.style.right = '0';
+            document.body.style.width = '100%';
+            document.body.style.overflow = 'hidden';
+        }
+        function unlockGoonScroll() {
+            const y = parseInt(document.body.dataset.goonScroll || '0', 10) || goonTheatreScrollY || 0;
+            document.body.style.position = '';
+            document.body.style.top = '';
+            document.body.style.left = '';
+            document.body.style.right = '';
+            document.body.style.width = '';
+            document.body.style.overflow = '';
+            delete document.body.dataset.goonScroll;
+            window.scrollTo(0, y);
+        }
+
+        function applyTheatreFallback() {
+            const chamber = goonChamberEl();
+            if (!chamber) return;
+            goonTheatreFallback = true;
+            chamber.classList.add('is-theatre-fallback');
+            lockGoonScroll();
+        }
+
+        function enterGoonTheatre() {
+            const chamber = goonChamberEl();
+            if (!chamber) return;
+            if (goonTheatreOn) { startTeaseWithAudio(); return; }
+            goonTheatreOn = true;
+            chamber.classList.add('is-theatre');
+            startTeaseWithAudio();
+            syncTimerBtn();
+            const req = requestFs(chamber);
+            if (req && typeof req.then === 'function') {
+                req.then(function () {
+                    if (!fsElement()) applyTheatreFallback();
+                }).catch(function () { applyTheatreFallback(); });
+            } else if (!fsElement()) {
+                applyTheatreFallback();
+            }
+        }
+
+        function exitGoonTheatre() {
+            if (!goonTheatreOn && !goonTheatreFallback && !fsElement()) return;
+            const chamber = goonChamberEl();
+            const wasFallback = goonTheatreFallback;
+            goonTheatreOn = false;
+            goonTheatreFallback = false;
+            if (chamber) {
+                chamber.classList.remove('is-theatre', 'is-theatre-fallback');
+            }
+            if (wasFallback) unlockGoonScroll();
+            if (fsElement() && chamber && fsElement() === chamber) exitFs();
+            syncTimerBtn();
+        }
+
+        function onGoonFullscreenChange() {
+            const chamber = goonChamberEl();
+            if (!chamber) return;
+            if (fsElement() === chamber) {
+                goonTheatreOn = true;
+                goonTheatreFallback = false;
+                chamber.classList.add('is-theatre');
+                chamber.classList.remove('is-theatre-fallback');
+                syncTimerBtn();
+                return;
+            }
+            if (goonTheatreOn && !goonTheatreFallback) {
+                exitGoonTheatre();
+            }
+        }
+
+        function enterGoonFromCta() {
+            navigateTo('goon');
+            startTeaseWithAudio();
+            if (!isTimerRunning) toggleTimer();
+            enterGoonTheatre();
+        }
+
+        function onGoonTimerClick() {
+            const starting = !isTimerRunning;
+            toggleTimer();
+            if (starting) enterGoonTheatre();
+        }
+
         function setupGoonKeyboard() {
             document.addEventListener('keydown', function(e) {
                 if (currentSection !== 'goon') return;
@@ -950,8 +1188,13 @@
                 if (e.key.toLowerCase() === 'm') {
                     boostMelt();
                 }
-                if (e.key === 'Escape' && isTimerRunning) {
-                    toggleTimer();
+                if (e.key === 'Escape') {
+                    if (isGoonTheatre()) {
+                        e.preventDefault();
+                        exitGoonTheatre();
+                        return;
+                    }
+                    if (isTimerRunning) toggleTimer();
                 }
             });
 
@@ -963,7 +1206,8 @@
                     teaseVid.dataset.fallback = '1';
                     teaseVid.src = fallback;
                     teaseVid.load();
-                    if (currentSection === 'goon') teaseVid.play().catch(() => {});
+                    if (goonTheatreOn) startTeaseWithAudio();
+                    else if (currentSection === 'goon') teaseVid.play().catch(() => {});
                 };
                 teaseVid.addEventListener('error', onFail);
                 const srcEl = teaseVid.querySelector('source');
@@ -973,6 +1217,26 @@
                     if (teaseVid.paused) teaseVid.play().catch(()=>{});
                 });
             }
+            const enterBtn = document.getElementById('theatreEnterBtn');
+            const exitBtn = document.getElementById('theatreExitBtn');
+            if (enterBtn) {
+                enterBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (currentSection !== 'goon') navigateTo('goon');
+                    startTeaseWithAudio();
+                    enterGoonTheatre();
+                });
+            }
+            if (exitBtn) {
+                exitBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    exitGoonTheatre();
+                });
+            }
+            document.addEventListener('fullscreenchange', onGoonFullscreenChange);
+            document.addEventListener('webkitfullscreenchange', onGoonFullscreenChange);
         }
 
         function launchConfetti(count = 80) {
