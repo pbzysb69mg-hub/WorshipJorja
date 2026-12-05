@@ -11,6 +11,7 @@ page_head('Freebies', 'wide');
     <h1>Freebies 🎁</h1>
     <p class="store-sub">Members only<?= $m['display_name'] !== '' ? ', thanks for being here ' . e((string)$m['display_name']) : '' ?> 💖 Tap to download.</p>
     <?php if (($_GET['welcome'] ?? '') === '1'): ?><div class="st-alert ok" role="status">You're in! Welcome to the inner circle 💖</div><?php endif; ?>
+    <p class="member-shortcuts"><a href="my-stats.php">My stats &amp; badges</a><a href="confessions.php">Confession wall</a><a href="account.php">My account</a></p>
 <?php foreach (freebies_manifest() as $sec): $phone = ($sec['layout'] ?? '') === 'phone'; ?>
     <section class="fb-section" id="<?= e((string)$sec['id']) ?>">
         <h2><?= e((string)$sec['title']) ?></h2>

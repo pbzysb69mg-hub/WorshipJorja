@@ -62,7 +62,7 @@
         .nav-logout button.nav-link { background: none; border: 0; cursor: pointer; font-family: inherit; font-size: 1rem; font-weight: 500; }
         @media (min-width: 769px) { .nav-link { padding: 10px 7px; font-size: 0.85rem; } .nav-container { padding: 0 1.2rem; } .nav-actions { margin-left: 6px; } .nav-logout button.nav-link { font-size: 0.85rem; } }
         .nav-link, .logo-text { white-space: nowrap; }
-        @media (min-width: 769px) and (max-width: 1380px) {
+        @media (min-width: 769px) and (max-width: 1550px) {
             .nav-links { display: none; position: absolute; top: 76px; left: 0; right: 0; background: #0a0014; flex-direction: column; align-items: stretch; padding: 1.5rem; }
             .nav-links.show { display: flex; }
             .hamburger { display: block; }
@@ -258,7 +258,16 @@
         .goon-chamber.is-theatre .chamber-theatre-btn { display: none; }
         .goon-chamber.is-theatre .chamber-theatre-exit { display: flex; align-items: center; justify-content: center; }
         .goon-chamber.is-theatre .chamber-video-hint,
-        .goon-chamber.is-theatre .chamber-secondary { display: none; }
+        .goon-chamber.is-theatre .chamber-secondary,
+        .goon-chamber.is-theatre .goon-save-card { display: none; }
+        .goon-save-card { position: relative; z-index: 1; margin-top: 0.85rem; padding: 0.75rem 0.85rem; border-radius: 16px; background: rgba(255,105,180,0.08); border: 1px solid rgba(255,105,180,0.28); }
+        .goon-save-card .gsc-nudge { font-size: 0.88rem; color: #ffd3ec; text-align: center; margin: 0; }
+        .goon-save-card .gsc-nudge a { color: #ff9ed2; font-weight: 700; }
+        .goon-save-card .gsc-row { display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: space-between; align-items: center; }
+        .goon-save-card .gsc-stats { display: flex; flex-wrap: wrap; gap: 10px 16px; font-size: 0.82rem; color: #ffd3ec; }
+        .goon-save-card .gsc-stats b { color: #fff; font-family: 'Space Grotesk', sans-serif; }
+        .goon-save-card .gsc-link { color: #ff9ed2; font-weight: 700; font-size: 0.82rem; text-decoration: none; }
+        .goon-save-card .gsc-link:hover { color: #fff; }
         .goon-chamber.is-theatre {
             background: #05000a; border: none; border-radius: 0; padding: 0; overflow: hidden;
         }
@@ -387,6 +396,7 @@
                 <a href="#goongallery" class="nav-link" data-section="goongallery">GOON GALLERY</a>
                 <a href="#about" class="nav-link" data-section="about">ABOUT</a>
                 <a href="freebies.php" class="nav-link" id="navFreebies">🔒 FREEBIES</a>
+                <a href="login.php?next=confessions" class="nav-link" id="navConfessions">🔒 CONFESSIONS</a>
                 <a href="login.php" class="nav-link" id="navAccount">LOG IN</a>
                 <form method="post" action="logout.php" class="nav-logout" id="navLogoutForm" hidden><input type="hidden" name="csrf" id="navCsrf" value=""><button type="submit" class="nav-link">LOG OUT</button></form>
             </div>
@@ -495,6 +505,14 @@
                         <div onclick="quickTribute(50, true)" class="tribute-pill">£50</div>
                     </div>
                 </div>
+
+                <div class="goon-save-card" id="goonSaveCard">
+                    <p class="gsc-nudge" id="goonSaveNudge">Make a <a href="join.php">free account</a> to save your stats and earn badges.</p>
+                    <div class="gsc-row" id="goonSaveStats" hidden>
+                        <div class="gsc-stats" id="goonSaveStatsInner"></div>
+                        <a class="gsc-link" href="my-stats.php">Full stats &amp; badges →</a>
+                    </div>
+                </div>
             </div>
 
             <div class="chamber-shortcuts-hint">
@@ -541,7 +559,7 @@
     <section id="gallery" class="section">
         <div class="members-wrap">
             <h2 class="members-title">JOIN FREE 💖</h2>
-            <p class="members-sub">Make a <strong>free account</strong> to unlock the <strong>Freebies</strong> tab, members-only goodies made for you.</p>
+            <p class="members-sub">Make a <strong>free account</strong> to unlock the <strong>Freebies</strong> tab, save your Goon Chamber stats and badges, and use the confession wall.</p>
             <div class="members-card" id="memberCta">
                 <ul class="members-perks">
                     <li>🖥️ Desktop wallpapers</li>
@@ -665,6 +683,11 @@
         let currentIntensity = 1;
         let currentMantraIndex = 0;
         let mantraInterval = null;
+        let goonClientKey = null;
+        let goonMemberIn = false;
+        let goonCsrf = '';
+        let goonPeakMelt = 12;
+        let goonSavePulse = null;
 
         const mantras = [
             "STROKE FOR PRINCESS 💖",
@@ -855,6 +878,67 @@
             openTributeModal();
         }
 
+        function newGoonKey() {
+            const a = new Uint8Array(16);
+            crypto.getRandomValues(a);
+            return Array.from(a, function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+        }
+
+        function renderGoonSaveCard(stats) {
+            if (!stats) return;
+            const nudge = document.getElementById('goonSaveNudge');
+            const row = document.getElementById('goonSaveStats');
+            const inner = document.getElementById('goonSaveStatsInner');
+            if (!inner) return;
+            if (nudge) nudge.hidden = true;
+            if (row) row.hidden = false;
+            inner.innerHTML =
+                '<span><b>' + stats.sessions + '</b> sessions</span>' +
+                '<span><b>' + stats.edges + '</b> edges</span>' +
+                '<span><b>' + (stats.time || '0s') + '</b> gooned</span>' +
+                '<span>best <b>' + (stats.best_time || '0s') + '</b></span>' +
+                '<span>melt <b>' + stats.best_melt + '%</b></span>' +
+                '<span>streak <b>' + stats.streak + '</b></span>' +
+                '<span>badges <b>' + stats.earned + '/' + stats.badge_total + '</b></span>';
+        }
+
+        function loadGoonStats() {
+            if (!goonMemberIn) return;
+            fetch('api/goon-session.php', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (out) { if (out && out.ok && out.stats) renderGoonSaveCard(out.stats); })
+                .catch(function () {});
+        }
+
+        function saveGoonSession(reason) {
+            if (!goonMemberIn || !goonCsrf || !goonClientKey) return;
+            if (timerSeconds < 10 && edgeCount < 1) return;
+            const body = new URLSearchParams();
+            body.set('csrf', goonCsrf);
+            body.set('key', goonClientKey);
+            body.set('duration', String(timerSeconds));
+            body.set('edges', String(edgeCount));
+            body.set('melt', String(Math.max(0, Math.min(100, Math.floor(goonPeakMelt)))));
+            fetch('api/goon-session.php', {
+                method: 'POST',
+                body: body,
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json' },
+                keepalive: reason === 'hide'
+            }).then(function (r) { return r.json(); }).then(function (out) {
+                if (out && out.ok && out.stats) renderGoonSaveCard(out.stats);
+            }).catch(function () {});
+        }
+
+        function startGoonSavePulse() {
+            if (goonSavePulse) clearInterval(goonSavePulse);
+            goonSavePulse = setInterval(function () { saveGoonSession('pulse'); }, 30000);
+        }
+
+        function stopGoonSavePulse() {
+            if (goonSavePulse) { clearInterval(goonSavePulse); goonSavePulse = null; }
+        }
+
         function updateTimerDisplay() {
             const mins = Math.floor(timerSeconds / 60);
             const secs = timerSeconds % 60;
@@ -868,6 +952,11 @@
 
             if (!isTimerRunning) {
                 isTimerRunning = true;
+                if (!goonClientKey) {
+                    goonClientKey = newGoonKey();
+                    goonPeakMelt = Math.max(goonPeakMelt, brainMeltPercent);
+                }
+                startGoonSavePulse();
                 syncTimerBtn();
 
                 timerInterval = setInterval(() => {
@@ -893,14 +982,30 @@
                 isTimerRunning = false;
                 syncTimerBtn();
                 clearInterval(timerInterval);
+                stopGoonSavePulse();
+                saveGoonSession('pause');
 
                 if (teaseVid) teaseVid.pause();
             }
         }
 
         function resetTimer() {
+            const prevSeconds = timerSeconds;
+            const prevEdges = edgeCount;
+            const prevMelt = goonPeakMelt;
+            const prevKey = goonClientKey;
             clearInterval(timerInterval);
             isTimerRunning = false;
+            stopGoonSavePulse();
+            if (prevKey && (prevSeconds >= 10 || prevEdges >= 1)) {
+                // Hold values long enough for the upsert, then start a fresh key.
+                timerSeconds = prevSeconds;
+                edgeCount = prevEdges;
+                goonPeakMelt = prevMelt;
+                goonClientKey = prevKey;
+                saveGoonSession('reset');
+            }
+            goonClientKey = null;
             timerSeconds = 0;
             updateTimerDisplay();
 
@@ -912,6 +1017,7 @@
             if (confirm('Reset everything including edges and melt?')) {
                 edgeCount = 0;
                 brainMeltPercent = 8;
+                goonPeakMelt = 8;
                 document.getElementById('edgeCount').textContent = edgeCount;
                 updateBrainMelt();
             }
@@ -947,6 +1053,7 @@
 
             fill.style.width = brainMeltPercent + '%';
             value.textContent = Math.floor(brainMeltPercent);
+            if (brainMeltPercent > goonPeakMelt) goonPeakMelt = brainMeltPercent;
 
             const chamber = document.querySelector('.goon-chamber');
             if (brainMeltPercent > 75) {
@@ -1363,8 +1470,19 @@
                 .then(function (r) { return r.json(); })
                 .then(function (me) {
                     if (!me || !me.in) return;
+                    goonMemberIn = true;
+                    goonCsrf = me.csrf || '';
                     var f = document.getElementById('navFreebies'); if (f) f.textContent = 'FREEBIES';
+                    var c = document.getElementById('navConfessions'); if (c) { c.textContent = 'CONFESSIONS'; c.setAttribute('href', 'confessions.php'); }
                     var a = document.getElementById('navAccount'); if (a) { a.textContent = 'MY ACCOUNT'; a.setAttribute('href', 'account.php'); }
+                    if (a && !document.getElementById('navStats')) {
+                        var st = document.createElement('a');
+                        st.id = 'navStats';
+                        st.className = 'nav-link';
+                        st.href = 'my-stats.php';
+                        st.textContent = 'STATS';
+                        a.parentNode.insertBefore(st, a);
+                    }
                     if (me.owner && a && !document.getElementById('navOwner')) {
                         var o = document.createElement('a');
                         o.id = 'navOwner';
@@ -1373,11 +1491,17 @@
                         o.textContent = 'OWNER';
                         a.parentNode.insertBefore(o, a);
                     }
+                    loadGoonStats();
                     var lf = document.getElementById('navLogoutForm'); if (lf) { document.getElementById('navCsrf').value = me.csrf || ''; lf.hidden = false; }
                     var j = document.getElementById('memberJoinBtn'); if (j) { j.textContent = 'GO TO FREEBIES 🎁'; j.setAttribute('href', 'freebies.php'); }
                     var l = document.getElementById('memberLoginBtn'); if (l) { l.textContent = 'MY ACCOUNT'; l.setAttribute('href', 'account.php'); }
                 }).catch(function () {});
         })();
+
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'hidden') saveGoonSession('hide');
+        });
+        window.addEventListener('pagehide', function () { saveGoonSession('hide'); });
 
         syncAgeGate();
 

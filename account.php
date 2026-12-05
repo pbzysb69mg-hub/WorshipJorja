@@ -38,6 +38,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (is_owner($m)) { $error = 'The owner account cannot be deleted from here.'; $errBox = $act; }
             elseif (($_POST['confirm'] ?? '') !== '1') { $error = 'Please tick the box to confirm.'; $errBox = $act; }
             else {
+                goon_delete_for_member((int)$m['id']);
+                confessions_delete_for_member((int)$m['id']);
                 $pdo->prepare('DELETE FROM members WHERE id = ?')->execute([$m['id']]);
                 // Also stop marketing emails to this address (the address stays on file only as "unsubscribed").
                 $pdo->prepare('UPDATE subscribers SET unsubscribed_at = ? WHERE email = ? AND unsubscribed_at IS NULL')->execute([now_utc(), $m['email']]);
@@ -62,6 +64,8 @@ $joined = date('j M Y', strtotime((string)$m['created_at'] . ' UTC'));
         <div class="acct-row"><span>Email</span><span><?= e((string)$m['email']) ?></span></div>
         <div class="acct-row"><span>Member since</span><span><?= e($joined) ?></span></div>
         <a class="st-btn" href="freebies.php">GO TO FREEBIES 🎁</a>
+        <a class="st-btn alt" href="my-stats.php">My goon stats &amp; badges</a>
+        <a class="st-btn alt" href="confessions.php">Confession wall</a>
         <a class="st-btn alt" href="my-videos.php">My unlocked videos</a>
         <?php if (is_owner($m)): ?><a class="st-btn alt" href="admin/">Owner tools</a><?php endif; ?>
         <form method="post" action="logout.php"><?= csrf_field() ?><button class="st-btn alt" type="submit">Log out</button></form>

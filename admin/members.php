@@ -17,6 +17,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($email === OWNER_EMAIL) {
             $error = 'The owner account cannot be deleted.';
         } else {
+            goon_delete_for_member($id);
+            confessions_delete_for_member($id);
             $pdo->prepare('DELETE FROM members WHERE id = ?')->execute([$id]);
             $notice = 'Account deleted.';
         }
@@ -39,7 +41,7 @@ $csrf = e((string)$_SESSION['csrf']);
  .nav2 { margin-bottom: 1rem; } .nav2 a { color: #ff9ed2; margin-right: 1rem; }
 </style></head><body><main class="adm">
 <h1>Members 🎁</h1>
-<div class="nav2"><a href="index.php">Owner home</a> <a href="subscribers.php">Subscribers</a> <a href="members.php"><strong>Members</strong></a> <a href="unlocks.php">Video sales</a> <?php if (($admin['via'] ?? '') === 'owner'): ?><a href="../account.php">Back to site</a><?php else: ?><a href="subscribers.php?logout=1">Log out</a><?php endif; ?></div>
+<div class="nav2"><a href="index.php">Owner home</a> <a href="subscribers.php">Subscribers</a> <a href="members.php"><strong>Members</strong></a> <a href="unlocks.php">Video sales</a> <a href="confessions.php">Confessions</a> <?php if (($admin['via'] ?? '') === 'owner'): ?><a href="../account.php">Back to site</a><?php else: ?><a href="subscribers.php?logout=1">Log out</a><?php endif; ?></div>
 <?php if ($error): ?><div class="msg err"><?= e($error) ?></div><?php endif; ?>
 <?php if ($notice): ?><div class="msg ok"><?= e($notice) ?></div><?php endif; ?>
 <div class="stats">
