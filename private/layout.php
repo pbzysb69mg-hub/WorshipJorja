@@ -10,7 +10,11 @@ function page_head(string $title, string $mainClass = ''): void {
     $m = member_current();   // starts the session (if there is one) before any output
     $nav = '<a href="index.html#goongallery" class="nav-link nav-hide-sm">GOON GALLERY</a>';
     if ($m) {
-        $nav .= '<a href="freebies.php" class="nav-link">FREEBIES</a><a href="account.php" class="nav-link">MY ACCOUNT</a>'
+        $nav .= '<a href="freebies.php" class="nav-link">FREEBIES</a>';
+        if (is_owner($m)) {
+            $nav .= '<a href="admin/" class="nav-link">OWNER</a>';
+        }
+        $nav .= '<a href="account.php" class="nav-link">MY ACCOUNT</a>'
               . '<form method="post" action="logout.php" class="nav-logout">' . csrf_field() . '<button type="submit" class="nav-link">LOG OUT</button></form>';
     } else {
         $nav .= '<a href="freebies.php" class="nav-link">🔒 FREEBIES</a><a href="login.php" class="nav-link">LOG IN</a>';

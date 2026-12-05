@@ -1,17 +1,9 @@
 <?php
 // Admin: video purchases / unlocks. Shares the login session with subscribers.php.
 declare(strict_types=1);
-require __DIR__ . '/../private/lib.php';
+require __DIR__ . '/../private/admin_auth.php';
 
-header('Cache-Control: no-store');
-header('X-Robots-Tag: noindex, nofollow, noarchive');
-header('X-Frame-Options: DENY');
-header('Referrer-Policy: no-referrer');
-
-session_name('wj_admin');
-session_set_cookie_params(['lifetime' => 0, 'path' => '/admin/', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
-session_start();
-if (empty($_SESSION['ok'])) { header('Location: subscribers.php'); exit; }
+$admin = admin_boot(false);
 
 $pdo = db();
 $notice = $error = '';
@@ -42,7 +34,7 @@ $csrf = e((string)$_SESSION['csrf']);
  .nav2 { margin-bottom: 1rem; } .nav2 a { color: #ff9ed2; margin-right: 1rem; }
 </style></head><body><main class="adm">
 <h1>Video sales 🎬</h1>
-<div class="nav2"><a href="subscribers.php">Subscribers</a> <a href="members.php">Members</a> <a href="unlocks.php"><strong>Video sales</strong></a> <a href="subscribers.php?logout=1">Log out</a></div>
+<div class="nav2"><a href="index.php">Owner home</a> <a href="subscribers.php">Subscribers</a> <a href="members.php">Members</a> <a href="unlocks.php"><strong>Video sales</strong></a> <?php if (($admin['via'] ?? '') === 'owner'): ?><a href="../account.php">Back to site</a><?php else: ?><a href="subscribers.php?logout=1">Log out</a><?php endif; ?></div>
 <?php if ($error): ?><div class="msg err"><?= e($error) ?></div><?php endif; ?>
 <?php if ($notice): ?><div class="msg ok"><?= e($notice) ?></div><?php endif; ?>
 <p>Mode: <strong><?= e(pay_mode()) ?></strong> &middot; Real sales: <strong><?= $tot ?></strong> (<?= e(price_label($sum)) ?>). Test unlocks are not counted.</p>

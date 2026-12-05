@@ -1,21 +1,17 @@
 <?php
 declare(strict_types=1);
-require __DIR__ . '/../private/lib.php';
+require __DIR__ . '/../private/admin_auth.php';
 
-header('Cache-Control: no-store');
-header('X-Robots-Tag: noindex, nofollow, noarchive');
-header('X-Frame-Options: DENY');
-header('Referrer-Policy: no-referrer');
-
-session_name('wj_admin');
-session_set_cookie_params(['lifetime' => 0, 'path' => '/admin/', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
-session_start();
-
+$admin = admin_boot(true);
 $error = '';
 $notice = '';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-if ($method === 'POST' && ($_POST['action'] ?? '') === 'login') {
+if ($admin['ok'] && ($_GET['logout'] ?? '') === '1') {
+    admin_logout_and_redirect();
+}
+
+if (!$admin['ok'] && $method === 'POST' && ($_POST['action'] ?? '') === 'login') {
     // The host's proxy hides the visitor's real IP, so limit wrong passwords site-wide.
     if (rate_count('adminfail', 900) >= 20) {
         $error = 'Too many wrong passwords recently. Wait 15 minutes and try again.';
@@ -31,14 +27,7 @@ if ($method === 'POST' && ($_POST['action'] ?? '') === 'login') {
     }
 }
 
-$authed = !empty($_SESSION['ok']);
-
-if ($authed && ($_GET['logout'] ?? '') === '1') {
-    $_SESSION = [];
-    session_destroy();
-    header('Location: subscribers.php');
-    exit;
-}
+$authed = $admin['ok'] || !empty($_SESSION['ok']);
 
 function csv_cell(string $v): string {
     // Stop spreadsheet formula injection (=, +, -, @ at the start of a cell).
@@ -117,7 +106,7 @@ if ($authed) {
 <body>
     <main class="adm">
         <h1>Subscribers 💌</h1>
-        <?php if ($authed): ?><p><a href="members.php" style="color:#ff9ed2">Members →</a> &nbsp; <a href="unlocks.php" style="color:#ff9ed2">Video sales →</a></p><?php endif; ?>
+        <?php if ($authed): ?><p><a href="index.php" style="color:#ff9ed2">Owner home</a> &nbsp; <a href="members.php" style="color:#ff9ed2">Members →</a> &nbsp; <a href="unlocks.php" style="color:#ff9ed2">Video sales →</a></p><?php endif; ?>
         <?php if ($error): ?><div class="msg err"><?= e($error) ?></div><?php endif; ?>
         <?php if ($notice): ?><div class="msg ok"><?= e($notice) ?></div><?php endif; ?>
 
@@ -137,7 +126,7 @@ if ($authed) {
             <div class="acts">
                 <a class="btn btn-pink" href="?csv=1">Download CSV (subscribed)</a>
                 <a class="btn btn-secondary" href="?csv=all">Download all</a>
-                <a class="btn btn-secondary" href="?logout=1">Log out</a>
+                <?php if (($admin['via'] ?? '') === 'owner'): ?><a class="btn btn-secondary" href="../account.php">Back to site</a><?php else: ?><a class="btn btn-secondary" href="?logout=1">Log out</a><?php endif; ?>
             </div>
             <p class="dim" style="margin-bottom:1rem;">The CSV has a personal unsubscribe link for each person. Put it at the bottom of every email you send. Only email people marked “subscribed”.</p>
             <div class="tbl">

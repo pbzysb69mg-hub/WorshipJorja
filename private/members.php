@@ -7,6 +7,8 @@ const MEMBER_COOKIE = 'wj_member';
 const SESSION_DAYS = 30;
 const MARKETING_CONSENT_TEXT = CONSENT_TEXT; // same wording as the mailing-list box
 const FREEBIE_PAGES = ['freebies' => 'freebies.php', 'account' => 'account.php'];
+const OWNER_EMAIL = 'jorjahill45@gmail.com';
+
 
 /** Sessions live in MySQL so they survive redeploys and the host's file-session cleanup. */
 final class MemberSessionHandler implements SessionHandlerInterface {
@@ -55,6 +57,13 @@ function members_schema(): void {
         updated_at DATETIME NOT NULL,
         KEY idx_upd (updated_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    // Owner role: add the column if needed, promote the configured owner email, demote anyone else.
+    $hasRole = $pdo->query("SHOW COLUMNS FROM members LIKE 'role'")->fetch();
+    if (!$hasRole) {
+        $pdo->exec("ALTER TABLE members ADD COLUMN role VARCHAR(16) NOT NULL DEFAULT 'member'");
+    }
+    $pdo->prepare("UPDATE members SET role = 'owner' WHERE email = ? AND role <> 'owner'")->execute([OWNER_EMAIL]);
+    $pdo->prepare("UPDATE members SET role = 'member' WHERE email <> ? AND role = 'owner'")->execute([OWNER_EMAIL]);
     // Tidy up now and then: anything idle 30 days, and anonymous (never logged in) sessions after 2 days.
     if (random_int(1, 40) === 1) {
         $pdo->exec("DELETE FROM member_sessions WHERE updated_at < (UTC_TIMESTAMP() - INTERVAL " . SESSION_DAYS . " DAY)
@@ -84,7 +93,7 @@ function member_current(): ?array {
     member_session_start();
     $id = (int)($_SESSION['member_id'] ?? 0);
     if ($id > 0) {
-        $st = db()->prepare('SELECT id, email, display_name, session_ver, created_at FROM members WHERE id = ?');
+        $st = db()->prepare('SELECT id, email, display_name, session_ver, created_at, role FROM members WHERE id = ?');
         $st->execute([$id]);
         $row = $st->fetch();
         if ($row && (int)$row['session_ver'] === (int)($_SESSION['sv'] ?? 0)) { $cache = $row; }
@@ -108,6 +117,15 @@ function member_login(array $m): void {
     session_regenerate_id(true);
     $_SESSION = ['member_id' => (int)$m['id'], 'sv' => (int)$m['session_ver'], 'csrf' => bin2hex(random_bytes(16))];
     db()->prepare('UPDATE members SET last_login_at = ? WHERE id = ?')->execute([now_utc(), $m['id']]);
+}
+
+function role_for_email(string $email): string {
+    return strtolower(trim($email)) === OWNER_EMAIL ? 'owner' : 'member';
+}
+
+function is_owner(?array $m = null): bool {
+    $m = $m ?? member_current();
+    return $m !== null && ($m['role'] ?? '') === 'owner' && strtolower((string)$m['email']) === OWNER_EMAIL;
 }
 
 function csrf_token(): string {

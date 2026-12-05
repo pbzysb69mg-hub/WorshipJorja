@@ -2,6 +2,7 @@
 // Streams a private video, but only for a valid unlock token. Supports HTTP Range (seeking).
 declare(strict_types=1);
 require __DIR__ . '/../private/lib.php';
+require __DIR__ . '/../private/members.php';
 
 function deny(int $code, string $msg): never {
     http_response_code($code);
@@ -16,14 +17,20 @@ if ($method !== 'GET' && $method !== 'HEAD') { deny(405, 'Method not allowed.');
 
 try {
     $unlock = unlock_by_token((string)($_GET['t'] ?? ''));
+    $video = $unlock ? video_find((string)$unlock['video_id']) : null;
+    if (!$video) {
+        $vid = (string)($_GET['id'] ?? '');
+        if ($vid !== '' && is_owner()) {
+            $video = video_find($vid);
+        }
+    }
 } catch (Throwable $ex) {
     error_log('stream db error: ' . $ex->getMessage());
     deny(500, 'Something went wrong.');
 }
-if (!$unlock) { deny(403, 'This link is not valid.'); }
-$video = video_find((string)$unlock['video_id']);
+if (session_status() === PHP_SESSION_ACTIVE) { session_write_close(); }
 $path = $video ? video_path($video) : '';
-if (!$video || !is_file($path)) { deny(404, 'Video not found.'); }
+if (!$video || !is_file($path)) { deny(403, 'This link is not valid.'); }
 
 $size = filesize($path);
 $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));

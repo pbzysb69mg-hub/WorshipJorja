@@ -35,7 +35,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $notice = 'Password changed.';
             }
         } elseif ($act === 'delete') {
-            if (($_POST['confirm'] ?? '') !== '1') { $error = 'Please tick the box to confirm.'; $errBox = $act; }
+            if (is_owner($m)) { $error = 'The owner account cannot be deleted from here.'; $errBox = $act; }
+            elseif (($_POST['confirm'] ?? '') !== '1') { $error = 'Please tick the box to confirm.'; $errBox = $act; }
             else {
                 $pdo->prepare('DELETE FROM members WHERE id = ?')->execute([$m['id']]);
                 // Also stop marketing emails to this address (the address stays on file only as "unsubscribed").
@@ -62,6 +63,7 @@ $joined = date('j M Y', strtotime((string)$m['created_at'] . ' UTC'));
         <div class="acct-row"><span>Member since</span><span><?= e($joined) ?></span></div>
         <a class="st-btn" href="freebies.php">GO TO FREEBIES 🎁</a>
         <a class="st-btn alt" href="my-videos.php">My unlocked videos</a>
+        <?php if (is_owner($m)): ?><a class="st-btn alt" href="admin/">Owner tools</a><?php endif; ?>
         <form method="post" action="logout.php"><?= csrf_field() ?><button class="st-btn alt" type="submit">Log out</button></form>
 
         <details class="acct-more"<?= $errBox === 'password' ? ' open' : '' ?>>

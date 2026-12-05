@@ -1,33 +1,31 @@
 <?php
 // Admin: member accounts (count + emails). Shares the login session with subscribers.php.
 declare(strict_types=1);
-require __DIR__ . '/../private/members.php';
+require __DIR__ . '/../private/admin_auth.php';
 
-header('Cache-Control: no-store');
-header('X-Robots-Tag: noindex, nofollow, noarchive');
-header('X-Frame-Options: DENY');
-header('Referrer-Policy: no-referrer');
-
-session_name('wj_admin');
-session_set_cookie_params(['lifetime' => 0, 'path' => '/admin/', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
-session_start();
-if (empty($_SESSION['ok'])) { header('Location: subscribers.php'); exit; }
-
-members_schema();
+$admin = admin_boot(false);
 $pdo = db();
 $notice = $error = '';
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    if (!hash_equals((string)$_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {
+    if (!admin_csrf_ok()) {
         $error = 'Session expired, please try again.';
     } elseif (($_POST['action'] ?? '') === 'delete') {
-        $pdo->prepare('DELETE FROM members WHERE id = ?')->execute([(int)($_POST['id'] ?? 0)]);
-        $notice = 'Account deleted.';
+        $id = (int)($_POST['id'] ?? 0);
+        $st = $pdo->prepare('SELECT email FROM members WHERE id = ?');
+        $st->execute([$id]);
+        $email = strtolower((string)$st->fetchColumn());
+        if ($email === OWNER_EMAIL) {
+            $error = 'The owner account cannot be deleted.';
+        } else {
+            $pdo->prepare('DELETE FROM members WHERE id = ?')->execute([$id]);
+            $notice = 'Account deleted.';
+        }
     }
 }
 $tot = (int)$pdo->query('SELECT COUNT(*) FROM members')->fetchColumn();
 $week = (int)$pdo->query('SELECT COUNT(*) FROM members WHERE created_at > (UTC_TIMESTAMP() - INTERVAL 7 DAY)')->fetchColumn();
 $mk = (int)$pdo->query('SELECT COUNT(*) FROM members WHERE marketing_consent_at IS NOT NULL')->fetchColumn();
-$rows = $pdo->query('SELECT id, email, display_name, created_at, last_login_at, marketing_consent_at FROM members ORDER BY id DESC LIMIT 1000')->fetchAll();
+$rows = $pdo->query('SELECT id, email, display_name, role, created_at, last_login_at, marketing_consent_at FROM members ORDER BY id DESC LIMIT 1000')->fetchAll();
 $csrf = e((string)$_SESSION['csrf']);
 ?><!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">
@@ -41,7 +39,7 @@ $csrf = e((string)$_SESSION['csrf']);
  .nav2 { margin-bottom: 1rem; } .nav2 a { color: #ff9ed2; margin-right: 1rem; }
 </style></head><body><main class="adm">
 <h1>Members 🎁</h1>
-<div class="nav2"><a href="subscribers.php">Subscribers</a> <a href="members.php"><strong>Members</strong></a> <a href="unlocks.php">Video sales</a> <a href="subscribers.php?logout=1">Log out</a></div>
+<div class="nav2"><a href="index.php">Owner home</a> <a href="subscribers.php">Subscribers</a> <a href="members.php"><strong>Members</strong></a> <a href="unlocks.php">Video sales</a> <?php if (($admin['via'] ?? '') === 'owner'): ?><a href="../account.php">Back to site</a><?php else: ?><a href="subscribers.php?logout=1">Log out</a><?php endif; ?></div>
 <?php if ($error): ?><div class="msg err"><?= e($error) ?></div><?php endif; ?>
 <?php if ($notice): ?><div class="msg ok"><?= e($notice) ?></div><?php endif; ?>
 <div class="stats">
@@ -50,10 +48,10 @@ $csrf = e((string)$_SESSION['csrf']);
   <div class="stat"><b><?= $mk ?></b>ticked marketing</div>
 </div>
 <p class="dim" style="margin-bottom:1rem;">Only email people for marketing if they're “subscribed” on the Subscribers page. Having an account is not marketing consent. Emails here aren't verified.</p>
-<div class="tbl"><table><thead><tr><th>Email</th><th>Name</th><th>Joined (UTC)</th><th>Last login (UTC)</th><th>Marketing?</th><th></th></tr></thead><tbody>
+<div class="tbl"><table><thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Joined (UTC)</th><th>Last login (UTC)</th><th>Marketing?</th><th></th></tr></thead><tbody>
 <?php foreach ($rows as $r): ?>
-<tr><td><?= e($r['email']) ?></td><td><?= e($r['display_name']) ?></td><td><?= e($r['created_at']) ?></td><td><?= e((string)$r['last_login_at']) ?></td><td><?= $r['marketing_consent_at'] ? 'yes' : '<span class="dim">no</span>' ?></td>
-<td><form method="post" onsubmit="return confirm('Delete this member account for good?');"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="action" value="delete"><button class="mini del" type="submit">Delete</button></form></td></tr>
-<?php endforeach; if (!$rows): ?><tr><td colspan="6" class="dim">No members yet.</td></tr><?php endif; ?>
+<tr><td><?= e($r['email']) ?></td><td><?= e($r['display_name']) ?></td><td><?= e((string)($r['role'] ?? 'member')) ?></td><td><?= e($r['created_at']) ?></td><td><?= e((string)$r['last_login_at']) ?></td><td><?= $r['marketing_consent_at'] ? 'yes' : '<span class="dim">no</span>' ?></td>
+<td><?php if (strtolower((string)$r['email']) !== OWNER_EMAIL): ?><form method="post" onsubmit="return confirm('Delete this member account for good?');"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="action" value="delete"><button class="mini del" type="submit">Delete</button></form><?php endif; ?></td></tr>
+<?php endforeach; if (!$rows): ?><tr><td colspan="7" class="dim">No members yet.</td></tr><?php endif; ?>
 </tbody></table></div>
 </main></body></html>

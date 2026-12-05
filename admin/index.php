@@ -1,0 +1,29 @@
+<?php
+// Owner / admin hub. Reachable via the owner's member session or the admin password.
+declare(strict_types=1);
+require __DIR__ . '/../private/admin_auth.php';
+
+$admin = admin_boot(false);
+?><!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">
+<title>Owner • WORSHIP JORJA</title><link rel="stylesheet" href="../css/shared.css">
+<style>
+ .adm { max-width: 720px; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
+ .adm h1 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 0.6rem; }
+ .adm .sub { color: #c9c9c9; margin-bottom: 1.6rem; }
+ .hub { display: flex; flex-direction: column; gap: 12px; }
+ .hub a { display: block; padding: 16px 20px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-border); color: #fff; text-decoration: none; font-family: 'Space Grotesk', sans-serif; }
+ .hub a:hover { border-color: var(--pink); color: var(--pink); }
+ .hub span { display: block; font-family: 'Inter', sans-serif; font-size: 0.9rem; color: #bbb; font-weight: 400; margin-top: 4px; }
+ .dim { color: #999; margin-top: 1.6rem; }
+ .dim a { color: #ff9ed2; }
+</style></head><body><main class="adm">
+<h1>Owner tools</h1>
+<p class="sub"><?= ($admin['via'] ?? '') === 'owner' ? "You're signed in as the owner." : 'Signed in with the admin password.' ?></p>
+<div class="hub">
+  <a href="members.php">Members<span>Member accounts, roles, and sign-up dates.</span></a>
+  <a href="subscribers.php">Subscribers<span>Mailing list, unsubscribes, and CSV export.</span></a>
+  <a href="unlocks.php">Video sales<span>Paid unlocks, revoke or restore access.</span></a>
+</div>
+<p class="dim"><?php if (($admin['via'] ?? '') === 'owner'): ?><a href="../account.php">Back to your account</a><?php else: ?><a href="subscribers.php?logout=1">Log out</a><?php endif; ?></p>
+</main></body></html>

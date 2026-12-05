@@ -4,31 +4,39 @@
     {
       "id": "desktop",
       "title": "Desktop Wallpapers 🖥️",
-      "blurb": "For your computer. 2560×1440 (looks great on any screen). More coming soon.",
+      "blurb": "For your computer. 2560×1440 (looks great on any screen).",
       "layout": "landscape",
       "items": [
-        { "id": "desktop-pink-y2k", "title": "Pink Y2K", "desc": "2560×1440 · JPG", "type": "image", "file": "desktop-pink-y2k.jpg", "thumb": "desktop-pink-y2k.jpg" },
-        { "id": "desktop-midnight", "title": "Midnight pink", "desc": "2560×1440 · JPG", "type": "image", "file": "desktop-midnight.jpg", "thumb": "desktop-midnight.jpg" }
+        { "id": "desktop-pink-hero", "title": "Pink Hero", "desc": "2560×1440 · JPG", "type": "image", "file": "01-hero-pink-desktop.jpg", "thumb": "01-hero-pink-desktop.jpg" },
+        { "id": "desktop-polaroid-scatter", "title": "Polaroid Scatter", "desc": "2560×1440 · JPG", "type": "image", "file": "02-polaroid-scatter-desktop.jpg", "thumb": "02-polaroid-scatter-desktop.jpg" },
+        { "id": "desktop-photo-grid", "title": "Photo Grid", "desc": "2560×1440 · JPG", "type": "image", "file": "03-photo-grid-desktop.jpg", "thumb": "03-photo-grid-desktop.jpg" },
+        { "id": "desktop-duotone-type", "title": "Duotone Type", "desc": "2560×1440 · JPG", "type": "image", "file": "04-duotone-type-desktop.jpg", "thumb": "04-duotone-type-desktop.jpg" },
+        { "id": "desktop-glitter-frame", "title": "Glitter Frame", "desc": "2560×1440 · JPG", "type": "image", "file": "05-glitter-frame-desktop.jpg", "thumb": "05-glitter-frame-desktop.jpg" },
+        { "id": "desktop-filmstrip", "title": "Filmstrip", "desc": "2560×1440 · JPG", "type": "image", "file": "06-filmstrip-desktop.jpg", "thumb": "06-filmstrip-desktop.jpg" },
+        { "id": "desktop-triptych", "title": "Triptych", "desc": "2560×1440 · JPG", "type": "image", "file": "07-triptych-desktop.jpg", "thumb": "07-triptych-desktop.jpg" },
+        { "id": "desktop-bubbles", "title": "Bubbles", "desc": "2560×1440 · JPG", "type": "image", "file": "08-bubbles-desktop.jpg", "thumb": "08-bubbles-desktop.jpg" },
+        { "id": "desktop-magazine-cover", "title": "Magazine Cover", "desc": "2560×1440 · JPG", "type": "image", "file": "09-magazine-cover-desktop.jpg", "thumb": "09-magazine-cover-desktop.jpg" },
+        { "id": "desktop-diagonal-split", "title": "Diagonal Split", "desc": "2560×1440 · JPG", "type": "image", "file": "10-diagonal-split-desktop.jpg", "thumb": "10-diagonal-split-desktop.jpg" },
+        { "id": "desktop-sticker-collage", "title": "Sticker Collage", "desc": "2560×1440 · JPG", "type": "image", "file": "11-sticker-collage-desktop.jpg", "thumb": "11-sticker-collage-desktop.jpg" }
       ]
     },
     {
       "id": "iphone",
       "title": "iPhone Wallpapers 📱",
-      "blurb": "Save to Photos, then Settings → Wallpaper → Add New Wallpaper. 1290×2796 (fits all recent iPhones).",
+      "blurb": "Save to Photos, then Settings → Wallpaper → Add New Wallpaper. 1290×2796 (fits all recent iPhones, with space at the top for the clock).",
       "layout": "phone",
       "items": [
-        { "id": "iphone-pink-y2k", "title": "Pink Y2K", "desc": "1290×2796 · JPG", "type": "image", "file": "iphone-pink-y2k.jpg", "thumb": "iphone-pink-y2k.jpg" },
-        { "id": "iphone-midnight", "title": "Midnight pink", "desc": "1290×2796 · JPG", "type": "image", "file": "iphone-midnight.jpg", "thumb": "iphone-midnight.jpg" }
-      ]
-    },
-    {
-      "id": "lockscreens",
-      "title": "Lock Screens 🔒",
-      "blurb": "Made for your lock screen: leave space at the top for the clock.",
-      "layout": "phone",
-      "items": [
-        { "id": "lockscreen-candy", "title": "Paid to exist", "desc": "1290×2796 · JPG", "type": "image", "file": "lockscreen-candy.jpg", "thumb": "lockscreen-candy.jpg" },
-        { "id": "lockscreen-soon", "title": "More lock screens", "desc": "Coming soon" }
+        { "id": "iphone-pink-hero", "title": "Pink Hero", "desc": "1290×2796 · JPG", "type": "image", "file": "01-hero-pink-iphone.jpg", "thumb": "01-hero-pink-iphone.jpg" },
+        { "id": "iphone-polaroid-scatter", "title": "Polaroid Scatter", "desc": "1290×2796 · JPG", "type": "image", "file": "02-polaroid-scatter-iphone.jpg", "thumb": "02-polaroid-scatter-iphone.jpg" },
+        { "id": "iphone-photo-grid", "title": "Photo Grid", "desc": "1290×2796 · JPG", "type": "image", "file": "03-photo-grid-iphone.jpg", "thumb": "03-photo-grid-iphone.jpg" },
+        { "id": "iphone-duotone-type", "title": "Duotone Type", "desc": "1290×2796 · JPG", "type": "image", "file": "04-duotone-type-iphone.jpg", "thumb": "04-duotone-type-iphone.jpg" },
+        { "id": "iphone-glitter-frame", "title": "Glitter Frame", "desc": "1290×2796 · JPG", "type": "image", "file": "05-glitter-frame-iphone.jpg", "thumb": "05-glitter-frame-iphone.jpg" },
+        { "id": "iphone-filmstrip", "title": "Filmstrip", "desc": "1290×2796 · JPG", "type": "image", "file": "06-filmstrip-iphone.jpg", "thumb": "06-filmstrip-iphone.jpg" },
+        { "id": "iphone-triptych", "title": "Triptych", "desc": "1290×2796 · JPG", "type": "image", "file": "07-triptych-iphone.jpg", "thumb": "07-triptych-iphone.jpg" },
+        { "id": "iphone-bubbles", "title": "Bubbles", "desc": "1290×2796 · JPG", "type": "image", "file": "08-bubbles-iphone.jpg", "thumb": "08-bubbles-iphone.jpg" },
+        { "id": "iphone-magazine-cover", "title": "Magazine Cover", "desc": "1290×2796 · JPG", "type": "image", "file": "09-magazine-cover-iphone.jpg", "thumb": "09-magazine-cover-iphone.jpg" },
+        { "id": "iphone-diagonal-split", "title": "Diagonal Split", "desc": "1290×2796 · JPG", "type": "image", "file": "10-diagonal-split-iphone.jpg", "thumb": "10-diagonal-split-iphone.jpg" },
+        { "id": "iphone-sticker-collage", "title": "Sticker Collage", "desc": "1290×2796 · JPG", "type": "image", "file": "11-sticker-collage-iphone.jpg", "thumb": "11-sticker-collage-iphone.jpg" }
       ]
     },
     {

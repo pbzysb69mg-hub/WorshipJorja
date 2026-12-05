@@ -1071,6 +1071,14 @@
                     if (!me || !me.in) return;
                     var f = document.getElementById('navFreebies'); if (f) f.textContent = 'FREEBIES';
                     var a = document.getElementById('navAccount'); if (a) { a.textContent = 'MY ACCOUNT'; a.setAttribute('href', 'account.php'); }
+                    if (me.owner && a && !document.getElementById('navOwner')) {
+                        var o = document.createElement('a');
+                        o.id = 'navOwner';
+                        o.className = 'nav-link';
+                        o.href = 'admin/';
+                        o.textContent = 'OWNER';
+                        a.parentNode.insertBefore(o, a);
+                    }
                     var lf = document.getElementById('navLogoutForm'); if (lf) { document.getElementById('navCsrf').value = me.csrf || ''; lf.hidden = false; }
                     var j = document.getElementById('memberJoinBtn'); if (j) { j.textContent = 'GO TO FREEBIES 🎁'; j.setAttribute('href', 'freebies.php'); }
                     var l = document.getElementById('memberLoginBtn'); if (l) { l.textContent = 'MY ACCOUNT'; l.setAttribute('href', 'account.php'); }

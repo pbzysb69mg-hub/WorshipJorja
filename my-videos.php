@@ -8,8 +8,14 @@ require __DIR__ . '/private/layout.php';
 $k = (string)($_GET['k'] ?? '');
 $rows = [];
 $msg = '';
+$ownerLib = false;
 try {
-    if (preg_match('/^[a-f0-9]{40}$/', $k)) {
+    if (is_owner()) {
+        $ownerLib = true;
+        foreach (videos_all() as $v) {
+            $rows[] = ['video_id' => $v['id'], 'token' => '', 'created_at' => ''];
+        }
+    } elseif (preg_match('/^[a-f0-9]{40}$/', $k)) {
         $st = db()->prepare('SELECT token, video_id, created_at FROM unlocks WHERE lib_token = ? AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP()) ORDER BY created_at DESC');
         $st->execute([$k]);
         $rows = $st->fetchAll();
@@ -38,10 +44,10 @@ page_head('My videos');
 ?>
     <h1>My unlocked videos</h1>
 <?php if ($rows): ?>
-    <p class="store-sub">Keep this page's link private.</p>
+    <?php if ($ownerLib): ?><p class="store-sub">Every video is unlocked for you as the owner.</p><?php else: ?><p class="store-sub">Keep this page's link private.</p><?php endif; ?>
     <div class="store-card"><ul class="lib-list">
     <?php foreach ($rows as $r): $v = video_find((string)$r['video_id']); if (!$v) { continue; } ?>
-        <li><span><strong><?= e((string)$v['title']) ?></strong></span><a class="st-btn" href="watch.php?t=<?= e((string)$r['token']) ?>">WATCH ▶</a></li>
+        <li><span><strong><?= e((string)$v['title']) ?></strong></span><a class="st-btn" href="<?= $ownerLib ? 'watch.php?id=' . e((string)$v['id']) : 'watch.php?t=' . e((string)$r['token']) ?>">WATCH ▶</a></li>
     <?php endforeach; ?>
     </ul></div>
 <?php else: ?>

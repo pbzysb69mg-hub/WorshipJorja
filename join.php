@@ -42,11 +42,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 } else {
                     $now = now_utc();
                     $mk = ($_POST['marketing'] ?? '') === '1';
-                    $pdo->prepare('INSERT INTO members (email, display_name, password_hash, adult_confirmed_at, marketing_consent_at, created_at) VALUES (?,?,?,?,?,?)')
-                        ->execute([$email, $name, password_hash($pw, PASSWORD_DEFAULT), $now, $mk ? $now : null, $now]);
+                    $role = role_for_email($email);
+                    $pdo->prepare('INSERT INTO members (email, display_name, password_hash, role, adult_confirmed_at, marketing_consent_at, created_at) VALUES (?,?,?,?,?,?,?)')
+                        ->execute([$email, $name, password_hash($pw, PASSWORD_DEFAULT), $role, $now, $mk ? $now : null, $now]);
                     $id = (int)$pdo->lastInsertId();
                     if ($mk) { marketing_optin($email, $name); }
-                    member_login(['id' => $id, 'session_ver' => 1]);
+                    member_login(['id' => $id, 'session_ver' => 1, 'role' => $role, 'email' => $email]);
                     header('Location: freebies.php?welcome=1');
                     exit;
                 }
