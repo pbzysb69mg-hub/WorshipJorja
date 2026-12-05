@@ -30,9 +30,8 @@ try {
             $st->execute([$email]);
             if ($st->fetch()) {
                 $lib = library_url(lib_token_for($email));
-                @mail($email, 'Your Worship Jorja videos',
-                    "Here's your link to all your unlocked videos:\r\n$lib\r\n\r\nKeep it private: anyone with the link can watch.\r\n",
-                    "From: Worship Jorja <noreply@worshipjorja.co.uk>\r\nReply-To: jorjahill45@gmail.com\r\nContent-Type: text/plain; charset=UTF-8");
+                wj_send_mail($email, 'Your Worship Jorja videos',
+                    "Here's your link to all your unlocked videos:\r\n$lib\r\n\r\nKeep it private: anyone with the link can watch.\r\n");
             }
         }
     }

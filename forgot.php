@@ -28,7 +28,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $token = bin2hex(random_bytes(32));
                 db()->prepare('UPDATE members SET reset_hash = ?, reset_expires_at = (UTC_TIMESTAMP() + INTERVAL 1 HOUR) WHERE id = ?')
                     ->execute([hash('sha256', $token), $row['id']]);
-                if (!send_reset_mail($email, $token)) { error_log('reset mail() returned false'); }
+                if (!send_reset_mail($email, $token)) { error_log('reset mail send failed (see wj-mail log)'); }
             }
         }
     } catch (Throwable $ex) {

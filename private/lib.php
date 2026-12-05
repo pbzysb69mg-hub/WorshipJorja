@@ -2,6 +2,8 @@
 // Shared helpers for the mailing list. Not publicly reachable (see .htaccess).
 declare(strict_types=1);
 
+require_once __DIR__ . '/mailer.php';
+
 const CONSENT_TEXT = "Yes, email me about new videos, pics and sessions. I'm 18+. Unsubscribe anytime.";
 const SITE_HOSTS = ['worshipjorja.co.uk', 'www.worshipjorja.co.uk', 'touching-mediumpurple-starling-08.hostingersite.com'];
 
@@ -201,22 +203,6 @@ function unlock_by_token(string $token): ?array {
 
 function access_url(string $token): string { return 'https://worshipjorja.co.uk/watch.php?t=' . $token; }
 function library_url(string $libToken): string { return 'https://worshipjorja.co.uk/my-videos.php?k=' . $libToken; }
-
-function wj_send_mail(string $to, string $subject, string $body): bool {
-    // PHP mail() via the hosting MTA. -f sets the envelope sender so Return-Path aligns with the From domain (needed for SPF).
-    $headers = "From: Worship Jorja <noreply@worshipjorja.co.uk>
-"
-             . "Reply-To: jorjahill45@gmail.com
-"
-             . "MIME-Version: 1.0
-"
-             . "Content-Type: text/plain; charset=UTF-8
-"
-             . "Content-Transfer-Encoding: 8bit
-"
-             . "Message-ID: <" . bin2hex(random_bytes(12)) . "@worshipjorja.co.uk>";
-    return @mail($to, $subject, $body, $headers, '-f noreply@worshipjorja.co.uk');
-}
 
 function send_access_mail(string $email, string $title, string $token, string $libToken): bool {
     $body = "Thanks for your purchase from Worship Jorja.\r\n\r\n"
