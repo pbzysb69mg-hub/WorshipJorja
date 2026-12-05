@@ -202,12 +202,27 @@ function unlock_by_token(string $token): ?array {
 function access_url(string $token): string { return 'https://worshipjorja.co.uk/watch.php?t=' . $token; }
 function library_url(string $libToken): string { return 'https://worshipjorja.co.uk/my-videos.php?k=' . $libToken; }
 
+function wj_send_mail(string $to, string $subject, string $body): bool {
+    // PHP mail() via the hosting MTA. -f sets the envelope sender so Return-Path aligns with the From domain (needed for SPF).
+    $headers = "From: Worship Jorja <noreply@worshipjorja.co.uk>
+"
+             . "Reply-To: jorjahill45@gmail.com
+"
+             . "MIME-Version: 1.0
+"
+             . "Content-Type: text/plain; charset=UTF-8
+"
+             . "Content-Transfer-Encoding: 8bit
+"
+             . "Message-ID: <" . bin2hex(random_bytes(12)) . "@worshipjorja.co.uk>";
+    return @mail($to, $subject, $body, $headers, '-f noreply@worshipjorja.co.uk');
+}
+
 function send_access_mail(string $email, string $title, string $token, string $libToken): bool {
     $body = "Thanks for your purchase from Worship Jorja.\r\n\r\n"
           . "Watch \"" . $title . "\" here:\r\n" . access_url($token) . "\r\n\r\n"
           . "All your unlocked videos:\r\n" . library_url($libToken) . "\r\n\r\n"
           . "Keep these links private: anyone with a link can watch.\r\n"
           . "Questions or problems? Email jorjahill45@gmail.com\r\n";
-    $headers = "From: Worship Jorja <noreply@worshipjorja.co.uk>\r\nReply-To: jorjahill45@gmail.com\r\nContent-Type: text/plain; charset=UTF-8";
-    return @mail($email, 'Your Worship Jorja video link', $body, $headers);
+    return wj_send_mail($email, 'Your Worship Jorja video link', $body);
 }

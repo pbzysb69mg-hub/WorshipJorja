@@ -196,8 +196,7 @@ function send_reset_mail(string $email, string $token): bool {
           . "Choose a new password here (the link works for 1 hour):\r\n$url\r\n\r\n"
           . "If it wasn't you, just ignore this email. Your password stays the same.\r\n"
           . "Questions? Email jorjahill45@gmail.com\r\n";
-    $headers = "From: Worship Jorja <noreply@worshipjorja.co.uk>\r\nReply-To: jorjahill45@gmail.com\r\nContent-Type: text/plain; charset=UTF-8";
-    return @mail($email, 'Reset your Worship Jorja password', $body, $headers);
+    return wj_send_mail($email, 'Reset your Worship Jorja password', $body);
 }
 
 // ---- Freebies manifest (private/freebies.json) ----
