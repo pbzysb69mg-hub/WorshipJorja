@@ -6,8 +6,16 @@
     <script>
         try { if (sessionStorage.getItem('worshipjorja-18plus') === '1') document.documentElement.classList.remove('age-gated'); } catch (e) {}
     </script>
-    <title>WORSHIP JORJA • Pink Y2K Findom Temple v2</title>
+    <title>WORSHIP JORJA • SCOUSE FEMDOM</title>
     <meta name="description" content="Spoilt, scouse & paid to exist. Futuristic pink Y2K findom & gooner paradise.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="WORSHIP JORJA">
+    <meta property="og:title" content="WORSHIP JORJA • SCOUSE FEMDOM">
+    <meta property="og:description" content="Spoilt, scouse &amp; paid to exist. Futuristic pink Y2K findom &amp; gooner paradise.">
+    <meta property="og:url" content="https://worshipjorja.co.uk/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="WORSHIP JORJA • SCOUSE FEMDOM">
+    <meta name="twitter:description" content="Spoilt, scouse &amp; paid to exist. Futuristic pink Y2K findom &amp; gooner paradise.">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
         
@@ -49,6 +57,22 @@
         .btn-pink { background: linear-gradient(135deg, var(--hot-pink), #ff1493); color: white; }
         .btn-secondary { background: transparent; color: #fff; border: 2px solid #fff; }
         
+        .nav-logout { display: inline; margin: 0; }
+        .nav-logout[hidden] { display: none; }
+        .nav-logout button.nav-link { background: none; border: 0; cursor: pointer; font-family: inherit; font-size: 1rem; font-weight: 500; }
+        @media (min-width: 769px) { .nav-link { padding: 10px 7px; font-size: 0.85rem; } .nav-container { padding: 0 1.2rem; } .nav-actions { margin-left: 6px; } .nav-logout button.nav-link { font-size: 0.85rem; } }
+        .nav-link, .logo-text { white-space: nowrap; }
+        @media (min-width: 769px) and (max-width: 1380px) {
+            .nav-links { display: none; position: absolute; top: 76px; left: 0; right: 0; background: #0a0014; flex-direction: column; align-items: stretch; padding: 1.5rem; }
+            .nav-links.show { display: flex; }
+            .hamburger { display: block; }
+            .nav-logout { display: block; } .nav-logout[hidden] { display: none; } .nav-logout button.nav-link { width: 100%; text-align: left; }
+        }
+        @media (max-width: 768px) { .nav-logout { display: block; } .nav-logout[hidden] { display: none; } .nav-logout button.nav-link { width: 100%; text-align: left; } }
+        .members-perks { list-style: none; margin: 0 auto 1.2rem; padding: 0; max-width: 360px; text-align: left; color: #ffd3ec; line-height: 1.9; }
+        .ml-btn.as-link { display: block; text-align: center; text-decoration: none; }
+        .ml-btn.alt { background: transparent; border: 2px solid var(--hot-pink); box-shadow: none; }
+        .members-or { color: var(--light-pink); margin: 2.2rem auto 1rem; font-weight: 600; }
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
         .members-wrap { max-width: 900px; margin: 0 auto; padding: 3rem 1.25rem; text-align: center; }
         .members-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(2rem, 8vw, 3rem); color: var(--hot-pink); text-shadow: 0 0 18px rgba(255,0,170,0.45); line-height: 1.1; }
@@ -238,10 +262,13 @@
                 <a href="#home" class="nav-link" data-section="home">HOME</a>
                 <a href="#goon" class="nav-link" data-section="goon">GOON CHAMBER</a>
                 <a href="#tribute" class="nav-link" data-section="tribute">TRIBUTE TEMPLE</a>
-                <a href="#gallery" class="nav-link" data-section="gallery">MEMBERS</a>
+                <a href="#gallery" class="nav-link" data-section="gallery">JOIN FREE</a>
                 <a href="#shop" class="nav-link" data-section="shop">SHOP</a>
                 <a href="#goongallery" class="nav-link" data-section="goongallery">GOON GALLERY</a>
                 <a href="#about" class="nav-link" data-section="about">ABOUT</a>
+                <a href="freebies.php" class="nav-link" id="navFreebies">🔒 FREEBIES</a>
+                <a href="login.php" class="nav-link" id="navAccount">LOG IN</a>
+                <form method="post" action="logout.php" class="nav-logout" id="navLogoutForm" hidden><input type="hidden" name="csrf" id="navCsrf" value=""><button type="submit" class="nav-link">LOG OUT</button></form>
             </div>
             <div class="nav-actions">
                 <button onclick="openTributeModal()" class="quick-tribute-btn">💸 QUICK TRIBUTE</button>
@@ -388,11 +415,21 @@
         </div>
     </section>
 
-    <!-- MEMBERS (free mailing list) -->
+    <!-- JOIN FREE (member accounts + free mailing list) -->
     <section id="gallery" class="section">
         <div class="members-wrap">
-            <h2 class="members-title">THE MEMBERS SECTION</h2>
-            <p class="members-sub">Join the inner circle, it's <strong>free</strong> 💖<br>Be first to know about new videos, pics &amp; upcoming sessions.</p>
+            <h2 class="members-title">JOIN FREE 💖</h2>
+            <p class="members-sub">Make a <strong>free account</strong> to unlock the <strong>Freebies</strong> tab, members-only goodies made for you.</p>
+            <div class="members-card" id="memberCta">
+                <ul class="members-perks">
+                    <li>🖥️ Desktop wallpapers</li>
+                    <li>📱 iPhone wallpapers &amp; lock screens</li>
+                    <li>🎁 Extras &amp; surprises added regularly</li>
+                </ul>
+                <a class="ml-btn as-link" id="memberJoinBtn" href="join.php">CREATE FREE ACCOUNT 💅</a>
+                <a class="ml-btn as-link alt" id="memberLoginBtn" href="login.php">LOG IN</a>
+            </div>
+            <p class="members-or">Just want the emails? No account needed 💌</p>
             <form id="mailingForm" class="members-card" novalidate>
                 <label class="sr-only" for="mlName">Name or username (optional)</label>
                 <input type="text" id="mlName" name="name" class="ml-input" placeholder="Name or username (optional)" maxlength="60" autocomplete="nickname">
@@ -406,7 +443,7 @@
                     <input type="checkbox" id="mlConsent" name="consent" value="1" required>
                     <span>Yes, email me about new videos, pics and sessions. I'm 18+. Unsubscribe anytime. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></span>
                 </label>
-                <button type="submit" id="mlSubmit" class="ml-btn">JOIN FREE 💅</button>
+                <button type="submit" id="mlSubmit" class="ml-btn">JOIN THE EMAIL LIST 💌</button>
                 <div id="mlStatus" class="ml-status" role="status" aria-live="polite"></div>
             </form>
         </div>
@@ -979,7 +1016,7 @@
             navigateTo('home');
         });
 
-        document.querySelectorAll('.nav-link').forEach(link => {
+        document.querySelectorAll('.nav-link[data-section]').forEach(link => {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
                 navigateTo(link.dataset.section);
@@ -1024,6 +1061,20 @@
                     show('err', 'Could not connect. Please check your internet and try again.');
                 } finally { btn.disabled = false; }
             });
+        })();
+
+        // Member login state (nav + join section). Cookie is HttpOnly so we ask the server.
+        (function () {
+            fetch('api/me.php', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (me) {
+                    if (!me || !me.in) return;
+                    var f = document.getElementById('navFreebies'); if (f) f.textContent = 'FREEBIES';
+                    var a = document.getElementById('navAccount'); if (a) { a.textContent = 'MY ACCOUNT'; a.setAttribute('href', 'account.php'); }
+                    var lf = document.getElementById('navLogoutForm'); if (lf) { document.getElementById('navCsrf').value = me.csrf || ''; lf.hidden = false; }
+                    var j = document.getElementById('memberJoinBtn'); if (j) { j.textContent = 'GO TO FREEBIES 🎁'; j.setAttribute('href', 'freebies.php'); }
+                    var l = document.getElementById('memberLoginBtn'); if (l) { l.textContent = 'MY ACCOUNT'; l.setAttribute('href', 'account.php'); }
+                }).catch(function () {});
         })();
 
         syncAgeGate();

@@ -1,0 +1,43 @@
+<?php
+// Members-only Freebies. Items come from private/freebies.json.
+declare(strict_types=1);
+require __DIR__ . '/private/lib.php';
+require __DIR__ . '/private/layout.php';
+
+$m = member_current();
+if (!$m) { header('Location: login.php?next=freebies'); exit; }
+page_head('Freebies', 'wide');
+?>
+    <h1>Freebies 🎁</h1>
+    <p class="store-sub">Members only<?= $m['display_name'] !== '' ? ', thanks for being here ' . e((string)$m['display_name']) : '' ?> 💖 Tap to download.</p>
+    <?php if (($_GET['welcome'] ?? '') === '1'): ?><div class="st-alert ok" role="status">You're in! Welcome to the inner circle 💖</div><?php endif; ?>
+<?php foreach (freebies_manifest() as $sec): $phone = ($sec['layout'] ?? '') === 'phone'; ?>
+    <section class="fb-section" id="<?= e((string)$sec['id']) ?>">
+        <h2><?= e((string)$sec['title']) ?></h2>
+        <?php if (!empty($sec['blurb'])): ?><p class="fb-blurb"><?= e((string)$sec['blurb']) ?></p><?php endif; ?>
+        <div class="fb-grid<?= $phone ? ' phone' : '' ?>">
+        <?php foreach ($sec['items'] as $it):
+            $has = !empty($it['file']) && is_file(freebie_path((string)$it['file']));
+            $type = (string)($it['type'] ?? 'image');
+            $id = rawurlencode((string)$it['id']); ?>
+            <div class="fb-card">
+            <?php if ($has && $type === 'audio'): ?>
+                <audio controls preload="none" src="api/freebie.php?id=<?= $id ?>&amp;inline=1"></audio>
+            <?php elseif ($has && $type === 'video'): ?>
+                <video class="fb-thumb" controls playsinline preload="none"<?= !empty($it['thumb']) ? ' poster="api/freebie.php?id=' . $id . '&amp;thumb=1"' : '' ?> src="api/freebie.php?id=<?= $id ?>&amp;inline=1"></video>
+            <?php elseif ($has && !empty($it['thumb'])): ?>
+                <img class="fb-thumb" loading="lazy" alt="<?= e((string)$it['title']) ?>" src="api/freebie.php?id=<?= $id ?>&amp;thumb=1">
+            <?php else: ?>
+                <div class="fb-soon" aria-hidden="true">✨</div>
+            <?php endif; ?>
+                <div class="fb-title"><?= e((string)$it['title']) ?><?= !empty($it['new']) ? '<span class="fb-new">NEW</span>' : '' ?></div>
+                <?php if (!empty($it['desc'])): ?><div class="fb-desc"><?= e((string)$it['desc']) ?></div><?php endif; ?>
+                <?php if ($has): ?><a class="st-btn" href="api/freebie.php?id=<?= $id ?>" download>DOWNLOAD ⬇</a>
+                <?php else: ?><span class="st-btn soon">COMING SOON</span><?php endif; ?>
+            </div>
+        <?php endforeach; ?>
+        </div>
+    </section>
+<?php endforeach; ?>
+    <p class="st-fine" style="text-align:center;margin-top:2.2rem">For personal use only, please don't share or resell. New freebies are added regularly, so check back 💖</p>
+<?php page_foot();

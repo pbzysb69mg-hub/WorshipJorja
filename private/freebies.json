@@ -1,0 +1,46 @@
+{
+  "_help": "To add a freebie: put the file in /workspace/WorshipJorja-media/freebies/files/, run make-thumbs.sh, add an item below (id = lowercase letters/numbers/dashes), then deploy. An item with no 'file' shows as 'Coming soon'. layout: 'landscape' (desktop) or 'phone'. type: image | audio | video | file.",
+  "sections": [
+    {
+      "id": "desktop",
+      "title": "Desktop Wallpapers 🖥️",
+      "blurb": "For your computer. 2560×1440 (looks great on any screen). More coming soon.",
+      "layout": "landscape",
+      "items": [
+        { "id": "desktop-pink-y2k", "title": "Pink Y2K", "desc": "2560×1440 · JPG", "type": "image", "file": "desktop-pink-y2k.jpg", "thumb": "desktop-pink-y2k.jpg" },
+        { "id": "desktop-midnight", "title": "Midnight pink", "desc": "2560×1440 · JPG", "type": "image", "file": "desktop-midnight.jpg", "thumb": "desktop-midnight.jpg" }
+      ]
+    },
+    {
+      "id": "iphone",
+      "title": "iPhone Wallpapers 📱",
+      "blurb": "Save to Photos, then Settings → Wallpaper → Add New Wallpaper. 1290×2796 (fits all recent iPhones).",
+      "layout": "phone",
+      "items": [
+        { "id": "iphone-pink-y2k", "title": "Pink Y2K", "desc": "1290×2796 · JPG", "type": "image", "file": "iphone-pink-y2k.jpg", "thumb": "iphone-pink-y2k.jpg" },
+        { "id": "iphone-midnight", "title": "Midnight pink", "desc": "1290×2796 · JPG", "type": "image", "file": "iphone-midnight.jpg", "thumb": "iphone-midnight.jpg" }
+      ]
+    },
+    {
+      "id": "lockscreens",
+      "title": "Lock Screens 🔒",
+      "blurb": "Made for your lock screen: leave space at the top for the clock.",
+      "layout": "phone",
+      "items": [
+        { "id": "lockscreen-candy", "title": "Paid to exist", "desc": "1290×2796 · JPG", "type": "image", "file": "lockscreen-candy.jpg", "thumb": "lockscreen-candy.jpg" },
+        { "id": "lockscreen-soon", "title": "More lock screens", "desc": "Coming soon" }
+      ]
+    },
+    {
+      "id": "extras",
+      "title": "Extras ✨",
+      "blurb": "Bonus bits for members. New things land here first.",
+      "layout": "landscape",
+      "items": [
+        { "id": "voice-note", "title": "Ringtone & voice notes 🎧", "desc": "Coming soon" },
+        { "id": "teaser-clip", "title": "Free teaser clip 🎬", "desc": "Coming soon" },
+        { "id": "mystery-freebie", "title": "Mystery freebie of the month 🎁", "desc": "Coming soon" }
+      ]
+    }
+  ]
+}

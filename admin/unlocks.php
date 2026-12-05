@@ -42,7 +42,7 @@ $csrf = e((string)$_SESSION['csrf']);
  .nav2 { margin-bottom: 1rem; } .nav2 a { color: #ff9ed2; margin-right: 1rem; }
 </style></head><body><main class="adm">
 <h1>Video sales 🎬</h1>
-<div class="nav2"><a href="subscribers.php">Subscribers</a> <a href="unlocks.php"><strong>Video sales</strong></a> <a href="subscribers.php?logout=1">Log out</a></div>
+<div class="nav2"><a href="subscribers.php">Subscribers</a> <a href="members.php">Members</a> <a href="unlocks.php"><strong>Video sales</strong></a> <a href="subscribers.php?logout=1">Log out</a></div>
 <?php if ($error): ?><div class="msg err"><?= e($error) ?></div><?php endif; ?>
 <?php if ($notice): ?><div class="msg ok"><?= e($notice) ?></div><?php endif; ?>
 <p>Mode: <strong><?= e(pay_mode()) ?></strong> &middot; Real sales: <strong><?= $tot ?></strong> (<?= e(price_label($sum)) ?>). Test unlocks are not counted.</p>

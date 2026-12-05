@@ -117,7 +117,7 @@ if ($authed) {
 <body>
     <main class="adm">
         <h1>Subscribers 💌</h1>
-        <?php if ($authed): ?><p><a href="unlocks.php" style="color:#ff9ed2">Video sales →</a></p><?php endif; ?>
+        <?php if ($authed): ?><p><a href="members.php" style="color:#ff9ed2">Members →</a> &nbsp; <a href="unlocks.php" style="color:#ff9ed2">Video sales →</a></p><?php endif; ?>
         <?php if ($error): ?><div class="msg err"><?= e($error) ?></div><?php endif; ?>
         <?php if ($notice): ?><div class="msg ok"><?= e($notice) ?></div><?php endif; ?>
 
