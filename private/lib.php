@@ -140,7 +140,27 @@ const UNLOCK_CONSENT_TEXT = 'I agree to immediate access to this digital content
 /** 'test' (default, simulated payments only with the secret test key) or 'production'. */
 function pay_mode(): string { return (cfg()['mode'] ?? 'test') === 'production' ? 'production' : 'test'; }
 
-/** All videos from private/videos.json (id, title, price_gbp, preview, file, processor_product_id). */
+/**
+ * Where buyers pay: 'loyalfans' (buttons go to LoyalFans) or 'ccbill' (on-site checkout / processor).
+ * Switch this in deploy.sh when CCBill is ready. Independent of pay_mode() (test vs production).
+ */
+function payment_mode(): string {
+    $p = strtolower((string)(cfg()['payment'] ?? 'loyalfans'));
+    return $p === 'ccbill' ? 'ccbill' : 'loyalfans';
+}
+
+/** Accept only https LoyalFans / tinylf short links, so a bad URL in the JSON can't become a javascript: link. */
+function loyalfans_url(array $v): ?string {
+    $u = trim((string)($v['loyalfans'] ?? ''));
+    if ($u === '') { return null; }
+    $parts = parse_url($u);
+    $host = strtolower((string)($parts['host'] ?? ''));
+    $ok = ['tinylf.com', 'www.tinylf.com', 'loyalfans.com', 'www.loyalfans.com'];
+    if (($parts['scheme'] ?? '') !== 'https' || !in_array($host, $ok, true)) { return null; }
+    return $u;
+}
+
+/** All videos from private/videos.json (id, title, price_gbp, preview, file, loyalfans, processor_product_id). */
 function videos_all(): array {
     static $v = null;
     if ($v === null) {
@@ -162,8 +182,12 @@ function video_find(string $id): ?array { return videos_all()[$id] ?? null; }
 
 /** Only the fields that are safe to show the public. Never the file path or processor id. */
 function video_public(array $v): array {
-    return ['id' => (string)$v['id'], 'title' => (string)$v['title'], 'price_gbp' => (float)$v['price_gbp'],
-            'preview' => (string)($v['preview'] ?? '')];
+    $out = ['id' => (string)$v['id'], 'title' => (string)$v['title'], 'preview' => (string)($v['preview'] ?? '')];
+    // Only advertise a site price when we are selling on this site. LoyalFans prices can differ.
+    if (payment_mode() === 'ccbill') { $out['price_gbp'] = (float)$v['price_gbp']; }
+    $lf = loyalfans_url($v);
+    if ($lf !== null) { $out['loyalfans'] = $lf; }
+    return $out;
 }
 
 function price_label(float $p): string { return '£' . (fmod($p, 1.0) == 0.0 ? (string)(int)$p : number_format($p, 2)); }

@@ -6,6 +6,21 @@ require __DIR__ . '/private/lib.php';
 require __DIR__ . '/private/layout.php';
 
 $video = video_find((string)($_GET['v'] ?? ''));
+
+// LoyalFans mode: send the buyer to the video on LoyalFans instead of on-site checkout.
+if ($video && payment_mode() === 'loyalfans') {
+    $lf = loyalfans_url($video);
+    if ($lf !== null) {
+        header('Location: ' . $lf, true, 302);
+        header('Referrer-Policy: no-referrer');
+        exit;
+    }
+    page_head('Unlock ' . $video['title']);
+    echo '<h1>Unlock on LoyalFans</h1><p class="store-sub">This video is sold on LoyalFans. The link is not set yet &mdash; please check back shortly, or <a href="index.html#goongallery" style="color:#ff9ed2">return to the Goon Gallery</a>.</p>';
+    page_foot();
+    exit;
+}
+
 page_head($video ? 'Unlock ' . $video['title'] : 'Checkout');
 if (!$video): ?>
     <h1>Video not found</h1>

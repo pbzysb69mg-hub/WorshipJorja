@@ -610,7 +610,8 @@
             <div id="goonPhotosGrid" class="gallery-grid" style="display:none;"></div>
             <div id="goonVideosWrap">
                 <div id="vidTestFlag" class="vid-testflag" hidden>TEST MODE: payments aren't connected yet</div>
-                <p class="vid-note">Pay once, watch instantly. Sales are final once a video is unlocked, except for double charges, a failure to deliver, or an unauthorised charge (<a href="refund.html">refund policy</a>). 18+ only. Already bought? <a href="my-videos.php">Get back to my videos</a>.</p>
+                <p class="vid-note" id="vidNoteCcbill" hidden>Pay once, watch instantly. Sales are final once a video is unlocked, except for double charges, a failure to deliver, or an unauthorised charge (<a href="refund.html">refund policy</a>). 18+ only. Already bought? <a href="my-videos.php">Get back to my videos</a>.</p>
+                <p class="vid-note" id="vidNoteLf">Unlock on LoyalFans and watch there. Prices are shown on LoyalFans. 18+ only.</p>
                 <div id="goonVideosGrid" class="vid-grid" aria-live="polite"></div>
             </div>
         </div>
@@ -817,16 +818,18 @@
                 .then(r => r.json())
                 .then(d => {
                     grid.textContent = '';
-                    document.getElementById('vidTestFlag').hidden = d.mode !== 'test';
+                    const payment = d.payment || 'loyalfans';
+                    document.getElementById('vidTestFlag').hidden = payment === 'loyalfans' || d.mode !== 'test';
+                    document.getElementById('vidNoteLf').hidden = payment !== 'loyalfans';
+                    document.getElementById('vidNoteCcbill').hidden = payment === 'loyalfans';
                     if (!d.videos || !d.videos.length) { grid.textContent = 'New videos coming soon 💖'; return; }
-                    d.videos.forEach(v => grid.appendChild(buildVideoCard(v)));
+                    d.videos.forEach(v => grid.appendChild(buildVideoCard(v, payment)));
                     goonVideosLoaded = true;
                 })
                 .catch(() => { grid.textContent = "Couldn't load the videos. Please refresh."; });
         }
 
-        function buildVideoCard(v) {
-            const price = '£' + (Number.isInteger(v.price_gbp) ? v.price_gbp : v.price_gbp.toFixed(2));
+        function buildVideoCard(v, payment) {
             const card = document.createElement('article');
             card.className = 'vid-card';
             const thumb = document.createElement('div');
@@ -838,10 +841,27 @@
             const body = document.createElement('div');
             body.className = 'vid-body';
             const t = document.createElement('div'); t.className = 'vid-title'; t.textContent = v.title;
-            const p = document.createElement('div'); p.className = 'vid-price'; p.textContent = price;
-            const a = document.createElement('a'); a.className = 'vid-unlock'; a.href = 'checkout.php?v=' + encodeURIComponent(v.id);
-            a.textContent = 'UNLOCK ' + price; a.setAttribute('aria-label', 'Unlock ' + v.title + ' for ' + price);
-            body.append(t, p, a);
+            body.appendChild(t);
+            const a = document.createElement('a'); a.className = 'vid-unlock';
+            if (payment === 'loyalfans' && v.loyalfans) {
+                a.href = v.loyalfans;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.textContent = 'Unlock on LoyalFans';
+                a.setAttribute('aria-label', 'Unlock ' + v.title + ' on LoyalFans');
+            } else if (payment === 'loyalfans') {
+                a.href = 'checkout.php?v=' + encodeURIComponent(v.id);
+                a.textContent = 'Unlock on LoyalFans';
+                a.setAttribute('aria-label', 'Unlock ' + v.title + ' on LoyalFans');
+            } else {
+                const price = '£' + (Number.isInteger(v.price_gbp) ? v.price_gbp : Number(v.price_gbp).toFixed(2));
+                const p = document.createElement('div'); p.className = 'vid-price'; p.textContent = price;
+                body.appendChild(p);
+                a.href = 'checkout.php?v=' + encodeURIComponent(v.id);
+                a.textContent = 'UNLOCK ' + price;
+                a.setAttribute('aria-label', 'Unlock ' + v.title + ' for ' + price);
+            }
+            body.appendChild(a);
             card.append(thumb, body);
             return card;
         }
