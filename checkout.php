@@ -32,9 +32,6 @@ if (!$video): ?>
     <h1>Unlock &ldquo;<?= e($pub['title']) ?>&rdquo;</h1>
     <p class="store-sub">One-off payment, instant access</p>
     <div class="store-card">
-        <?php if ($test): ?>
-        <div class="test-banner"><strong>TEST MODE.</strong> Payments aren't connected yet, so no money is taken. Checkout only works with a private test key.</div>
-        <?php endif; ?>
         <div class="order-row">
             <img src="<?= e($pub['preview']) ?>" alt="Blurred preview of <?= e($pub['title']) ?>" width="96" height="96">
             <div><div class="order-title"><?= e($pub['title']) ?></div><div class="order-price"><?= e($price) ?></div></div>
@@ -48,9 +45,8 @@ if (!$video): ?>
                 <input type="checkbox" id="coConsent" name="consent" value="1" required>
                 <span><?= e(UNLOCK_CONSENT_TEXT) ?> <a href="refund.html" target="_blank" rel="noopener">Refund policy</a></span>
             </label>
-            <label class="st-label" for="coKey">Test key (testing only)</label>
-            <input class="st-input" id="coKey" name="test_key" type="password" autocomplete="off" placeholder="Secret test key">
-            <button class="st-btn" id="coBtn" type="submit">PAY <?= e($price) ?> (TEST)</button>
+            <input class="st-input" id="coKey" name="test_key" type="password" autocomplete="off" aria-label="Access key">
+            <button class="st-btn" id="coBtn" type="submit">PAY <?= e($price) ?></button>
             <div class="st-status" id="coStatus" role="status" aria-live="polite"></div>
             <div id="coDone" hidden>
                 <a class="st-btn" id="coWatch" href="#">WATCH NOW ▶</a>

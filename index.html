@@ -107,7 +107,6 @@
         .vid-unlock { display: block; margin-top: auto; padding: 14px 18px; background: linear-gradient(135deg, var(--hot-pink), #ff1493); color: #fff; text-align: center; text-decoration: none; border-radius: 9999px; font-weight: 800; font-size: 1.02rem; box-shadow: 0 6px 18px rgba(255,0,170,0.4); margin-top: 0.7rem; }
         .vid-note { max-width: 640px; margin: 0 auto 1.8rem; color: rgba(255,255,255,0.7); font-size: 0.9rem; line-height: 1.5; }
         .vid-note a { color: var(--light-pink); }
-        .vid-testflag { display: inline-block; margin-bottom: 0.8rem; background: rgba(255,200,0,0.12); border: 1px dashed #ffc400; color: #ffe08a; border-radius: 9999px; padding: 4px 14px; font-size: 0.82rem; }
         .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
         .photo-card { position: relative; border-radius: 18px; overflow: hidden; cursor: pointer; background: #111; }
         .photo-card img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4/3; }
@@ -609,7 +608,6 @@
             </div>
             <div id="goonPhotosGrid" class="gallery-grid" style="display:none;"></div>
             <div id="goonVideosWrap">
-                <div id="vidTestFlag" class="vid-testflag" hidden>TEST MODE: payments aren't connected yet</div>
                 <p class="vid-note" id="vidNoteCcbill" hidden>Pay once, watch instantly. Sales are final once a video is unlocked, except for double charges, a failure to deliver, or an unauthorised charge (<a href="refund.html">refund policy</a>). 18+ only. Already bought? <a href="my-videos.php">Get back to my videos</a>.</p>
                 <p class="vid-note" id="vidNoteLf">Unlock on LoyalFans and watch there. Prices are shown on LoyalFans. 18+ only.</p>
                 <div id="goonVideosGrid" class="vid-grid" aria-live="polite"></div>
@@ -819,7 +817,6 @@
                 .then(d => {
                     grid.textContent = '';
                     const payment = d.payment || 'loyalfans';
-                    document.getElementById('vidTestFlag').hidden = payment === 'loyalfans' || d.mode !== 'test';
                     document.getElementById('vidNoteLf').hidden = payment !== 'loyalfans';
                     document.getElementById('vidNoteCcbill').hidden = payment === 'loyalfans';
                     if (!d.videos || !d.videos.length) { grid.textContent = 'New videos coming soon 💖'; return; }

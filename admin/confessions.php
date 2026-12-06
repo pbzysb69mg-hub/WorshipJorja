@@ -58,7 +58,7 @@ function adm_conf_row(array $r, string $csrf, bool $pending): string {
 }
 ?><!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">
-<title>Confessions • WORSHIP JORJA</title><link rel="stylesheet" href="../css/shared.css">
+<title>Confessions • WORSHIP JORJA</title><link rel="stylesheet" href="../css/shared.css?v=5">
 <style>
  .adm { max-width: 980px; margin: 0 auto; padding: 2rem 1.2rem 4rem; } .adm h1 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 0.6rem; }
  .adm h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; color: #ff9ed2; margin: 1.6rem 0 0.7rem; }

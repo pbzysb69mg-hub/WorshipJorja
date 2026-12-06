@@ -4,7 +4,6 @@
 .store-sub { text-align: center; color: #ff9ed2; margin-bottom: 1.6rem; }
 .store-card { background: rgba(255,105,180,0.08); border: 1px solid rgba(255,105,180,0.3); border-radius: 24px; padding: 1.8rem; box-shadow: 0 0 40px rgba(255,0,170,0.12); }
 .store-card + .store-card { margin-top: 1rem; }
-.test-banner { background: rgba(255,200,0,0.12); border: 1px dashed #ffc400; color: #ffe08a; border-radius: 14px; padding: 0.8rem 1rem; font-size: 0.92rem; margin-bottom: 1.2rem; }
 .order-row { display: flex; gap: 14px; align-items: center; margin-bottom: 1.2rem; }
 .order-row img { width: 96px; height: 96px; object-fit: cover; border-radius: 14px; border: 1px solid rgba(255,105,180,0.4); background: #1a0a14; flex: 0 0 96px; }
 .order-title { font-weight: 800; font-size: 1.2rem; }

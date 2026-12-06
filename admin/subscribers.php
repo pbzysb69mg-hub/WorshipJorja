@@ -80,7 +80,7 @@ if ($authed) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Subscribers • WORSHIP JORJA</title>
-    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/shared.css?v=5">
     <style>
         .adm { max-width: 980px; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
         .adm h1 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 1rem; }

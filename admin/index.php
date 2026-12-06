@@ -6,7 +6,7 @@ require __DIR__ . '/../private/admin_auth.php';
 $admin = admin_boot(false);
 ?><!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">
-<title>Owner • WORSHIP JORJA</title><link rel="stylesheet" href="../css/shared.css">
+<title>Owner • WORSHIP JORJA</title><link rel="stylesheet" href="../css/shared.css?v=5">
 <style>
  .adm { max-width: 720px; margin: 0 auto; padding: 2rem 1.2rem 4rem; }
  .adm h1 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 0.6rem; }
