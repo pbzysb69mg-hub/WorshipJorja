@@ -208,3 +208,18 @@ td .size-in, th .size-in { display: inline; margin-top: 0; }
     text-align: center;
 }
 .size-dims { flex: 1; }
+
+.lock-renew {
+    text-align: center;
+    color: #ff9ed2;
+    margin: 1.15rem auto 0;
+    max-width: 640px;
+    font-weight: 600;
+}
+.fee-section { margin-top: 0.4rem; }
+.fee-section .tier-grid { margin-bottom: 1.2rem; }
+.fee-cta { text-align: center; }
+.fee-cta .btn { justify-content: center; }
+@media (max-width: 768px) {
+    .fee-cta .btn { width: 100%; }
+}
