@@ -8,7 +8,8 @@ function page_head(string $title, string $mainClass = ''): void {
     header('X-Robots-Tag: noindex, nofollow');
     header('Referrer-Policy: no-referrer');
     $m = member_current();   // starts the session (if there is one) before any output
-    $nav = '<a href="index.html#goongallery" class="nav-link nav-hide-sm">GOON GALLERY</a>';
+    $nav = '<a href="locked.html" class="nav-link">GET LOCKED</a>'
+         . '<a href="index.html#goongallery" class="nav-link nav-hide-sm">GOON GALLERY</a>';
     if ($m) {
         $nav .= '<a href="freebies.php" class="nav-link">FREEBIES</a>';
         $nav .= '<a href="confessions.php" class="nav-link">CONFESSIONS</a>';
