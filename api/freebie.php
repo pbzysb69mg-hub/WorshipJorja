@@ -15,7 +15,8 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($method !== 'GET' && $method !== 'HEAD') { deny(405, 'Method not allowed.'); }
 
 try {
-    if (!member_current()) { deny(403, 'Members only. Please log in.'); }
+    $member = member_current();
+    if (!$member) { deny(403, 'Members only. Please log in.'); }
 } catch (Throwable $ex) {
     error_log('freebie db error: ' . $ex->getMessage());
     deny(500, 'Something went wrong.');
@@ -58,6 +59,13 @@ header('X-Robots-Tag: noindex, nofollow');
 header('Referrer-Policy: no-referrer');
 header('Content-Disposition: ' . ($thumb || ($_GET['inline'] ?? '') === '1' ? 'inline' : 'attachment; filename="' . $niceName . '"'));
 if ($method === 'HEAD') { exit; }
+
+// Count downloads: the file itself (not thumbnails, not inline players), whole-file requests and the first byte-range chunk only.
+$inline = ($_GET['inline'] ?? '') === '1';
+if (!$thumb && !$inline && $start === 0) {
+    require_once __DIR__ . '/../private/freebie_downloads.php';
+    freebie_download_record((string)$item['id'], isset($member['id']) ? (int)$member['id'] : null);
+}
 
 @set_time_limit(0);
 $fh = fopen($path, 'rb');

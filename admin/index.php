@@ -25,6 +25,7 @@ $admin = admin_boot(false);
   <a href="subscribers.php">Subscribers<span>Mailing list, unsubscribes, and CSV export.</span></a>
   <a href="unlocks.php">Video sales<span>Paid unlocks, revoke or restore access.</span></a>
   <a href="confessions.php">Confessions<span>Approve, reject, delete, and review reported posts.</span></a>
+  <a href="downloads.php">Downloads<span>How many times each freebie has been downloaded, in total and by different members.</span></a>
 </div>
 <p class="dim"><?php if (($admin['via'] ?? '') === 'owner'): ?><a href="../account.php">Back to your account</a><?php else: ?><a href="subscribers.php?logout=1">Log out</a><?php endif; ?></p>
 </main></body></html>
