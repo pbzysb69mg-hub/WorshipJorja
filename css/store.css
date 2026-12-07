@@ -64,6 +64,9 @@ details.acct-more summary { cursor: pointer; color: #ff9ed2; font-weight: 700; p
 .fb-grid.phone .fb-thumb { aspect-ratio: 9 / 19.5; }
 .fb-soon { width: 100%; border-radius: 12px; aspect-ratio: 16 / 7; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 2rem; color: #ff9ed2; border: 1px dashed rgba(255,105,180,0.5); background: radial-gradient(circle at 50% 30%, rgba(255,0,170,0.18), transparent 70%); }
 .fb-grid.phone .fb-soon { aspect-ratio: 9 / 19.5; }
+.fb-grid.doc { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.fb-grid.doc .fb-thumb { aspect-ratio: 3 / 4; object-position: center top; }
+.fb-grid.doc .fb-soon { aspect-ratio: 3 / 4; }
 .fb-title { font-weight: 700; padding: 0 4px; }
 .fb-desc { font-size: 0.82rem; color: rgba(255,255,255,0.7); padding: 0 4px; }
 .fb-card .st-btn { margin-top: auto; padding: 12px; font-size: 0.98rem; }
