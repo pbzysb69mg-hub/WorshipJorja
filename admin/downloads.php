@@ -6,6 +6,21 @@ require __DIR__ . '/../private/freebie_downloads.php';
 
 $admin = admin_boot(false);
 
+$notice = $error = '';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'reset') {
+    if (!admin_csrf_ok()) {
+        $error = 'Session expired, please try again.';
+    } else {
+        try {
+            freebie_downloads_schema();
+            db()->exec('DELETE FROM freebie_downloads');
+            $notice = 'Download counts reset to zero.';
+        } catch (Throwable $ex) {
+            error_log('admin downloads reset error: ' . $ex->getMessage());
+            $error = 'Could not reset the counts right now.';
+        }
+    }
+}
 $tot = ['total' => 0, 'members' => 0, 'last' => null, 'week' => 0];
 $byItem = [];
 $dbErr = '';
@@ -49,6 +64,8 @@ foreach ($rows as $r) { $top = max($top, $r['downloads']); }
 <h1>Downloads ⬇</h1>
 <div class="nav2"><a href="index.php">Owner home</a> <a href="subscribers.php">Subscribers</a> <a href="members.php">Members</a> <a href="unlocks.php">Video sales</a> <a href="confessions.php">Confessions</a> <a href="downloads.php"><strong>Downloads</strong></a> <?php if (($admin['via'] ?? '') === 'owner'): ?><a href="../account.php">Back to site</a><?php else: ?><a href="subscribers.php?logout=1">Log out</a><?php endif; ?></div>
 <?php if ($dbErr): ?><div class="msg err"><?= e($dbErr) ?></div><?php endif; ?>
+<?php if ($error): ?><div class="msg err"><?= e($error) ?></div><?php endif; ?>
+<?php if ($notice): ?><div class="msg ok"><?= e($notice) ?></div><?php endif; ?>
 <div class="stats">
   <div class="stat"><b><?= $tot['total'] ?></b>Total downloads</div>
   <div class="stat"><b><?= $tot['members'] ?></b>Different members</div>
@@ -65,4 +82,5 @@ foreach ($rows as $r) { $top = max($top, $r['downloads']); }
 <?php endforeach; if (!$rows): ?><tr><td colspan="5" class="dim">No freebies yet.</td></tr><?php endif; ?>
 </tbody></table></div>
 <p class="dim" style="margin-top:1.2rem">Counts every download a logged-in member makes from the Freebies page (preview pictures are not counted). Counting started on 7 Dec 2026; earlier downloads were not recorded.</p>
+<form method="post" onsubmit="return confirm('Reset all download counts to zero?');" style="margin-top:0.6rem"><input type="hidden" name="csrf" value="<?= e((string)$admin['csrf']) ?>"><input type="hidden" name="action" value="reset"><button class="mini del" type="submit">Reset counts to zero</button></form>
 </main></body></html>
