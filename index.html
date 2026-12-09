@@ -454,7 +454,21 @@
         .footer-links a { color: #ff9ed2; text-decoration: none; font-size: 0.9rem; font-weight: 500; }
         .footer-links a:hover { color: #fff; text-decoration: underline; }
         .footer-2257 { color: #aaa; font-size: 0.78rem; line-height: 1.45; }
-    </style>
+    
+        /* iPhone: the open pages menu can be taller than the screen (Safari toolbar + owner links), so let it scroll inside itself */
+        @media (max-width: 1550px) {
+            .navbar .nav-links.show {
+                max-height: calc(100vh - 76px);
+                max-height: calc(100dvh - 76px);
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior: contain;
+                touch-action: pan-y;
+                padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+            }
+            .navbar .nav-links.show > * { flex-shrink: 0; }
+        }
+</style>
 </head>
 <body>
     <div id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageGateHeading" aria-describedby="ageGateText">
