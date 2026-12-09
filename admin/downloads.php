@@ -62,7 +62,7 @@ foreach ($rows as $r) { $top = max($top, $r['downloads']); }
  .bar { background: rgba(255,0,170,0.55); height: 8px; border-radius: 9999px; min-width: 0; }
 </style></head><body><main class="adm">
 <h1>Downloads ⬇</h1>
-<div class="nav2"><a href="index.php">Owner home</a> <a href="subscribers.php">Subscribers</a> <a href="members.php">Members</a> <a href="unlocks.php">Video sales</a> <a href="confessions.php">Confessions</a> <a href="downloads.php"><strong>Downloads</strong></a> <a href="advent.php">Advent</a> <?php if (($admin['via'] ?? '') === 'owner'): ?><a href="../account.php">Back to site</a><?php else: ?><a href="subscribers.php?logout=1">Log out</a><?php endif; ?></div>
+<div class="nav2"><a href="index.php">Owner home</a> <a href="subscribers.php">Subscribers</a> <a href="members.php">Members</a> <a href="unlocks.php">Video sales</a> <a href="confessions.php">Confessions</a> <a href="downloads.php"><strong>Downloads</strong></a> <a href="advent.php">Advent</a> <a href="applications.php">Applications</a> <?php if (($admin['via'] ?? '') === 'owner'): ?><a href="../account.php">Back to site</a><?php else: ?><a href="subscribers.php?logout=1">Log out</a><?php endif; ?></div>
 <?php if ($dbErr): ?><div class="msg err"><?= e($dbErr) ?></div><?php endif; ?>
 <?php if ($error): ?><div class="msg err"><?= e($error) ?></div><?php endif; ?>
 <?php if ($notice): ?><div class="msg ok"><?= e($notice) ?></div><?php endif; ?>

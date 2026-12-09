@@ -10,6 +10,7 @@ function page_head(string $title, string $mainClass = '', string $extraHead = ''
     $m = member_current();   // starts the session (if there is one) before any output
     $nav = '<a href="locked.html" class="nav-link">GET LOCKED</a>'
          . '<a href="advent.php" class="nav-link">ADVENT 🎄</a>'
+         . '<a href="apply.php" class="nav-link">APPLY 👑</a>'
          . '<a href="index.html#goongallery" class="nav-link nav-hide-sm">GOON GALLERY</a>';
     if ($m) {
         $nav .= '<a href="freebies.php" class="nav-link">FREEBIES</a>';
