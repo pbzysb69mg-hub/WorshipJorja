@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 const ADVENT_TZ = 'Europe/London';
 const ADVENT_THRONE = 'https://throne.com/worshipjorja';
+const ADVENT_THRONE_10 = 'https://throne.com/worshipjorja/item/823B9D35-66BD-40CD-8F04-645CDA9F822F';
+const ADVENT_TRIBUTE = 10;
 const ADVENT_X = 'worshipjorja';
 const ADVENT_FIRST = 10;
 const ADVENT_LAST = 25;
@@ -24,40 +26,40 @@ function advent_is_open(int $day, ?int $now = null): bool {
     return $day >= ADVENT_FIRST && $day <= ADVENT_LAST && ($now ?? time()) >= advent_unlock_ts($day);
 }
 
-/** Day => [title, task, tribute amount in pounds]. */
+/** Day => [title, task, tribute amount in pounds]. All tributes are the £10 Throne item. */
 function advent_tasks(): array {
     return [
     10 => ['Welcome to the Naughty List 🎀',
-        "Welcome to my naughty list, pet. Day 10 and you're already late, so let's get you started. Say out loud (somewhere private, I'm not cruel): \"I am Goddess Jorja's festive wallet.\" Say it like you mean it. Then send your £10 opening tribute on Throne, because Day 10 means £10. Bratty bonus: put a line in the Throne note about why you deserve a gold star. Spoiler: you don't, but I like reading them.", 10],
+        "Welcome to my naughty list, pet. Day 10 and you're already late, so let's get you started. Say out loud (somewhere private, I'm not cruel): \"I am Goddess Jorja's festive wallet.\" Say it like you mean it. Then send your £10 tribute on Throne. Bratty bonus: put a line in the Throne note about why you deserve a gold star. Spoiler: you don't, but I like reading them.", 10],
     11 => ['Lock-Screen Loser 📱',
-        "Save today's pic of me and make it your phone's lock screen for the next 24 hours. Every time you check your phone you'll see exactly who owns your attention. Don't swap it back early, I'll know. 😘 Tribute £11 on Throne for the privilege of looking at me all day.", 11],
+        "Save today's pic of me and make it your phone's lock screen for the next 24 hours. Every time you check your phone you'll see exactly who owns your attention. Don't swap it back early, I'll know. 😘 Tribute £10 on Throne for the privilege of looking at me all day.", 11],
     12 => ['Lines, Loser ✍️',
-        "Grab a pen and some paper. Write \"I am Goddess Jorja's festive wallet\" 50 times. Neat handwriting only, I'm marking it. Snap a photo of the page with no face, no name and nothing identifying in shot, and show me on X tagging @worshipjorja. Then £12 tribute for the paper cuts to your ego (not your fingers, be gentle with yourself).", 12],
+        "Grab a pen and some paper. Write \"I am Goddess Jorja's festive wallet\" 50 times. Neat handwriting only, I'm marking it. Snap a photo of the page with no face, no name and nothing identifying in shot, and show me on X tagging @worshipjorja. Then a £10 tribute for the paper cuts to your ego (not your fingers, be gentle with yourself).", 12],
     13 => ['Grovel Tweet 🐑',
-        "Time to post your most pathetic compliment about me. Tag @worshipjorja, use at least three emojis, and make it embarrassingly over the top. Use an anonymous account if you like, I only care about the groveling. Then tribute £13 on Throne, the unluckiest number for your bank balance.", 13],
+        "Time to post your most pathetic compliment about me. Tag @worshipjorja, use at least three emojis, and make it embarrassingly over the top. Use an anonymous account if you like, I only care about the groveling. Then tribute £10 on Throne.", 13],
     14 => ['Window-Shopping Isn\'t Free 🛍️',
-        "Browse my Throne wishlist right now. Pick the one thing you'd buy me if you were rich enough to deserve me. Then tell me in the Throne note which one it was and why I'd love it. If it's out of budget, send £14 instead and feel small about it. Only spend what you can comfortably afford, good boys know their limits.", 14],
+        "Browse my Throne wishlist right now. Pick the one thing you'd buy me if you were rich enough to deserve me. Then tell me in the Throne note which one it was and why I'd love it. If it's out of budget, send a £10 tribute instead and feel small about it. Only spend what you can comfortably afford, good boys know their limits.", 14],
     15 => ['Kneel and Thank 🙏',
-        "Get comfy on a cushion or the floor, kneel (or sit up straight if your knees say no, I'm kind like that) and write me a gratitude letter. Five reasons you're grateful I let you spend money on me. Read it out loud when you're done. Send me one line from it with your £15 tribute.", 15],
+        "Get comfy on a cushion or the floor, kneel (or sit up straight if your knees say no, I'm kind like that) and write me a gratitude letter. Five reasons you're grateful I let you spend money on me. Read it out loud when you're done. Send me one line from it with your £10 tribute.", 15],
     16 => ['Pink Fit Check 💗',
-        "Wear something pink or festive at home for the rest of the day: a sock, a scrunchie, a ridiculous Santa hat, anything. No face needed in the photo. Post it on X tagging @worshipjorja with \"Dressed up for Goddess Jorja 🎀\". Tribute £16 on Throne for being such a silly little elf.", 16],
+        "Wear something pink or festive at home for the rest of the day: a sock, a scrunchie, a ridiculous Santa hat, anything. No face needed in the photo. Post it on X tagging @worshipjorja with \"Dressed up for Goddess Jorja 🎀\". Tribute £10 on Throne for being such a silly little elf.", 16],
     17 => ['Confession Time 🤫',
-        "Time to get something off your chest. Write your most embarrassing confession about how much I affect your spending (no real names, no personal details, keep it fun). Members can drop it on the Confession Wall. Everyone else, say it out loud to your mirror and cringe. Then £17 tribute on Throne, because confessing without paying is just talking.", 17],
+        "Time to get something off your chest. Write your most embarrassing confession about how much I affect your spending (no real names, no personal details, keep it fun). Members can drop it on the Confession Wall. Everyone else, say it out loud to your mirror and cringe. Then a £10 tribute on Throne, because confessing without paying is just talking.", 17],
     18 => ['Dear Santa, Dear Goddess 🎅',
-        "Write a letter to Santa. Tell him you've been a very silly boy this year and you'd like to be Goddess Jorja's good boy for Christmas instead of anything he can bring. Read it out loud, then post your favourite line on X tagging @worshipjorja. Tribute £18 on Throne, delivered faster than any reindeer.", 18],
+        "Write a letter to Santa. Tell him you've been a very silly boy this year and you'd like to be Goddess Jorja's good boy for Christmas instead of anything he can bring. Read it out loud, then post your favourite line on X tagging @worshipjorja. Tribute £10 on Throne, delivered faster than any reindeer.", 18],
     19 => ['Silent Night, Obedient Night 🕯️',
-        "Set a timer for 10 minutes. No scrolling, no snacks, no distractions. Just sit still, look at today's pic of me and think about how lucky you are to be allowed on my naughty list. When the timer goes off, say \"Thank you, Goddess\" and send £19 on Throne for being a patient little pet.", 19],
+        "Set a timer for 10 minutes. No scrolling, no snacks, no distractions. Just sit still, look at today's pic of me and think about how lucky you are to be allowed on my naughty list. When the timer goes off, say \"Thank you, Goddess\" and send a £10 tribute on Throne for being a patient little pet.", 19],
     20 => ['The 12 Days of Jorja 🎶',
-        "A festive parody for you. Write 12 lines in the style of \"On the twelfth day of Christmas my Goddess gave to me...\" with a silly line each. Keep it fun and non-graphic. Post your best one on X tagging @worshipjorja. Then send £20 on Throne as your fee for taking up my attention.", 20],
+        "A festive parody for you. Write 12 lines in the style of \"On the twelfth day of Christmas my Goddess gave to me...\" with a silly line each. Keep it fun and non-graphic. Post your best one on X tagging @worshipjorja. Then send a £10 tribute on Throne as your fee for taking up my attention.", 20],
     21 => ['Wishlist Reality Check 🎁',
-        "Longest night of the year and I'm feeling generous (to myself). Open my Throne wishlist and buy me something. Anything you can comfortably afford, even the cheapest thing, I'm judging effort here. If you can't, tribute £21 instead, and say \"Sorry I'm broke, Goddess\" in the note.", 21],
+        "Longest night of the year and I'm feeling generous (to myself). Open my Throne wishlist and buy me something. Anything you can comfortably afford, even the cheapest thing, I'm judging effort here. If you can't, send a £10 tribute instead, and say \"Sorry I'm broke, Goddess\" in the note.", 21],
     22 => ['The Humble Stocking 🧦',
-        "Hang a sock or a stocking somewhere at home and stick a note on it: \"For Goddess Jorja\". Inside, put a handwritten apology for existing and the amount you're sending today. Photo with nothing identifying in it, tag @worshipjorja on X if you're brave. Tribute £22 on Throne goes in your imaginary stocking.", 22],
+        "Hang a sock or a stocking somewhere at home and stick a note on it: \"For Goddess Jorja\". Inside, put a handwritten apology for existing and the amount you're sending today. Photo with nothing identifying in it, tag @worshipjorja on X if you're brave. A £10 tribute on Throne goes in your imaginary stocking.", 22],
     23 => ['Yes Goddess Spam 💬',
-        "Go to my X profile. Like and repost three of my posts and reply \"Yes Goddess\" under each. Make your replies cute, not creepy, and don't be rude to other people. Then £23 tribute on Throne, because Christmas Eve Eve is not a day off from worship.", 23],
+        "Go to my X profile. Like and repost three of my posts and reply \"Yes Goddess\" under each. Make your replies cute, not creepy, and don't be rude to other people. Then a £10 tribute on Throne, because Christmas Eve Eve is not a day off from worship.", 23],
     24 => ['CHRISTMAS EVE: The Grand Ceremony 👑🎄',
-        "The big one, my little elves. Tonight you do ALL of this: put on something pink or festive, kneel on a cushion (or sit tall if you can't) and write \"I live to serve Goddess Jorja\" 24 times. Post a thank-you on X tagging @worshipjorja, and pick something from my Throne wishlist. Send at least £24 as your Christmas Eve tribute, more only if you can comfortably afford it. Santa won't be getting any of it, he's not on my list.", 24],
+        "The big one, my little elves. Tonight you do ALL of this: put on something pink or festive, kneel on a cushion (or sit tall if you can't) and write \"I live to serve Goddess Jorja\" 24 times. Post a thank-you on X tagging @worshipjorja, and pick something from my Throne wishlist. Send the £10 Christmas Eve tribute, or more if you're feeling generous. Santa won't be getting any of it, he's not on my list.", 24],
     25 => ['CHRISTMAS DAY: Worship Day 🎁👑',
-        "Merry Christmas, my favourite little wallets. The grandest day of the calendar and it's all about me. Open the Throne wishlist and spoil me with a gift, or send your biggest tribute of the whole advent (£25 minimum, within what you can afford). Put my pic on your lock screen one last time. Then post on X: \"Merry Christmas to my Goddess Jorja, thank you for letting me serve you 🎀\" tagging @worshipjorja. You've been so good. Good boys get a gold star from me. 💖", 25],
+        "Merry Christmas, my favourite little wallets. The grandest day of the calendar and it's all about me. Open the Throne wishlist and spoil me with a gift, or send the £10 tribute, or more if you're feeling generous (only ever within what you can afford). Put my pic on your lock screen one last time. Then post on X: \"Merry Christmas to my Goddess Jorja, thank you for letting me serve you 🎀\" tagging @worshipjorja. You've been so good. Good boys get a gold star from me. 💖", 25],
     ];
 }

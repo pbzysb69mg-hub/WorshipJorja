@@ -103,3 +103,33 @@
   .door.shake { animation: none !important; outline: 3px solid #fff; }
   .door.swing .door-face { transform: rotateY(-112deg); }
 }
+
+/* Tribute £10 + "or send any amount" */
+.adv-any { display: inline-block; margin: .55rem auto 0; color: #8a0058; font-weight: 700; font-size: .92rem; text-decoration: underline; text-underline-offset: 3px; }
+.adv-any:hover { color: #d6007f; }
+
+/* Tell Goddess Jorja form */
+.adv-btn.ghost { font: inherit; font-family: var(--adv-bubble); font-size: 1rem; letter-spacing: .03em; }
+.adv-tell { margin-top: .9rem; text-align: left; background: linear-gradient(180deg,#fff 0%,#ffe3f3 100%); border: 3px solid #fff; border-radius: 22px; padding: 1.1rem 1rem 1.2rem; box-shadow: 0 0 0 3px #ff2fb3, 0 0 26px rgba(255,47,179,.55), inset 0 0 30px rgba(255,143,208,.35); position: relative; overflow: hidden; animation: advPop .45s cubic-bezier(.2,1.3,.4,1) both; }
+.adv-tell[hidden], .adv-form[hidden], .adv-success[hidden], .adv-err[hidden], #advDid[hidden] { display: none; }
+.adv-tell::before { content:""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.95) 0 1px, transparent 1.7px) 0 0/21px 23px, radial-gradient(circle, rgba(255,216,107,.8) 0 1px, transparent 1.7px) 10px 11px/29px 27px; opacity: .8; }
+.adv-tell > * { position: relative; }
+.adv-tell-title { font-family: var(--adv-bubble); font-weight: 400; font-size: 1.55rem; color: #d6007f; text-align: center; text-shadow: 0 2px 0 #fff; margin: 0 0 .15rem; }
+.adv-tell-sub { text-align: center; color: #8a0058; font-size: .88rem; margin-bottom: .8rem; }
+.adv-lab { display: block; font-weight: 800; color: #8a0058; font-size: .9rem; margin: .7rem 0 .3rem; }
+.adv-opt { font-weight: 500; color: #b3508a; }
+.adv-in { width: 100%; padding: 14px; background: #fff; border: 2px solid #ff8fd0; border-radius: 14px; color: #3b0027; font: inherit; font-size: 16px; box-shadow: inset 0 2px 6px rgba(255,47,179,.12); }
+.adv-in:focus { outline: none; border-color: #ff2fb3; box-shadow: 0 0 0 4px rgba(255,47,179,.25); }
+.adv-ta { min-height: 7rem; resize: vertical; }
+.adv-count { text-align: right; font-size: .76rem; color: #b3508a; margin-top: .2rem; }
+.adv-check { display: flex; gap: 10px; align-items: flex-start; margin: .9rem 0 .2rem; color: #3b0027; font-weight: 600; font-size: .95rem; cursor: pointer; }
+.adv-check input { flex: 0 0 24px; width: 24px; height: 24px; margin-top: 1px; accent-color: #ff2fb3; }
+.adv-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.adv-err { margin-top: .7rem; padding: 10px 12px; border-radius: 12px; background: #ffe0ea; border: 2px solid #ff3c7a; color: #8a0030; font-weight: 700; font-size: .92rem; }
+.adv-btn.sm { font-size: 1.1rem; padding: 14px; border: 2px solid #fff; }
+.adv-btn:disabled { opacity: .7; cursor: wait; }
+.adv-success { text-align: center; padding: .6rem 0 .2rem; }
+.adv-success-emoji { font-size: 2.2rem; letter-spacing: .2rem; }
+.adv-success h3 { font-family: var(--adv-bubble); font-weight: 400; font-size: 1.6rem; line-height: 1.15; color: #d6007f; text-shadow: 0 2px 0 #fff; margin: .3rem 0 .4rem; }
+.adv-success p { color: #8a0058; font-weight: 600; margin-bottom: .4rem; }
+@media (prefers-reduced-motion: reduce) { .adv-tell { animation: none; } }

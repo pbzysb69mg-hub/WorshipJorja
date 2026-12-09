@@ -15,7 +15,7 @@ foreach ($days as $d) {
 }
 $fonts = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&amp;family=Fredoka:wght@500;600;700&amp;display=swap">'
-       . '<link rel="stylesheet" href="css/advent.css?v=2">';
+       . '<link rel="stylesheet" href="css/advent.css?v=3">';
 page_head('Advent Tasks 🎄', 'wide advent-main', $fonts);
 ?>
     <header class="adv-hero">
@@ -59,12 +59,38 @@ page_head('Advent Tasks 🎄', 'wide advent-main', $fonts);
                 <h2 id="advTitle"></h2>
                 <p class="adv-task" id="advTask"></p>
                 <p class="adv-amount" id="advAmount"></p>
-                <a class="adv-btn gold" id="advThrone" href="<?= e(ADVENT_THRONE) ?>" target="_blank" rel="noopener">💖 TRIBUTE ON THRONE</a>
-                <a class="adv-btn ghost" id="advDid" href="#" target="_blank" rel="noopener">✨ I did it, tell Goddess</a>
+                <a class="adv-btn gold" id="advThrone" href="<?= e(ADVENT_THRONE_10) ?>" target="_blank" rel="noopener">🎁 TRIBUTE £10 ON THRONE</a>
+                <a class="adv-any" href="<?= e(ADVENT_THRONE) ?>" target="_blank" rel="noopener">or send any amount</a>
+                <button type="button" class="adv-btn ghost" id="advDid" aria-expanded="false" aria-controls="advTell">✨ I did it, tell Goddess Jorja 💖</button>
+
+                <div class="adv-tell" id="advTell" hidden>
+                    <form class="adv-form" id="advForm" novalidate>
+                        <h3 class="adv-tell-title">Tell Goddess Jorja 💌</h3>
+                        <p class="adv-tell-sub">Confess how you did it. Day <span id="advTellDay">10</span> is sent automatically.</p>
+                        <label class="adv-lab" for="advName">Your name or handle</label>
+                        <input class="adv-in" id="advName" name="name" type="text" maxlength="60" required autocomplete="nickname" placeholder="e.g. @walletboy">
+                        <label class="adv-lab" for="advMsg">Message or confession</label>
+                        <textarea class="adv-in adv-ta" id="advMsg" name="message" maxlength="1000" required rows="4" placeholder="Tell her what you did..."></textarea>
+                        <p class="adv-count"><span id="advCount">0</span>/1000</p>
+                        <label class="adv-lab" for="advProof">Proof link <span class="adv-opt">(optional)</span></label>
+                        <input class="adv-in" id="advProof" name="proof_url" type="url" inputmode="url" maxlength="500" placeholder="https://...">
+                        <div class="adv-hp" aria-hidden="true"><label for="advWebsite">Leave empty</label><input id="advWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+                        <label class="adv-check"><input type="checkbox" id="advAdult" name="adult" value="1" required> <span>I confirm I am 18 or over.</span></label>
+                        <p class="adv-err" id="advErr" role="alert" hidden></p>
+                        <button type="submit" class="adv-btn gold sm" id="advSend">SEND TO GODDESS 💖</button>
+                    </form>
+                    <div class="adv-success" id="advSuccess" hidden role="status">
+                        <div class="adv-success-emoji" aria-hidden="true">💖✨🎄</div>
+                        <h3>Goddess Jorja has received your devotion ✨</h3>
+                        <p>Good little elf. Now show her how much you mean it.</p>
+                        <a class="adv-btn gold" id="advThrone2" href="<?= e(ADVENT_THRONE_10) ?>" target="_blank" rel="noopener">🎁 TRIBUTE £10 ON THRONE</a>
+                        <a class="adv-any" href="<?= e(ADVENT_THRONE) ?>" target="_blank" rel="noopener">or send any amount</a>
+                    </div>
+                </div>
                 <a class="adv-save" id="advSave" href="#" download>📱 Save this pic for your lock screen</a>
             </div>
         </div>
     </div>
     <p class="adv-sr" id="advLive" role="status" aria-live="polite"></p>
-    <script src="js/advent.js?v=2" defer></script>
+    <script src="js/advent.js?v=3" defer></script>
 <?php page_foot();

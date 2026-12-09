@@ -80,18 +80,18 @@
   addEventListener('resize', function () { if (!modal.hidden && !reduce) size(); });
 
   // Modal
+  var currentDay = 10;
   var img = document.getElementById('advImg');
   function fill(t, day) {
+    currentDay = day; resetTell();
     document.getElementById('advDay').textContent = (day >= 24 ? '👑 ' : '') + 'DAY ' + day;
     document.getElementById('advTitle').textContent = t.title;
     document.getElementById('advTask').textContent = t.task;
-    document.getElementById('advAmount').textContent = 'Day ' + day + ' tribute: £' + t.amount + ' 💷';
+    document.getElementById('advAmount').textContent = day >= 24 ? 'Tribute: £10, or more if you\'re feeling generous 💷' : 'Tribute: £10 💷';
     var big = day >= 24;
     card.classList.toggle('big', big);
     img.src = 'images/advent/day' + day + '.webp';
     img.parentNode.classList.toggle('sq', day === 13 || day === 17 || day === 22 || day === 25);
-    var text = '@worshipjorja I did Day ' + day + ' of your Advent Tasks, Goddess 🎄💖';
-    document.getElementById('advDid').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text);
     var save = document.getElementById('advSave'); save.href = 'images/advent/day' + day + '.webp'; save.setAttribute('download', 'goddess-jorja-day' + day + '.webp');
   }
   function openModal() {
@@ -109,11 +109,61 @@
     if (modal.hidden) return;
     if (e.key === 'Escape') { closeModal(); return; }
     if (e.key === 'Tab') {
-      var f = Array.prototype.slice.call(modal.querySelectorAll('button,a[href]')).filter(function (x) { return x.offsetParent !== null; });
+      var f = Array.prototype.slice.call(modal.querySelectorAll('button,a[href],input,textarea')).filter(function (x) { return x.offsetParent !== null; });
       if (!f.length) return; var first = f[0], last = f[f.length - 1];
       if (e.shiftKey && (document.activeElement === first || document.activeElement === card)) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
+  });
+
+
+  // Tell Goddess Jorja (on-site form)
+  var tell = document.getElementById('advTell'), tellBtn = document.getElementById('advDid'), form = document.getElementById('advForm'),
+      succ = document.getElementById('advSuccess'), errEl = document.getElementById('advErr'), msgEl = document.getElementById('advMsg'),
+      countEl = document.getElementById('advCount'), sendBtn = document.getElementById('advSend'), csrf = '';
+  function showErr(m) { errEl.textContent = m; errEl.hidden = !m; }
+  function getCsrf() {
+    return fetch('api/advent-submit.php', { cache: 'no-store', credentials: 'same-origin' })
+      .then(function (r) { return r.json(); }).then(function (j) { csrf = j.csrf || ''; return csrf; });
+  }
+  function resetTell() {
+    tell.hidden = true; form.hidden = false; succ.hidden = true; showErr('');
+    form.reset(); countEl.textContent = '0'; tellBtn.hidden = false; tellBtn.setAttribute('aria-expanded', 'false');
+  }
+  tellBtn.addEventListener('click', function () {
+    tell.hidden = false; tellBtn.hidden = true; tellBtn.setAttribute('aria-expanded', 'true');
+    document.getElementById('advTellDay').textContent = String(currentDay);
+    if (!csrf) getCsrf().catch(function () {});
+    setTimeout(function () { document.getElementById('advName').focus({ preventScroll: true }); tell.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }, 60);
+  });
+  msgEl.addEventListener('input', function () { countEl.textContent = String(msgEl.value.length); });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); showErr('');
+    var name = document.getElementById('advName').value.trim(), msg = msgEl.value.trim(), proof = document.getElementById('advProof').value.trim();
+    if (!name) { showErr('Tell Goddess your name or handle first.'); return; }
+    if (!msg) { showErr('Write a message or confession for Goddess Jorja.'); return; }
+    if (proof && !/^https?:\/\/[^\s]+\.[^\s]+/i.test(proof)) { showErr('Please enter a full link starting with https:// (or leave it blank).'); return; }
+    if (!document.getElementById('advAdult').checked) { showErr('Please tick the box to confirm you are 18 or over.'); return; }
+    sendBtn.disabled = true; sendBtn.textContent = 'SENDING...';
+    var attempt = function (retry) {
+      var fd = new FormData(form); fd.set('day', String(currentDay)); fd.set('csrf', csrf);
+      return fetch('api/advent-submit.php', { method: 'POST', body: fd, credentials: 'same-origin', cache: 'no-store' })
+        .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+        .then(function (res) {
+          if (res.status === 403 && retry && /session timed out/i.test(res.j.error || '')) { return getCsrf().then(function () { return attempt(false); }); }
+          return res;
+        });
+    };
+    (csrf ? Promise.resolve() : getCsrf().catch(function () {}))
+      .then(function () { return attempt(true); })
+      .then(function (res) {
+        if (res.j && res.j.ok) {
+          form.hidden = true; succ.hidden = false;
+          setTimeout(function () { succ.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' }); }, 60);
+        } else showErr((res.j && res.j.error) || 'Something went wrong. Please try again.');
+      })
+      .catch(function () { showErr('Could not send. Check your connection and try again.'); })
+      .then(function () { sendBtn.disabled = false; sendBtn.textContent = 'SEND TO GODDESS 💖'; });
   });
 
   function shake(d, msg) {
