@@ -31,6 +31,7 @@
       if (!form.querySelector('input[name="mon_opts[]"]:checked')) return showErr('You opted in to device monitoring: pick at least one thing you would accept, or untick the opt-in.');
       if (!document.getElementById('apMonConsent').checked) return showErr('Please tick the box confirming device monitoring is your choice and you can revoke it.');
     }
+    if (!document.getElementById('apTributed').checked) return showErr('A £40 initial tribute is mandatory. No tribute, no application: tick the box once you\'ve sent it.');
     if (!document.getElementById('apAdult').checked) return showErr('You must confirm you are 18 or over.');
     if (!document.getElementById('apAgree').checked) return showErr('Please tick the box to confirm you understand this is consensual fantasy play.');
 

@@ -35,7 +35,7 @@ try {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Unsubscribe • WORSHIP JORJA</title>
-    <link rel="stylesheet" href="css/shared.css?v=6">
+    <link rel="stylesheet" href="css/shared.css?v=7">
 </head>
 <body>
     <nav class="navbar">
@@ -71,5 +71,6 @@ try {
             <p class="footer-2257">18+ only. All people depicted were 18 or over at the time of creation.</p>
         </div>
     </footer>
+<script src="js/snow.js?v=1" defer></script>
 </body>
 </html>

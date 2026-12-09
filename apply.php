@@ -6,7 +6,7 @@ require __DIR__ . '/private/layout.php';
 require __DIR__ . '/private/applications.php';
 
 const APPLY_THRONE = 'https://throne.com/worshipjorja';
-const APPLY_THRONE_10 = 'https://throne.com/worshipjorja/item/823B9D35-66BD-40CD-8F04-645CDA9F822F';
+const APPLY_THRONE_INITIAL = 'https://throne.com/worshipjorja/item/D5508F3B-33DC-4A5E-BB1D-E4FFEA7FB5AD'; // £40 initial tribute
 
 $fonts = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&amp;family=Fredoka:wght@500;600;700&amp;display=swap">'
@@ -25,7 +25,7 @@ $rules = [
 ];
 $steps = [
     ['1', 'Read all of it', "Yes, all of it. If you skim this page I'll know, and so will your application."],
-    ['2', 'Send a tribute', "Optional but smart: applications with a tribute get read first. It shows you're serious and it's the first thing a good sub does."],
+    ['2', 'Send your £40 initial tribute', "A £40 initial tribute is mandatory with every application. No tribute, no application. Send it on Throne before you submit."],
     ['3', 'Fill in the application', "Be honest, be detailed, and tick your kinks. The more I know, the more fun I can have with you."],
     ['4', 'Wait for me', "I read applications when I choose to. If you're accepted you start on trial and have to earn your place."],
 ];
@@ -39,7 +39,7 @@ $tips = [
     <header class="ap-hero">
         <p class="ap-kicker">✦ Applications are open ✦</p>
         <h1 class="ap-title">Become<br>my sub <span aria-hidden="true">👑</span></h1>
-        <p class="ap-lead">So you want to be my subby bitch? Cute. Everybody wants a spoilt Liverpool princess to worship. Very few are willing to do the work, spend the money and shut up while they do it.</p>
+        <p class="ap-lead">So you want to be my subby bitch? Cute. Everybody wants a spoilt Scouse princess to worship. Very few are willing to do the work, spend the money and shut up while they do it.</p>
         <p class="ap-lead big">This is where you find out whether you're one of them.</p>
         <a class="ap-btn gold" href="#apply-form">APPLY NOW ⬇</a>
     </header>
@@ -62,9 +62,8 @@ $tips = [
 <?php endforeach; ?>
         </ol>
         <div class="ap-tribute">
-            <p><strong>Applications with a tribute get read first.</strong> A tribute is a voluntary send and it's final, it isn't a fee and it doesn't guarantee a place. Only send what you can comfortably afford.</p>
-            <a class="ap-btn gold" href="<?= e(APPLY_THRONE_10) ?>" target="_blank" rel="noopener">🎁 TRIBUTE £10 ON THRONE</a>
-            <a class="ap-any" href="<?= e(APPLY_THRONE) ?>" target="_blank" rel="noopener">or send any amount</a>
+            <p><strong>A £40 initial tribute is mandatory with every application.</strong> No tribute, no application. It's final and non-refundable, and it doesn't guarantee you a place, it just earns you the privilege of being considered. Only send what you can comfortably afford.</p>
+            <a class="ap-btn gold" href="<?= e(APPLY_THRONE_INITIAL) ?>" target="_blank" rel="noopener">🎁 SEND £40 INITIAL TRIBUTE</a>
         </div>
     </section>
 
@@ -161,7 +160,8 @@ $tips = [
 
             <fieldset class="ap-fs">
                 <legend>Final bits</legend>
-                <label class="ap-check"><input type="checkbox" name="tributed" value="1"><span>I've sent a tribute on Throne with my application. 💖</span></label>
+                <p class="ap-hint ap-mandatory"><strong>A £40 initial tribute is mandatory. No tribute, no application.</strong> <a href="<?= e(APPLY_THRONE_INITIAL) ?>" target="_blank" rel="noopener">Send it on Throne 🎁</a></p>
+                <label class="ap-check"><input type="checkbox" id="apTributed" name="tributed" value="1" required><span>I've sent my £40 initial tribute. *</span></label>
                 <label class="ap-check"><input type="checkbox" id="apAdult" name="adult" value="1" required><span>I confirm I am 18 or over. *</span></label>
                 <label class="ap-check"><input type="checkbox" id="apAgree" name="agree" value="1" required><span>I understand this is consensual fantasy play, I can stop anytime, and applying doesn't guarantee a place. *</span></label>
                 <div class="ap-hp" aria-hidden="true"><label for="apWebsite">Leave empty</label><input id="apWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
@@ -173,12 +173,11 @@ $tips = [
         <div class="ap-success" id="apSuccess" hidden role="status" tabindex="-1">
             <div class="ap-success-emoji" aria-hidden="true">👑💖✨</div>
             <h3>Application received</h3>
-            <p>Good boy. Goddess Jorja will read it when she's ready. If you want to be read sooner, now's the time to prove you're serious.</p>
-            <a class="ap-btn gold" href="<?= e(APPLY_THRONE_10) ?>" target="_blank" rel="noopener">🎁 TRIBUTE £10 ON THRONE</a>
-            <a class="ap-any" href="<?= e(APPLY_THRONE) ?>" target="_blank" rel="noopener">or send any amount</a>
+            <p>Good boy. Goddess Jorja will read your application when she's ready.</p>
+            <a class="ap-btn gold" href="<?= e(APPLY_THRONE_INITIAL) ?>" target="_blank" rel="noopener">🎁 SEND £40 INITIAL TRIBUTE</a>
         </div>
     </section>
 
-    <p class="ap-fine">18+ only. Applying is voluntary, tributes are voluntary and final, and everything here is consensual fantasy play; stop anytime. See the <a href="refund.html">refund policy</a>.</p>
-    <script src="js/apply.js?v=1" defer></script>
+    <p class="ap-fine">18+ only. The £40 initial tribute is mandatory with every application, tributes are final, and everything here is consensual fantasy play; stop anytime. See the <a href="refund.html">refund policy</a>.</p>
+    <script src="js/apply.js?v=2" defer></script>
 <?php page_foot();

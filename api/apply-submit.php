@@ -44,6 +44,7 @@ try {
     if ($len($other) > 1500) { bad('Please keep "anything else you\'re into" to 1500 characters.'); }
     if ($len($limits) > 1500) { bad('Please keep your hard limits to 1500 characters.'); }
     if ($len($safeword) > 40) { bad('Please keep your safeword to 40 characters.'); }
+    if (($_POST['tributed'] ?? '') !== '1') { bad('A £40 initial tribute is mandatory. No tribute, no application: please tick the box confirming you\'ve sent it.'); }
     if (($_POST['adult'] ?? '') !== '1') { bad('Please tick the box to confirm you are 18 or over.'); }
     if (($_POST['agree'] ?? '') !== '1') { bad('Please tick the box to confirm you understand this is consensual fantasy play and you can stop anytime.'); }
 

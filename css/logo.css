@@ -1,0 +1,57 @@
+/* ============================================================
+   Header logo text "WORSHIP JORJA": P.Louise-style bubbly,
+   glossy candy-pink gradient, outline, 3D drop shadow + sparkle.
+   Loaded by css/shared.css (all shared/PHP pages) and index.html.
+   ============================================================ */
+.navbar .logo-text {
+    position: relative;
+    display: inline-block;
+    font-family: 'Bagel Fat One', 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif;
+    font-weight: 400;
+    font-size: 1.8rem;
+    line-height: 1.15;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    padding: 0.04em 0.3em 0.08em 0.06em;
+    background-image: linear-gradient(180deg,
+        #ffffff 0%, #ffe6f6 20%, #ffb8e6 36%, #ff5fc4 50%,
+        #ff2fb3 62%, #ff62c6 80%, #ffd0ef 100%);
+    background-size: 100% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1.4px #b8006f;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 2px 0 #8a0058) drop-shadow(0 3px 0 #5e003c)
+            drop-shadow(0 0 8px rgba(255, 47, 179, 0.55));
+}
+/* Tiny sparkle at the top-right of the wordmark */
+.navbar .logo-text::after {
+    content: "✦";
+    position: absolute;
+    top: -0.22em;
+    right: -0.02em;
+    font-family: system-ui, sans-serif;
+    font-size: 0.42em;
+    line-height: 1;
+    color: #fff;
+    -webkit-text-fill-color: #fff;
+    -webkit-text-stroke: 0;
+    text-shadow: 0 0 4px #fff, 0 0 8px #ff5fc4, 0 0 14px #ff2fb3;
+    pointer-events: none;
+    animation: wjLogoTwinkle 2.6s ease-in-out infinite;
+}
+@keyframes wjLogoTwinkle {
+    0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    50% { opacity: 0.45; transform: scale(0.7) rotate(20deg); }
+}
+@media (max-width: 768px) {
+    .navbar .logo-text { font-size: 1.38rem; -webkit-text-stroke-width: 1.1px; }
+}
+@media (max-width: 360px) {
+    .navbar .logo-text { font-size: 1.22rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .navbar .logo-text::after { animation: none; }
+}
