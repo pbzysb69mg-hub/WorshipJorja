@@ -28,7 +28,7 @@
 .gc-lock .gc-sub { font-size: 0.82rem; color: #ffd3ec; max-width: 280px; line-height: 1.4; }
 .gc-lock .gc-join { display: inline-block; padding: 12px 26px; border-radius: 9999px; background: linear-gradient(135deg,#ff00aa,#ff1493); color: #fff; font: 800 0.95rem 'Space Grotesk', sans-serif; text-decoration: none; box-shadow: 0 0 22px rgba(255,0,170,0.6); min-height: 44px; box-sizing: border-box; }
 .gc-lock .gc-login { color: #ff9ed2; font-size: 0.82rem; text-decoration: underline; }
-.gc-lock .gc-close { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,105,180,0.5); background: rgba(10,0,20,0.7); color: #fff; font-size: 16px; cursor: pointer; }
+.gc-lock .gc-close { position: absolute; top: 8px; left: 8px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,105,180,0.5); background: rgba(10,0,20,0.7); color: #fff; font-size: 16px; cursor: pointer; }
 
 @media (max-width: 768px) {
   .gc-thumb { width: 46px; height: 82px; border-radius: 9px; }

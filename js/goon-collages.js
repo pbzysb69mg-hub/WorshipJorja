@@ -98,7 +98,7 @@
     mark();
     try { thumbs[id].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (e) {}
   }
-  function fixHint() { if (hintEl) hintEl.style.bottom = strapWrap.offsetHeight + 'px'; }
+  function fixHint() { var h = strapWrap.offsetHeight + 'px'; if (hintEl) hintEl.style.bottom = h; lock.style.bottom = h; }
   window.addEventListener('resize', fixHint); window.addEventListener('load', fixHint);
   render(); fixHint(); setTimeout(fixHint, 600);
   fetch('api/me.php', { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
