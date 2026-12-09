@@ -8,10 +8,11 @@ function page_head(string $title, string $mainClass = '', string $extraHead = ''
     header('X-Robots-Tag: noindex, nofollow');
     header('Referrer-Policy: no-referrer');
     $m = member_current();   // starts the session (if there is one) before any output
-    $nav = '<a href="locked.html" class="nav-link">GET LOCKED</a>'
+    // Nav order (site-wide, matches homepage): APPLY, ADVENT, GOON GALLERY, GET LOCKED, then the rest.
+    $nav = '<a href="apply.php" class="nav-link">APPLY 👑</a>'
          . '<a href="advent.php" class="nav-link">ADVENT 🎄</a>'
-         . '<a href="apply.php" class="nav-link">APPLY 👑</a>'
-         . '<a href="index.html#goongallery" class="nav-link nav-hide-sm">GOON GALLERY</a>';
+         . '<a href="index.html#goongallery" class="nav-link nav-hide-sm">GOON GALLERY</a>'
+         . '<a href="locked.html" class="nav-link">GET LOCKED</a>';
     if ($m) {
         $nav .= '<a href="freebies.php" class="nav-link">FREEBIES</a>';
         $nav .= '<a href="confessions.php" class="nav-link">CONFESSIONS</a>';
