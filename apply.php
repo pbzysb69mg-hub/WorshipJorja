@@ -10,7 +10,7 @@ const APPLY_THRONE_10 = 'https://throne.com/worshipjorja/item/823B9D35-66BD-40CD
 
 $fonts = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&amp;family=Fredoka:wght@500;600;700&amp;display=swap">'
-       . '<link rel="stylesheet" href="css/apply.css?v=1">';
+       . '<link rel="stylesheet" href="css/apply.css?v=2">';
 page_head('Apply to serve 👑', 'wide apply-main', $fonts);
 
 $rules = [

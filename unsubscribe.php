@@ -35,7 +35,7 @@ try {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Unsubscribe • WORSHIP JORJA</title>
-    <link rel="stylesheet" href="css/shared.css?v=5">
+    <link rel="stylesheet" href="css/shared.css?v=6">
 </head>
 <body>
     <nav class="navbar">

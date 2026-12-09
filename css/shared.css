@@ -118,3 +118,10 @@ html.age-gated #ageGate { display: flex; visibility: visible !important; pointer
     .logo-text { font-size: 1.2rem; }
     .legal-main { padding: 1.6rem 1.15rem 3rem; }
 }
+
+/* Keep the desktop nav on one line (PHP pages share this file; homepage has its own inline copy) */
+@media (min-width: 1101px) {
+    .navbar .nav-link, .navbar .logo-text { white-space: nowrap; }
+    .navbar .nav-links { gap: 4px; }
+    .navbar .nav-links .nav-link { padding: 10px 12px; }
+}
