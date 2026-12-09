@@ -3,12 +3,13 @@
 declare(strict_types=1);
 require_once __DIR__ . '/members.php';
 
-function page_head(string $title, string $mainClass = ''): void {
+function page_head(string $title, string $mainClass = '', string $extraHead = ''): void {
     header('Cache-Control: no-store');
     header('X-Robots-Tag: noindex, nofollow');
     header('Referrer-Policy: no-referrer');
     $m = member_current();   // starts the session (if there is one) before any output
     $nav = '<a href="locked.html" class="nav-link">GET LOCKED</a>'
+         . '<a href="advent.php" class="nav-link">ADVENT 🎄</a>'
          . '<a href="index.html#goongallery" class="nav-link nav-hide-sm">GOON GALLERY</a>';
     if ($m) {
         $nav .= '<a href="freebies.php" class="nav-link">FREEBIES</a>';
@@ -27,7 +28,7 @@ function page_head(string $title, string $mainClass = ''): void {
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
        . '<meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">'
        . '<title>' . e($title) . ' • WORSHIP JORJA</title>'
-       . '<link rel="stylesheet" href="css/shared.css?v=5"><link rel="stylesheet" href="css/store.css?v=6"></head><body>'
+       . '<link rel="stylesheet" href="css/shared.css?v=5"><link rel="stylesheet" href="css/store.css?v=6">' . $extraHead . '</head><body>'
        . '<nav class="navbar"><div class="nav-container"><a href="index.html" class="logo"><img src="images/profile.jpg" alt="Jorja"><span class="logo-text">WORSHIP JORJA</span></a>'
        . '<button type="button" class="store-hamburger" id="storeHamburger" aria-label="Menu">☰</button>'
        . '<div class="nav-links store-nav" id="storeNavLinks">' . $nav . '</div></div></nav><main class="store-main' . ($mainClass !== '' ? ' ' . e($mainClass) : '') . '">';
