@@ -29,7 +29,7 @@ function page_head(string $title, string $mainClass = '', string $extraHead = ''
        . '<meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">'
        . '<title>' . e($title) . ' • WORSHIP JORJA</title>'
        . '<link rel="stylesheet" href="css/shared.css?v=5"><link rel="stylesheet" href="css/store.css?v=6">' . $extraHead . '</head><body>'
-       . '<nav class="navbar"><div class="nav-container"><a href="index.html" class="logo"><img src="images/profile.jpg" alt="Jorja"><span class="logo-text">WORSHIP JORJA</span></a>'
+       . '<nav class="navbar"><div class="nav-container"><a href="index.html" class="logo"><span class="logo-text">WORSHIP JORJA</span></a>'
        . '<button type="button" class="store-hamburger" id="storeHamburger" aria-label="Menu">☰</button>'
        . '<div class="nav-links store-nav" id="storeNavLinks">' . $nav . '</div></div></nav><main class="store-main' . ($mainClass !== '' ? ' ' . e($mainClass) : '') . '">';
 }

@@ -40,7 +40,7 @@ try {
 <body>
     <nav class="navbar">
         <div class="nav-container">
-            <a href="index.html" class="logo"><img src="images/profile.jpg" alt="Jorja"><span class="logo-text">WORSHIP JORJA</span></a>
+            <a href="index.html" class="logo"><span class="logo-text">WORSHIP JORJA</span></a>
             <div class="nav-links"><a href="index.html" class="nav-link">HOME</a></div>
         </div>
     </nav>
