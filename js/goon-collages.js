@@ -103,6 +103,37 @@
     mark();
     try { thumbs[id].scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } catch (e) {}
   }
+
+  /* Prev / next arrows + join pop-up (inside the video wrapper, so they stay visible when the chamber is fullscreen) */
+  function mkNav(cls, label, txt) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'gc-nav ' + cls; b.setAttribute('aria-label', label); b.title = label; b.textContent = txt;
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); step(cls === 'gc-next' ? 1 : -1); });
+    wrap.appendChild(b); return b;
+  }
+  var ORDER = ['tease'].concat(LIST.map(function (x) { return x.id; }));
+  var cursor = 0; /* position in ORDER for visitors, who cannot actually play the locked ones */
+  var pop = document.createElement('div'); pop.className = 'gc-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-modal', 'true'); pop.setAttribute('aria-label', 'Members only');
+  pop.innerHTML = '<div class="gc-pop-card"><button type="button" class="gc-close" aria-label="Close">\u2715</button><span class="gc-pop-badge">\ud83d\udd12 MEMBERS ONLY</span><div class="gc-pop-title">Join free for access</div><p class="gc-pop-sub">The collage videos are for members only. Make a free account to watch them all, or log in if you already have one \ud83d\udc96</p><a class="gc-join" href="join.php">JOIN FREE \ud83d\udc85</a><a class="gc-login" href="login.php">Already a member? Log in</a></div>';
+  wrap.appendChild(pop);
+  pop.querySelector('.gc-close').addEventListener('click', function (e) { e.stopPropagation(); pop.classList.remove('show'); });
+  pop.addEventListener('click', function (e) { if (e.target === pop) pop.classList.remove('show'); });
+  mkNav('gc-prev', 'Previous video', '\u2039');
+  mkNav('gc-next', 'Next video', '\u203a');
+  function step(dir) {
+    var i = memberIn ? ORDER.indexOf(active) : cursor;
+    if (i < 0) i = 0;
+    var j = (i + dir + ORDER.length) % ORDER.length;
+    cursor = j;
+    if (!memberIn && ORDER[j] !== 'tease') { pop.classList.add('show'); return; }
+    pop.classList.remove('show');
+    pick(ORDER[j]);
+  }
+  /* iOS Safari: only a <video> can go fullscreen natively, which would hide our buttons.
+     Swap the native video fullscreen for the chamber's CSS fullscreen overlay so the arrows stay available. */
+  vid.addEventListener('webkitbeginfullscreen', function () {
+    try { if (vid.webkitExitFullscreen) vid.webkitExitFullscreen(); } catch (e) {}
+    try { if (typeof enterGoonTheatre === 'function') enterGoonTheatre(); } catch (e) {}
+  });
   function fixHint() { var h = strapWrap.offsetHeight + 'px'; if (hintEl) hintEl.style.bottom = h; lock.style.bottom = h; }
   window.addEventListener('resize', fixHint); window.addEventListener('load', fixHint);
   render(); fixHint(); setTimeout(fixHint, 600);
