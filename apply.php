@@ -30,11 +30,10 @@ $steps = [
     ['4', 'Wait for me', "I read applications when I choose to. If you're accepted you start on trial and have to earn your place."],
 ];
 $tips = [
-    ['🍎', 'Apple Screen Time (iPhone)', "Free, built in, no extra app. You set up Screen Time, I hold the passcode, and you pick what I can limit: app limits, downtime, content and purchase restrictions. Best, simplest option for iPhones."],
-    ['🛡️', 'Qustodio (Android + iPhone)', "A proper parental-control app that works on adult phones too: screen time, app blocking, location, web filtering. On Android it can be locked with device-admin protection; on iPhone it needs tamper protection set up."],
-    ['🔒', 'Kidslox (Android + iPhone)', "Individual app blocking, daily limits, schedules, instant lock and optional location. Simple to run for one phone. It also has a content-monitoring add-on that can flag images, which I would leave switched off."],
-    ['📲', 'Chastify (Android)', "A chastity and keyholding app that can also block apps and set screen-time rules on Android. Good if you are already locked or want to be."],
-    ['✅', 'Vow or Kneel (both phones)', "Task, habit and reward trackers made for D/s. They don't lock the phone, but they handle the daily tasks and check-ins, with consent and pausing built in."],
+    ['🔒', 'Kidslox (main pick, Android + iPhone)', "You install Kidslox on your phone and link it to my Kidslox parent account. From then on I control it remotely from my own phone: app blocking, daily limits, schedules, instant lock and optional location. You set it up yourself and can unlink or switch it off. It also has a content-monitoring add-on that can flag images, which I'd leave switched off."],
+    ['🛡️', 'Qustodio (alternative, Android + iPhone)', "Same idea: you install it on your phone and link it to my parent account, and I manage screen time, app blocking, location and web filtering remotely from my phone. On Android it can also be protected so the app is harder to remove."],
+    ['📲', 'Chastify (Android only)', "A chastity and keyholding app. You set up its Device Control on your Android phone and grant control to me as your keyholder. I then manage app blocks and screen-time rules remotely from my side."],
+    ['✅', 'Vow or Kneel (both phones)', "Task, habit and reward trackers made for D/s. They don't control the phone, but they handle the daily tasks and check-ins, with consent and pausing built in."],
 ];
 ?>
     <header class="ap-hero">
@@ -130,7 +129,7 @@ $tips = [
 
             <fieldset class="ap-fs ap-mon">
                 <legend>Device monitoring 📱 <span class="ap-opt">(opt-in)</span></legend>
-                <p>I can keep an eye on your phone: limits, blocked apps, who's allowed to spend what. It's completely optional, it only happens with your clear consent, and you can revoke it at any time. I'll never use hidden spyware or read your private messages.</p>
+                <p>I can keep an eye on your phone remotely, from my own phone: limits, blocked apps, who's allowed to spend what. It's completely optional, it only happens with your clear consent, and you can revoke it at any time. I'll never use hidden spyware or read your private messages.</p>
                 <label class="ap-check"><input type="checkbox" id="apMon" name="monitoring" value="1"><span>Yes, I'd like to opt in to device monitoring.</span></label>
                 <div class="ap-mon-body" id="apMonBody" hidden>
                     <label class="ap-lab" for="apDevice">Your phone</label>
