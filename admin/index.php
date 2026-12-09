@@ -25,6 +25,7 @@ $admin = admin_boot(false);
   <a href="subscribers.php">Subscribers<span>Mailing list, unsubscribes, and CSV export.</span></a>
   <a href="unlocks.php">Video sales<span>Paid unlocks, revoke or restore access.</span></a>
   <a href="confessions.php">Confessions<span>Approve, reject, delete, and review reported posts.</span></a>
+  <a href="kneeling-wall.php">Kneeling Wall<?= kneeling_nav_badge() ?><span>Approve or remove the kneeling pics subs upload. Nothing shows on the wall until you approve it.</span></a>
   <a href="downloads.php">Downloads<span>How many times each freebie has been downloaded, in total and by different members.</span></a>
   <a href="advent.php">Advent<span>"I did it" messages from the Advent Tasks calendar, with counts per day.</span></a>
   <a href="applications.php">Applications<span>Sub / slave applications from the Apply page: fetishes, monitoring opt-ins, accept or reject.</span></a>

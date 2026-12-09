@@ -11,7 +11,7 @@ page_head('Freebies', 'wide');
     <h1>Freebies 🎁</h1>
     <p class="store-sub">Members only<?= $m['display_name'] !== '' ? ', thanks for being here ' . e((string)$m['display_name']) : '' ?> 💖 Tap to download.</p>
     <?php if (($_GET['welcome'] ?? '') === '1'): ?><div class="st-alert ok" role="status">You're in! Welcome to the inner circle 💖</div><?php endif; ?>
-    <p class="member-shortcuts"><a href="my-stats.php">My stats &amp; badges</a><a href="confessions.php">Confession wall</a><a href="account.php">My account</a></p>
+    <p class="member-shortcuts"><a href="my-stats.php">My stats &amp; badges</a><a href="confessions.php">Confession wall</a><a href="kneeling-wall.php">Kneeling Wall</a><a href="account.php">My account</a></p>
     <p style="text-align:center;margin:0 0 1.2rem"><a href="advent.php" style="display:inline-block;padding:12px 22px;border-radius:9999px;background:linear-gradient(135deg,#ff2fb3,#ff8fd0);color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 18px rgba(255,47,179,.5)">🎄 NEW: Advent Tasks, a new door every day ✨</a></p>
 <?php foreach (freebies_manifest() as $sec): $phone = ($sec['layout'] ?? '') === 'phone'; $doc = ($sec['layout'] ?? '') === 'doc'; ?>
     <section class="fb-section" id="<?= e((string)$sec['id']) ?>">

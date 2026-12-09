@@ -4,11 +4,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/lib.php';
 require_once __DIR__ . '/goon_stats.php';
 require_once __DIR__ . '/confessions_lib.php';
+require_once __DIR__ . '/kneeling_lib.php';
 
 const MEMBER_COOKIE = 'wj_member';
 const SESSION_DAYS = 30;
 const MARKETING_CONSENT_TEXT = CONSENT_TEXT; // same wording as the mailing-list box
-const FREEBIE_PAGES = ['freebies' => 'freebies.php', 'account' => 'account.php', 'stats' => 'my-stats.php', 'confessions' => 'confessions.php'];
+const FREEBIE_PAGES = ['freebies' => 'freebies.php', 'account' => 'account.php', 'stats' => 'my-stats.php', 'confessions' => 'confessions.php', 'kneeling' => 'kneeling-wall.php'];
 const OWNER_EMAIL = 'jorjahill45@gmail.com';
 
 
@@ -68,6 +69,7 @@ function members_schema(): void {
     $pdo->prepare("UPDATE members SET role = 'member' WHERE email <> ? AND role = 'owner'")->execute([OWNER_EMAIL]);
     goon_stats_schema();
     confessions_schema();
+    kneeling_schema();
     // Tidy up now and then: anything idle 30 days, and anonymous (never logged in) sessions after 2 days.
     if (random_int(1, 40) === 1) {
         $pdo->exec("DELETE FROM member_sessions WHERE updated_at < (UTC_TIMESTAMP() - INTERVAL " . SESSION_DAYS . " DAY)

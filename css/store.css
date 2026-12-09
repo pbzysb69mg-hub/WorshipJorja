@@ -142,3 +142,31 @@ details.acct-more summary { cursor: pointer; color: #ff9ed2; font-weight: 700; p
 .conf-cta-btns { display: flex; flex-direction: column; gap: 10px; }
 .conf-cta-btns .st-btn { margin-top: 0.4rem; text-align: center; text-decoration: none; }
 @media (min-width: 560px) { .conf-cta-btns { flex-direction: row; } .conf-cta-btns .st-btn { flex: 1; } }
+
+/* ---- The Kneeling Wall ---- */
+.kw-count { text-align: center; color: #fff; font-size: 1.15rem; margin: -0.6rem 0 1.4rem; }
+.kw-count strong { color: #ff00aa; font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; text-shadow: 0 0 14px rgba(255,0,170,0.5); }
+.kw-check { display: flex; align-items: flex-start; gap: 10px; margin: 0.8rem 0 0; color: #ffd3ec; font-size: 0.95rem; cursor: pointer; }
+.kw-check input { width: 22px; height: 22px; margin-top: 1px; accent-color: #ff00aa; flex: 0 0 auto; }
+.kw-grid { column-count: 2; column-gap: 10px; }
+@media (min-width: 640px) { .kw-grid { column-count: 3; } }
+@media (min-width: 900px) { .kw-grid { column-count: 4; } }
+.kw-item { break-inside: avoid; margin: 0 0 10px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,105,180,0.35); background: rgba(255,105,180,0.08); box-shadow: 0 0 18px rgba(255,0,170,0.12); }
+.kw-item a { display: block; line-height: 0; }
+.kw-item img { width: 100%; height: auto; display: block; }
+.kw-item figcaption { padding: 8px 10px 10px; font-size: 0.82rem; color: #ffd3ec; line-height: 1.35; word-break: break-word; }
+.kw-pager { display: flex; justify-content: center; align-items: center; gap: 1.2rem; margin: 1rem 0; color: rgba(255,255,255,0.7); }
+.kw-pager a { color: #ff9ed2; }
+.kw-mine { display: flex; flex-wrap: wrap; gap: 12px; }
+.kw-mine-item { width: 96px; text-align: center; }
+.kw-mine-item img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid rgba(255,105,180,0.4); }
+.kw-badge { display: block; font-size: 0.72rem; color: #ffd3ec; margin: 4px 0; }
+.kw-badge.is-live { color: #7dffb8; }
+.kw-del { background: transparent; border: 1px solid rgba(255,255,255,0.35); color: #fff; border-radius: 9999px; padding: 3px 12px; font-size: 0.75rem; cursor: pointer; }
+.kw-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(8,0,16,0.94); display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 16px; }
+.kw-lightbox[hidden] { display: none; }
+.kw-lightbox img { max-width: 100%; max-height: 82vh; border-radius: 12px; box-shadow: 0 0 40px rgba(255,0,170,0.35); }
+.kw-lightbox p { color: #ffd3ec; margin: 12px 0 0; min-height: 1.2em; text-align: center; max-width: 560px; }
+.kw-lb-close { position: absolute; top: 12px; right: 14px; background: transparent; border: none; color: #fff; font-size: 1.8rem; cursor: pointer; padding: 8px; }
+.kw-lb-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,0,170,0.35); border: none; color: #fff; font-size: 2rem; width: 46px; height: 60px; border-radius: 14px; cursor: pointer; }
+.kw-lb-nav.prev { left: 6px; } .kw-lb-nav.next { right: 6px; }

@@ -51,6 +51,7 @@ page_head('Log in');
     <div class="store-card">
         <?php if ($next === 'freebies' && $error === ''): ?><div class="st-alert lock">🔒 The Freebies tab is for members only. Log in, or <a href="join.php">create a free account</a>.</div><?php endif; ?>
         <?php if ($next === 'confessions' && $error === ''): ?><div class="st-alert lock">Anyone can read the confession wall, but only members can confess. Log in, or <a href="join.php">create a free account</a>, to post. <a href="confessions.php">Read the wall</a>.</div><?php endif; ?>
+        <?php if ($next === 'kneeling' && $error === ''): ?><div class="st-alert lock">Anyone can look at the Kneeling Wall, but only members can kneel on it. Log in, or <a href="join.php">create a free account</a>, to add your pic. <a href="kneeling-wall.php">See the wall</a>.</div><?php endif; ?>
         <?php if ($next === 'stats' && $error === ''): ?><div class="st-alert lock">🔒 Goon stats and badges are saved to a free member account. Log in, or <a href="join.php">create a free account</a>.</div><?php endif; ?>
         <?php if (($_GET['reset'] ?? '') === '1' && $error === ''): ?><div class="st-alert ok">Password changed. You can log in now.</div><?php endif; ?>
         <?php if (($_GET['deleted'] ?? '') === '1' && $error === ''): ?><div class="st-alert ok">Your account has been deleted.</div><?php endif; ?>
