@@ -69,10 +69,14 @@
     if (durEl) durEl.textContent = origDur;
     if (hintEl) hintEl.textContent = origHint;
     vid.removeAttribute('poster');
+    keepLooping();
     vid.src = origSrc; vid.load();
     var p = vid.play(); if (p && p.catch) p.catch(function () {});
     mark();
   }
+  function keepLooping() { vid.loop = true; vid.setAttribute('loop', ''); }
+  vid.addEventListener('ended', function () { if (!vid.loop) keepLooping(); var p = vid.play(); if (p && p.catch) p.catch(function () {}); });
+
   function pick(id) {
     if (id === 'tease') { showTease(); return; }
     var it = LIST.filter(function (x) { return x.id === id; })[0]; if (!it) return;
@@ -86,6 +90,7 @@
     active = id;
     vid.dataset.fallback = '1'; /* stop the tease fallback logic from swapping this out */
     vid.classList.add('gc-collage'); wrap.classList.add('gc-collage-on');
+    keepLooping();
     vid.poster = 'api/goon-video.php?id=' + id + '&poster=1';
     vid.src = 'api/goon-video.php?id=' + id;
     vid.muted = false; vid.defaultMuted = false; vid.removeAttribute('muted');
