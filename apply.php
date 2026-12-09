@@ -10,7 +10,7 @@ const APPLY_THRONE_INITIAL = 'https://throne.com/worshipjorja/item/D5508F3B-33DC
 
 $fonts = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&amp;family=Fredoka:wght@500;600;700&amp;display=swap">'
-       . '<link rel="stylesheet" href="css/apply.css?v=2">';
+       . '<link rel="stylesheet" href="css/apply.css?v=3">';
 page_head('Apply to serve 👑', 'wide apply-main', $fonts, [
     'index' => true,
     'path' => '/apply.php',
@@ -47,6 +47,11 @@ $tips = [
         <p class="ap-lead">So you want to be my subby bitch? Cute. Everybody wants a spoilt Scouse princess to worship. Very few are willing to do the work, spend the money and shut up while they do it.</p>
         <p class="ap-lead big">This is where you find out whether you're one of them.</p>
         <a class="ap-btn gold" href="#apply-form">APPLY NOW ⬇</a>
+        <a class="ap-handbook" href="api/handbook.php" download>
+            <span class="ap-hb-ic" aria-hidden="true">📖</span>
+            <span class="ap-hb-tx"><b>Read my FREE Paypig Handbook first</b><i>£40 before you talk, no exceptions 😈 · free PDF, no login</i></span>
+            <span class="ap-hb-dl" aria-hidden="true">⬇</span>
+        </a>
     </header>
 
     <section class="ap-sec" aria-labelledby="apWhat">
