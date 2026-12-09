@@ -1,0 +1,8 @@
+[
+  {"id":"grid","title":"Grid Goon","dur":30},
+  {"id":"split","title":"Split Screen","dur":30},
+  {"id":"fastcut","title":"Fast Cut","dur":32},
+  {"id":"closeup","title":"Close-Up","dur":30},
+  {"id":"glitch","title":"Pink Glitch","dur":32},
+  {"id":"square","title":"Square Cut","dur":32}
+]
