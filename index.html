@@ -56,6 +56,9 @@
         .btn { padding: 16px 36px; border-radius: 9999px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; border: none; }
         .btn-pink { background: linear-gradient(135deg, var(--hot-pink), #ff1493); color: white; }
         .btn-secondary { background: transparent; color: #fff; border: 2px solid #fff; }
+        .hero-links-btn { border-color: #ff69b4; background: rgba(255,0,170,0.14); box-shadow: 0 0 18px rgba(255,0,170,0.35); justify-content: center; text-align: center; }
+        .hero-links-btn:hover { background: rgba(255,0,170,0.28); }
+        @media (max-width: 600px) { .hero-links-btn { width: 100%; max-width: 360px; } }
         
         .nav-logout { display: inline; margin: 0; }
         .nav-logout[hidden] { display: none; }
@@ -419,6 +422,7 @@
                     <button type="button" onclick="enterGoonFromCta()" class="btn btn-pink">ENTER GOON CHAMBER →</button>
                     <a href="https://throne.com/worshipjorja" target="_blank" class="btn btn-secondary">TRIBUTE NOW</a>
                     <a href="advent.php" class="btn btn-secondary">🎄 ADVENT TASKS</a>
+                    <a href="https://allmylinks.com/jorjalove98" target="_blank" rel="noopener" class="btn btn-secondary hero-links-btn">💸 ALL MY LINKS &amp; PAYMENT METHODS</a>
                 </div>
             </div>
         </div>
