@@ -24,7 +24,7 @@ $tot = (int)$pdo->query("SELECT COUNT(*) FROM unlocks WHERE source <> 'test' AND
 $sum = (float)$pdo->query("SELECT COALESCE(SUM(amount_gbp),0) FROM unlocks WHERE source <> 'test' AND revoked_at IS NULL")->fetchColumn();
 $csrf = e((string)$_SESSION['csrf']);
 ?><!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow"><meta name="rating" content="adult">
 <title>Video sales • WORSHIP JORJA</title><link rel="stylesheet" href="../css/shared.css?v=6">
 <style>
  .adm { max-width: 1100px; margin: 0 auto; padding: 2rem 1.2rem 4rem; } .adm h1 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 1rem; }

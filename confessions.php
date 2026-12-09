@@ -76,7 +76,12 @@ if ($m) {
 
 $wall = db()->query("SELECT * FROM confessions WHERE status = 'approved' ORDER BY created_at DESC LIMIT 80")->fetchAll();
 
-page_head('Confessions', 'wide');
+page_head('Confessions', 'wide', '', [
+    'index' => true,
+    'path' => '/confessions.php',
+    'title' => 'Confession Wall | Worship Jorja',
+    'description' => 'The Worship Jorja confession wall. Anyone can read the anonymous confessions; members can post their own. 18+.',
+]);
 ?>
     <h1>Confession wall</h1>
     <p class="store-sub">Anonymous. Anyone can read, only members can confess. The Queen reads them first 👑</p>

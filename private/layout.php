@@ -3,9 +3,48 @@
 declare(strict_types=1);
 require_once __DIR__ . '/members.php';
 
-function page_head(string $title, string $mainClass = '', string $extraHead = ''): void {
+const SEO_SITE = 'https://worshipjorja.co.uk';
+const SEO_OG_IMAGE = 'https://worshipjorja.co.uk/images/hero-bg-pink.jpg';
+
+/**
+ * SEO tags for a page's <head>. $seo keys:
+ *   path        canonical path, e.g. '/apply.php' ('' or '/' for the homepage)
+ *   title       full <title> / og:title / twitter:title
+ *   description meta description / og:description / twitter:description
+ *   index       true = let search engines index it (default: noindex, as before)
+ */
+function seo_tags(array $seo): string {
+    $h = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $out = '<meta name="rating" content="adult">';
+    $out .= !empty($seo['index']) ? '' : '<meta name="robots" content="noindex, nofollow">';
+    if (isset($seo['description'])) {
+        $out .= '<meta name="description" content="' . $h($seo['description']) . '">';
+    }
+    if (isset($seo['path'])) {
+        $url = SEO_SITE . ($seo['path'] === '/' ? '/' : $seo['path']);
+        $out .= '<link rel="canonical" href="' . $h($url) . '">';
+    }
+    if (isset($seo['title'])) {
+        $t = $h($seo['title']);
+        $d = $h((string)($seo['description'] ?? ''));
+        $u = $h(SEO_SITE . (($seo['path'] ?? '/') === '/' ? '/' : $seo['path']));
+        $img = $h(SEO_OG_IMAGE);
+        $out .= '<meta property="og:type" content="website"><meta property="og:site_name" content="Worship Jorja">'
+              . '<meta property="og:title" content="' . $t . '"><meta property="og:description" content="' . $d . '">'
+              . '<meta property="og:url" content="' . $u . '"><meta property="og:image" content="' . $img . '">'
+              . '<meta property="og:image:width" content="1500"><meta property="og:image:height" content="2663">'
+              . '<meta property="og:locale" content="en_GB">'
+              . '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' . $t . '">'
+              . '<meta name="twitter:description" content="' . $d . '"><meta name="twitter:image" content="' . $img . '">';
+    }
+    return $out;
+}
+
+function page_head(string $title, string $mainClass = '', string $extraHead = '', array $seo = []): void {
     header('Cache-Control: no-store');
-    header('X-Robots-Tag: noindex, nofollow');
+    if (empty($seo['index'])) {
+        header('X-Robots-Tag: noindex, nofollow');
+    }
     header('Referrer-Policy: no-referrer');
     $m = member_current();   // starts the session (if there is one) before any output
     // Nav order (site-wide, matches homepage): APPLY, ADVENT, GOON GALLERY, GET LOCKED, then the rest.
@@ -28,8 +67,8 @@ function page_head(string $title, string $mainClass = '', string $extraHead = ''
         $nav .= '<a href="login.php" class="nav-link">LOG IN</a>';
     }
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
-       . '<meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">'
-       . '<title>' . e($title) . ' • WORSHIP JORJA</title>'
+       . '<meta name="viewport" content="width=device-width, initial-scale=1.0">' . seo_tags($seo)
+       . '<title>' . (isset($seo['title']) ? e((string)$seo['title']) : e($title) . ' • WORSHIP JORJA') . '</title>'
        . '<link rel="stylesheet" href="css/shared.css?v=7"><link rel="stylesheet" href="css/store.css?v=7">' . $extraHead . '</head><body>'
        . '<nav class="navbar"><div class="nav-container"><a href="index.html" class="logo"><span class="logo-text">WORSHIP JORJA</span></a>'
        . '<button type="button" class="store-hamburger" id="storeHamburger" aria-label="Menu">☰</button>'

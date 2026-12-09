@@ -16,7 +16,12 @@ foreach ($days as $d) {
 $fonts = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&amp;family=Fredoka:wght@500;600;700&amp;display=swap">'
        . '<link rel="stylesheet" href="css/advent.css?v=4">';
-page_head('Advent Tasks 🎄', 'wide advent-main', $fonts);
+page_head('Advent Tasks 🎄', 'wide advent-main', $fonts, [
+    'index' => true,
+    'path' => '/advent.php',
+    'title' => 'Advent Tasks 🎄 | Worship Jorja – Christmas Advent Calendar',
+    'description' => "Worship Jorja's free Christmas advent calendar. Open a new door each day until Christmas, do the task and tell your Goddess. Free to play. 18+.",
+]);
 ?>
     <header class="adv-hero">
         <p class="adv-kicker">✦ Free to play ✦ Goddess Jorja's</p>

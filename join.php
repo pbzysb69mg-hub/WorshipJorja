@@ -58,7 +58,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $error = 'Something went wrong on our side. Please try again in a moment.';
     }
 }
-page_head('Join free');
+page_head('Join free', '', '', [
+    'index' => true,
+    'path' => '/join.php',
+    'title' => 'Join Free | Worship Jorja – Free Member Account',
+    'description' => 'Create a free Worship Jorja member account to unlock the Freebies tab, save your Goon Chamber stats and badges, and post on the confession wall. 18+.',
+]);
 ?>
     <h1>Join free 💖</h1>
     <p class="store-sub">Make a free account to unlock the <strong>Freebies</strong> tab: wallpapers, lock screens &amp; more.</p>

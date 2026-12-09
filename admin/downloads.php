@@ -50,7 +50,7 @@ foreach ($byItem as $id => $c) {
 $top = 0;
 foreach ($rows as $r) { $top = max($top, $r['downloads']); }
 ?><!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow"><meta name="rating" content="adult">
 <title>Downloads • WORSHIP JORJA</title><link rel="stylesheet" href="../css/shared.css?v=6">
 <style>
  .adm { max-width: 1000px; margin: 0 auto; padding: 2rem 1.2rem 4rem; } .adm h1 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 1rem; }

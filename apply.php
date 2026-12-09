@@ -11,7 +11,12 @@ const APPLY_THRONE_INITIAL = 'https://throne.com/worshipjorja/item/D5508F3B-33DC
 $fonts = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&amp;family=Fredoka:wght@500;600;700&amp;display=swap">'
        . '<link rel="stylesheet" href="css/apply.css?v=2">';
-page_head('Apply to serve 👑', 'wide apply-main', $fonts);
+page_head('Apply to serve 👑', 'wide apply-main', $fonts, [
+    'index' => true,
+    'path' => '/apply.php',
+    'title' => 'Apply to Serve | Worship Jorja – Sub Application',
+    'description' => 'Apply to serve Worship Jorja, a spoilt Scouse findom and femdom princess. Read what it takes to be her sub. A £40 initial tribute is mandatory with every application. 18+.',
+]);
 
 $rules = [
     ['👑', 'Devotion', "You don't get to be half in. I want you thinking about me, checking in with me and being grateful that I let you. Worship is the minimum, not the bonus."],

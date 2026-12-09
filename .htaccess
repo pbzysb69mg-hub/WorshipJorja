@@ -16,3 +16,15 @@
         Deny from all
     </IfModule>
 </Files>
+
+# SEO helpers
+<IfModule mod_mime.c>
+    AddType application/xml .xml
+    AddType text/plain .txt
+</IfModule>
+<IfModule mod_headers.c>
+    # Old rollback copy of the homepage: keep it out of search results (robots.txt must not block it, or Google cannot see this).
+    <Files "index-backup.html">
+        Header set X-Robots-Tag "noindex, nofollow"
+    </Files>
+</IfModule>

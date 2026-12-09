@@ -47,7 +47,7 @@ $rows = [
 ];
 $maxDaily = max(1, ...array_map(static fn($d) => $d[1], $daily ?: [['', 0]]));
 ?><!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow"><meta name="rating" content="adult">
 <title>Stats • WORSHIP JORJA</title><link rel="stylesheet" href="../css/shared.css?v=6">
 <style>
  .adm { max-width: 1000px; margin: 0 auto; padding: 2rem 1rem 4rem; } .adm h1 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 1rem; }

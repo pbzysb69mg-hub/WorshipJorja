@@ -30,7 +30,7 @@ $mk = (int)$pdo->query('SELECT COUNT(*) FROM members WHERE marketing_consent_at 
 $rows = $pdo->query('SELECT id, email, display_name, role, created_at, last_login_at, marketing_consent_at FROM members ORDER BY id DESC LIMIT 1000')->fetchAll();
 $csrf = e((string)$_SESSION['csrf']);
 ?><!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow"><meta name="rating" content="adult">
 <title>Members • WORSHIP JORJA</title><link rel="stylesheet" href="../css/shared.css?v=6">
 <style>
  .adm { max-width: 1000px; margin: 0 auto; padding: 2rem 1.2rem 4rem; } .adm h1 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 1rem; }

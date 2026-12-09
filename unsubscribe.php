@@ -34,6 +34,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="rating" content="adult">
     <title>Unsubscribe • WORSHIP JORJA</title>
     <link rel="stylesheet" href="css/shared.css?v=7">
 </head>

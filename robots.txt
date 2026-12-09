@@ -1,0 +1,18 @@
+# worshipjorja.co.uk - Worship Jorja (official site)
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /private/
+Disallow: /account.php
+Disallow: /freebies.php
+Disallow: /my-stats.php
+Disallow: /my-videos.php
+Disallow: /watch.php
+Disallow: /checkout.php
+Disallow: /forgot.php
+Disallow: /reset.php
+Disallow: /logout.php
+Disallow: /unsubscribe.php
+
+Sitemap: https://worshipjorja.co.uk/sitemap.xml
