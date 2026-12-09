@@ -28,6 +28,7 @@ $admin = admin_boot(false);
   <a href="downloads.php">Downloads<span>How many times each freebie has been downloaded, in total and by different members.</span></a>
   <a href="advent.php">Advent<span>"I did it" messages from the Advent Tasks calendar, with counts per day.</span></a>
   <a href="applications.php">Applications<span>Sub / slave applications from the Apply page: fetishes, monitoring opt-ins, accept or reject.</span></a>
+  <a href="stats.php">Stats<span>Visitors and page views today, 7 days and all time, plus apply page views, applications and conversion.</span></a>
 </div>
 <p class="dim"><?php if (($admin['via'] ?? '') === 'owner'): ?><a href="../account.php">Back to your account</a><?php else: ?><a href="subscribers.php?logout=1">Log out</a><?php endif; ?></p>
 </main></body></html>

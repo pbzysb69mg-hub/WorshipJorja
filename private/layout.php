@@ -40,5 +40,5 @@ function page_foot(): void {
        . '<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a><a href="contact.html">Contact</a></nav>'
        . '<p class="footer-2257">18+ only. All people depicted were 18 or over at the time of creation.</p></div></footer>'
        . '<script src="js/age-gate.js?v=5"></script>'
-       . '<script>document.getElementById("storeHamburger")&&document.getElementById("storeHamburger").addEventListener("click",function(){var n=document.getElementById("storeNavLinks");if(n)n.classList.toggle("show");});</script><script src="js/snow.js?v=1" defer></script></body></html>';
+       . '<script>document.getElementById("storeHamburger")&&document.getElementById("storeHamburger").addEventListener("click",function(){var n=document.getElementById("storeNavLinks");if(n)n.classList.toggle("show");});</script><script src="js/snow.js?v=1" defer></script><script src="js/track.js?v=1" defer></script></body></html>';
 }

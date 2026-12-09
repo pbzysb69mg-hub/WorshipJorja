@@ -60,7 +60,7 @@ try {
  td a { color: #ff9ed2; }
 </style></head><body><main class="adm">
 <h1>Advent submissions 🎄</h1>
-<div class="nav2"><a href="index.php">Owner home</a> <a href="subscribers.php">Subscribers</a> <a href="members.php">Members</a> <a href="unlocks.php">Video sales</a> <a href="confessions.php">Confessions</a> <a href="downloads.php">Downloads</a> <a href="advent.php"><strong>Advent</strong></a> <a href="applications.php">Applications</a> <?php if (($admin['via'] ?? '') === 'owner'): ?><a href="../account.php">Back to site</a><?php else: ?><a href="subscribers.php?logout=1">Log out</a><?php endif; ?></div>
+<div class="nav2"><a href="index.php">Owner home</a> <a href="subscribers.php">Subscribers</a> <a href="members.php">Members</a> <a href="unlocks.php">Video sales</a> <a href="confessions.php">Confessions</a> <a href="downloads.php">Downloads</a> <a href="advent.php"><strong>Advent</strong></a> <a href="applications.php">Applications</a> <a href="stats.php">Stats</a> <?php if (($admin['via'] ?? '') === 'owner'): ?><a href="../account.php">Back to site</a><?php else: ?><a href="subscribers.php?logout=1">Log out</a><?php endif; ?></div>
 <?php if ($dbErr): ?><div class="msg err"><?= e($dbErr) ?></div><?php endif; ?>
 <?php if ($error): ?><div class="msg err"><?= e($error) ?></div><?php endif; ?>
 <?php if ($notice): ?><div class="msg ok"><?= e($notice) ?></div><?php endif; ?>

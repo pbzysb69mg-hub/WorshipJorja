@@ -71,6 +71,6 @@ try {
             <p class="footer-2257">18+ only. All people depicted were 18 or over at the time of creation.</p>
         </div>
     </footer>
-<script src="js/snow.js?v=1" defer></script>
+<script src="js/snow.js?v=1" defer></script><script src="js/track.js?v=1" defer></script>
 </body>
 </html>
