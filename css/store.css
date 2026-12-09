@@ -185,3 +185,14 @@ details.acct-more summary { cursor: pointer; color: #ff9ed2; font-weight: 700; p
     }
     nav.navbar .nav-links.store-nav.show > * { flex-shrink: 0; }
 }
+
+/* Timed-release freebie lock (e.g. Christmas workbook before 13 Dec) */
+.fb-card.fb-locked { position: relative; border-color: #d9a441; }
+.fb-locked .fb-thumb { filter: blur(7px) brightness(.62) saturate(.8); transform: scale(1.08); }
+.fb-locked { overflow: hidden; }
+.fb-thumbwrap { position: relative; overflow: hidden; border-radius: 12px; }
+.fb-lock-ov { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; pointer-events: none; text-align: center; }
+.fb-lock-ic { font-size: 3rem; filter: drop-shadow(0 3px 8px rgba(0,0,0,.7)); }
+.fb-lock-txt { font-weight: 900; letter-spacing: 2px; color: #ffe08a; font-size: .95rem; background: rgba(122,10,28,.85); border: 2px solid #d9a441; padding: 5px 14px; border-radius: 9999px; }
+.fb-lock-badge { display: inline-block; background: linear-gradient(135deg,#c8102e,#7a0a1c); border: 1px solid #d9a441; color: #ffe08a; font-size: .65rem; font-weight: 800; letter-spacing: 1px; padding: 3px 9px; border-radius: 9999px; margin-left: 6px; vertical-align: middle; }
+.st-btn.fb-lock-btn { background: linear-gradient(135deg,#7a0a1c,#4f0613); border: 1px solid #d9a441; color: #ffe08a; cursor: not-allowed; box-shadow: none; opacity: .95; }

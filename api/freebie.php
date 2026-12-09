@@ -25,6 +25,7 @@ session_write_close();
 
 $item = freebie_find((string)($_GET['id'] ?? ''));
 $thumb = ($_GET['thumb'] ?? '') === '1';
+if ($item && !$thumb && freebie_locked($item)) { deny(403, 'Unlocks 13 December — 12 days before Christmas.'); }
 $file = $item ? (string)($thumb ? ($item['thumb'] ?? '') : ($item['file'] ?? '')) : '';
 $path = $file !== '' ? freebie_path($file, $thumb) : '';
 if (!$item || $file === '' || !is_file($path)) { deny(404, 'Not found.'); }

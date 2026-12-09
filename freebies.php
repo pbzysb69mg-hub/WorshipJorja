@@ -21,20 +21,23 @@ page_head('Freebies', 'wide');
         <?php foreach ($sec['items'] as $it):
             $has = !empty($it['file']) && is_file(freebie_path((string)$it['file']));
             $type = (string)($it['type'] ?? 'image');
-            $id = rawurlencode((string)$it['id']); ?>
-            <div class="fb-card">
+            $id = rawurlencode((string)$it['id']);
+            $locked = $has && freebie_locked($it); ?>
+            <div class="fb-card<?= $locked ? ' fb-locked' : '' ?>">
             <?php if ($has && $type === 'audio'): ?>
                 <audio controls preload="none" src="api/freebie.php?id=<?= $id ?>&amp;inline=1"></audio>
             <?php elseif ($has && $type === 'video'): ?>
                 <video class="fb-thumb" controls playsinline preload="none"<?= !empty($it['thumb']) ? ' poster="api/freebie.php?id=' . $id . '&amp;thumb=1"' : '' ?> src="api/freebie.php?id=<?= $id ?>&amp;inline=1"></video>
             <?php elseif ($has && !empty($it['thumb'])): ?>
-                <img class="fb-thumb" loading="lazy" alt="<?= e((string)$it['title']) ?>" src="api/freebie.php?id=<?= $id ?>&amp;thumb=1">
+                <div class="fb-thumbwrap"><img class="fb-thumb" loading="lazy" alt="<?= e((string)$it['title']) ?>" src="api/freebie.php?id=<?= $id ?>&amp;thumb=1">
+                <?php if ($locked): ?><div class="fb-lock-ov" aria-hidden="true"><span class="fb-lock-ic">🔒</span><span class="fb-lock-txt">UNLOCKS 13 DEC</span></div><?php endif; ?></div>
             <?php else: ?>
                 <div class="fb-soon" aria-hidden="true">✨</div>
             <?php endif; ?>
-                <div class="fb-title"><?= e((string)$it['title']) ?><?= !empty($it['new']) ? '<span class="fb-new">NEW</span>' : '' ?></div>
+                <div class="fb-title"><?= e((string)$it['title']) ?><?= $locked ? '<span class="fb-lock-badge">🔒 UNLOCKS 13 DEC · 12 DAYS BEFORE CHRISTMAS</span>' : (!empty($it['new']) ? '<span class="fb-new">NEW</span>' : '') ?></div>
                 <?php if (!empty($it['desc'])): ?><div class="fb-desc"><?= e((string)$it['desc']) ?></div><?php endif; ?>
-                <?php if ($has): ?><a class="st-btn" href="api/freebie.php?id=<?= $id ?>" download>DOWNLOAD ⬇</a>
+                <?php if ($locked): ?><span class="st-btn fb-lock-btn" aria-disabled="true">🔒 UNLOCKS 13 DEC</span>
+                <?php elseif ($has): ?><a class="st-btn" href="api/freebie.php?id=<?= $id ?>" download>DOWNLOAD ⬇</a>
                 <?php else: ?><span class="st-btn soon">COMING SOON</span><?php endif; ?>
             </div>
         <?php endforeach; ?>

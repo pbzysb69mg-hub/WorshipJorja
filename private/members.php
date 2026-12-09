@@ -224,6 +224,12 @@ function freebies_manifest(): array {
     }
     return $m;
 }
+function freebie_locked(array $item): bool {
+    // Timed release: item has "unlock" (ISO 8601 with offset) in freebies.json. Locked until that instant (server-side, no deploy needed to unlock).
+    $u = (string)($item['unlock'] ?? '');
+    return $u !== '' && time() < (new DateTimeImmutable($u))->getTimestamp();
+}
+
 function freebie_find(string $id): ?array {
     foreach (freebies_manifest() as $sec) { foreach ($sec['items'] as $it) { if ((string)$it['id'] === $id) { return $it + ['_kind' => (string)($sec['kind'] ?? 'image')]; } } }
     return null;
