@@ -82,7 +82,7 @@ if (!$video): ?>
         <?php else: ?>
         <p class="st-status err">Payments are not available yet. Please check back soon.</p>
         <?php endif; ?>
-        <p class="st-fine">Sales are final once content is unlocked, except for double charges, a failure to deliver, or an unauthorised charge. See the <a href="refund.html">refund policy</a>. You must be 18 or over. Payments will be handled by an authorised payment processor.</p>
+        <p class="st-fine">All tributes, gifts, sends and purchases are voluntary and final. There are no refunds from Worship Jorja. See the <a href="refund.html">refund policy</a>. You must be 18 or over. Payments will be handled by an authorised payment processor.</p>
     </div>
 <?php endif;
 page_foot();
