@@ -99,6 +99,8 @@ $maxDaily = max(1, ...array_map(static fn($d) => $d[1], $daily ?: [['', 0]]));
 <?php if ($clickLabels): ?><section class="panel"><h2>Apply link clicks today</h2><table class="st"><tbody>
 <?php $names = ['apply_button' => 'Homepage "APPLY TO SERVE" button', 'apply_nav' => 'APPLY 👑 nav link', 'apply_link' => 'Other apply links']; foreach ($clickLabels as $r): ?><tr><td><?= e($names[(string)$r['label']] ?? (string)$r['label']) ?></td><td><?= (int)$r['n'] ?></td></tr><?php endforeach; ?></tbody></table></section><?php endif; ?>
 <?php endif; ?>
+<section class="panel"><h2>Hostinger stats (before tracking)</h2>
+<p class="dim">Hostinger's own website analytics (visitors and page views for this week) are only shown inside hPanel. Hostinger doesn't offer them through its API, and this hosting plan doesn't keep raw access logs that the site can read, so they can't be pulled onto this page. To see them: log in to <a href="https://hpanel.hostinger.com/" target="_blank" rel="noopener">hPanel</a> &rarr; Websites &rarr; your site &rarr; Dashboard &rarr; Analytics. The numbers above start counting from the first tracked visit.</p></section>
 <section class="panel"><h2>Your own visits</h2>
 <p class="dim">Counting uses no cookies and no IP addresses: just a random id your browser keeps, mixed with the date so it can't be linked across days. Bots, admin pages and browsers with Do Not Track are skipped.</p>
 <button type="button" class="mini" id="trkToggle">…</button></section>

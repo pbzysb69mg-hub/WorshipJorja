@@ -3,6 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../private/lib.php';
 require __DIR__ . '/../private/tracking.php';
+require_once __DIR__ . '/../private/members.php';
 
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
