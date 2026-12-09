@@ -91,13 +91,13 @@ page_head('The Kneeling Wall', 'wide', '', [
 ]);
 ?>
     <h1>The Kneeling Wall 🧎</h1>
-    <p class="store-sub">Get on your knees and prove it. Every sub who kneels for me goes on the wall, and it only gets bigger 💖</p>
+    <p class="store-sub">Get on your knees and prove it. Every sub who kneels for me goes on the wall, and it only gets bigger 💖 <span class="kw-adult">18+ only. Nude or clothed, no faces.</span></p>
     <p class="kw-count"><strong><?= number_format($total) ?></strong> <?= $total === 1 ? 'sub' : 'subs' ?> kneeling for Jorja</p>
 
     <div class="store-card conf-rules">
         <p class="conf-rules-title">The rules (don’t be thick)</p>
         <ul>
-            <li>Kneeling and submission poses only. Show me you’re on your knees.</li>
+            <li>Kneeling and submission poses only. Show me you’re on your knees. Nude or clothed, both are fine.</li>
             <li><strong>NO FACES.</strong> If I can see your face it never goes up.</li>
             <li>No other people in the pic. Only post pictures of yourself.</li>
             <li>You must be 18+, and the photo must be of you.</li>
@@ -130,7 +130,7 @@ page_head('The Kneeling Wall', 'wide', '', [
             <input class="st-input" id="kCap" name="caption" type="text" maxlength="100" placeholder="e.g. On my knees for you, Queen">
             <label class="kw-check"><input type="checkbox" name="no_face" value="1" required> <span>No face is visible in this photo</span></label>
             <label class="kw-check"><input type="checkbox" name="is_me" value="1" required> <span>This is me, and I’m 18+</span></label>
-            <p class="st-fine">One pic at a time, up to 3 a day. Location data is stripped from every photo. It waits for my approval before it goes up.</p>
+            <p class="st-fine">Nude or clothed is fine, as long as there’s no face. One pic at a time, up to 3 a day. Location data is stripped from every photo. It waits for my approval before it goes up.</p>
             <button class="st-btn" type="submit" id="kBtn">SEND FOR APPROVAL</button>
         </form>
         <?php endif; ?>

@@ -170,3 +170,4 @@ details.acct-more summary { cursor: pointer; color: #ff9ed2; font-weight: 700; p
 .kw-lb-close { position: absolute; top: 12px; right: 14px; background: transparent; border: none; color: #fff; font-size: 1.8rem; cursor: pointer; padding: 8px; }
 .kw-lb-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,0,170,0.35); border: none; color: #fff; font-size: 2rem; width: 46px; height: 60px; border-radius: 14px; cursor: pointer; }
 .kw-lb-nav.prev { left: 6px; } .kw-lb-nav.next { right: 6px; }
+.kw-adult { display: block; margin-top: 0.4rem; font-size: 0.85rem; color: #ffd3ec; opacity: 0.85; }
