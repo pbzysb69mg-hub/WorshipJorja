@@ -134,3 +134,11 @@ details.acct-more summary { cursor: pointer; color: #ff9ed2; font-weight: 700; p
     nav.navbar .nav-links.store-nav .nav-link,
     nav.navbar .nav-links.store-nav .nav-logout button.nav-link { display: block; width: 100%; text-align: left; }
 }
+
+/* Confession wall: logged-out "members only can confess" CTA */
+.conf-cta { text-align: center; }
+.conf-cta-title { font-family: 'Bagel Fat One', 'Fredoka', 'Arial Rounded MT Bold', system-ui, sans-serif; font-size: 1.45rem; line-height: 1.2; color: #ff7ad0; margin: 0.2rem 0 0.4rem; text-shadow: 0 2px 0 #8a0058, 0 0 14px rgba(255,47,179,.5); }
+.conf-cta .st-fine { margin: 0 0 0.4rem; }
+.conf-cta-btns { display: flex; flex-direction: column; gap: 10px; }
+.conf-cta-btns .st-btn { margin-top: 0.4rem; text-align: center; text-decoration: none; }
+@media (min-width: 560px) { .conf-cta-btns { flex-direction: row; } .conf-cta-btns .st-btn { flex: 1; } }

@@ -1,12 +1,11 @@
 <?php
-// Members-only anonymous confession wall. Names and emails are never shown.
+// Anonymous confession wall. Anyone can read approved confessions; only logged-in members can post. Names and emails are never shown.
 declare(strict_types=1);
 require __DIR__ . '/private/lib.php';
 require __DIR__ . '/private/layout.php';
 
 $m = member_current();
-if (!$m) { header('Location: login.php?next=confessions'); exit; }
-$mid = (int)$m['id'];
+$mid = $m ? (int)$m['id'] : 0;
 confessions_schema();
 $notice = '';
 $error = '';
@@ -14,7 +13,10 @@ $error = '';
 // Form posts also go through api/confession.php via fetch; this page also accepts a classic POST as a fallback.
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     try {
-        if (!same_origin_ok() || !csrf_ok()) {
+        if (!$m) {
+            http_response_code(401);
+            $error = 'Only members can post, delete or report confessions. Log in or join to confess.';
+        } elseif (!same_origin_ok() || !csrf_ok()) {
             $error = 'Your session timed out. Please try again.';
         } elseif (trim((string)($_POST['website'] ?? '')) !== '') {
             $notice = 'Sent. It’s waiting for the Queen’s approval.';
@@ -65,16 +67,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-$minePending = db()->prepare("SELECT * FROM confessions WHERE member_id = ? AND status IN ('pending','rejected') ORDER BY created_at DESC LIMIT 20");
-$minePending->execute([$mid]);
-$pending = $minePending->fetchAll();
+$pending = [];
+if ($m) {
+    $minePending = db()->prepare("SELECT * FROM confessions WHERE member_id = ? AND status IN ('pending','rejected') ORDER BY created_at DESC LIMIT 20");
+    $minePending->execute([$mid]);
+    $pending = $minePending->fetchAll();
+}
 
 $wall = db()->query("SELECT * FROM confessions WHERE status = 'approved' ORDER BY created_at DESC LIMIT 80")->fetchAll();
 
 page_head('Confessions', 'wide');
 ?>
     <h1>Confession wall</h1>
-    <p class="store-sub">Anonymous, members only. The Queen reads them first 👑</p>
+    <p class="store-sub">Anonymous. Anyone can read, only members can confess. The Queen reads them first 👑</p>
 
     <div class="store-card conf-rules">
         <p class="conf-rules-title">Posting rules</p>
@@ -89,6 +94,16 @@ page_head('Confessions', 'wide');
     <div class="store-card">
         <?php if ($notice !== ''): ?><div class="st-alert ok" role="status"><?= e($notice) ?></div><?php endif; ?>
         <?php if ($error !== ''): ?><div class="st-alert" role="alert"><?= e($error) ?></div><?php endif; ?>
+        <?php if (!$m): ?>
+        <div class="conf-cta">
+            <p class="conf-cta-title">Only my members can confess. 💖</p>
+            <p class="st-fine">Anyone can read the wall. To confess, join or log in.</p>
+            <div class="conf-cta-btns">
+                <a class="st-btn" href="join.php">JOIN FREE TO CONFESS</a>
+                <a class="st-btn alt" href="login.php?next=confessions">LOG IN</a>
+            </div>
+        </div>
+        <?php else: ?>
         <form method="post" action="confessions.php" novalidate>
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="create">
@@ -98,6 +113,7 @@ page_head('Confessions', 'wide');
             <p class="st-fine">Up to 500 characters. You can post 3 a day. Your name and email are never shown.</p>
             <button class="st-btn" type="submit">SEND FOR APPROVAL</button>
         </form>
+        <?php endif; ?>
     </div>
 
     <?php if ($pending): ?>
@@ -123,10 +139,11 @@ page_head('Confessions', 'wide');
     <?php endif; ?>
     <?php foreach ($wall as $r):
         $alias = 'Anonymous sub #' . str_pad((string)$r['alias_num'], 4, '0', STR_PAD_LEFT);
-        $mine = ((int)$r['member_id'] === $mid); ?>
+        $mine = $m && ((int)$r['member_id'] === $mid); ?>
         <div class="store-card conf-card">
             <div class="conf-meta"><span><?= e($alias) ?></span><span><?= e(rel_time((string)$r['created_at'])) ?></span></div>
             <p class="conf-body"><?= e((string)$r['body']) ?></p>
+            <?php if ($m): ?>
             <div class="conf-actions">
                 <?php if ($mine): ?>
                 <form method="post" action="confessions.php" onsubmit="return confirm('Delete this confession?');">
@@ -144,7 +161,8 @@ page_head('Confessions', 'wide');
                 </form>
                 <?php endif; ?>
             </div>
+            <?php endif; ?>
         </div>
     <?php endforeach; ?>
-    <p class="st-fine" style="text-align:center;"><a href="freebies.php">Freebies</a> · <a href="account.php">My account</a></p>
+    <?php if ($m): ?><p class="st-fine" style="text-align:center;"><a href="freebies.php">Freebies</a> · <a href="account.php">My account</a></p><?php endif; ?>
 <?php page_foot();
