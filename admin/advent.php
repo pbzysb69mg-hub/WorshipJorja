@@ -35,10 +35,10 @@ try {
     $counts = advent_sub_counts();
     $total = array_sum($counts);
     if ($filter) {
-        $st = db()->prepare('SELECT id, day, name, message, proof_url, created_at FROM advent_submissions WHERE day = ? ORDER BY created_at DESC, id DESC LIMIT 1000');
+        $st = db()->prepare('SELECT id, day, name, message, proof_url, shot_name, shot_mime, created_at FROM advent_submissions WHERE day = ? ORDER BY created_at DESC, id DESC LIMIT 1000');
         $st->execute([$filter]);
     } else {
-        $st = db()->query('SELECT id, day, name, message, proof_url, created_at FROM advent_submissions ORDER BY created_at DESC, id DESC LIMIT 1000');
+        $st = db()->query('SELECT id, day, name, message, proof_url, shot_name, shot_mime, created_at FROM advent_submissions ORDER BY created_at DESC, id DESC LIMIT 1000');
     }
     $rows = $st->fetchAll();
 } catch (Throwable $ex) {
@@ -74,14 +74,14 @@ try {
   <a href="advent.php?day=<?= $d ?>" class="<?= $filter === $d ? 'on' : ($n ? '' : 'zero') ?>">Day <?= $d ?> (<?= $n ?>)</a>
 <?php endfor; ?>
 </nav>
-<div class="tbl"><table><thead><tr><th>When (UK time)</th><th>Day</th><th>Name / handle</th><th>Message</th><th>Proof</th><th></th></tr></thead><tbody>
-<?php foreach ($rows as $r): $proof = (string)($r['proof_url'] ?? ''); $proofOk = $proof !== '' && preg_match('#^https?://#i', $proof) && advent_sub_url_problem($proof) === null; ?>
+<div class="tbl"><table><thead><tr><th>When (UK time)</th><th>Day</th><th>Name / handle</th><th>Message</th><th>Screenshot</th><th></th></tr></thead><tbody>
+<?php foreach ($rows as $r): $proof = (string)($r['proof_url'] ?? ''); $proofOk = $proof !== '' && preg_match('#^https?://#i', $proof) && advent_sub_url_problem($proof) === null; $hasShot = !empty($r['shot_name']); ?>
 <tr>
  <td style="white-space:nowrap"><?= e(dl_london_time((string)$r['created_at'])) ?></td>
  <td><span class="day-pill">Day <?= (int)$r['day'] ?></span></td>
  <td><?= e((string)$r['name']) ?></td>
  <td class="sub-msg"><?= e((string)$r['message']) ?></td>
- <td><?php if ($proofOk): ?><a href="<?= e($proof) ?>" target="_blank" rel="noopener nofollow">Open proof ↗</a><?php elseif ($proof !== ''): ?><span class="dim">invalid link</span><?php else: ?><span class="dim">—</span><?php endif; ?></td>
+ <td><?php if ($hasShot): ?><a href="advent-shot.php?id=<?= (int)$r['id'] ?>" target="_blank" rel="noopener"><img class="shot-thumb" src="advent-shot.php?id=<?= (int)$r['id'] ?>&amp;thumb=1" alt="Screenshot from <?= e((string)$r['name']) ?>" loading="lazy"></a><?php elseif ($proofOk): ?><a href="<?= e($proof) ?>" target="_blank" rel="noopener nofollow">Open proof ↗</a><?php elseif ($proof !== ''): ?><span class="dim">invalid link</span><?php else: ?><span class="dim">—</span><?php endif; ?></td>
  <td><form method="post" onsubmit="return confirm('Delete this submission?');"><input type="hidden" name="csrf" value="<?= e((string)$admin['csrf']) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><button class="mini del" type="submit">Delete</button></form></td>
 </tr>
 <?php endforeach; if (!$rows): ?><tr><td colspan="6" class="dim">No submissions<?= $filter ? ' for Day ' . $filter : '' ?> yet.</td></tr><?php endif; ?>

@@ -5,3 +5,14 @@
         Header set Pragma "no-cache"
     </FilesMatch>
 </IfModule>
+
+# Don't serve PHP per-directory settings.
+<Files ".user.ini">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</Files>

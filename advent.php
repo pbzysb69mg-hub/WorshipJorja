@@ -15,7 +15,7 @@ foreach ($days as $d) {
 }
 $fonts = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&amp;family=Fredoka:wght@500;600;700&amp;display=swap">'
-       . '<link rel="stylesheet" href="css/advent.css?v=3">';
+       . '<link rel="stylesheet" href="css/advent.css?v=4">';
 page_head('Advent Tasks 🎄', 'wide advent-main', $fonts);
 ?>
     <header class="adv-hero">
@@ -72,8 +72,14 @@ page_head('Advent Tasks 🎄', 'wide advent-main', $fonts);
                         <label class="adv-lab" for="advMsg">Message or confession</label>
                         <textarea class="adv-in adv-ta" id="advMsg" name="message" maxlength="1000" required rows="4" placeholder="Tell her what you did..."></textarea>
                         <p class="adv-count"><span id="advCount">0</span>/1000</p>
-                        <label class="adv-lab" for="advProof">Proof link <span class="adv-opt">(optional)</span></label>
-                        <input class="adv-in" id="advProof" name="proof_url" type="url" inputmode="url" maxlength="500" placeholder="https://...">
+                        <span class="adv-lab" id="advShotLab">Screenshot of your send <span class="adv-opt">(optional)</span></span>
+                        <div class="adv-file" id="advFileBox">
+                            <input class="adv-file-in" id="advShot" name="screenshot" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif" aria-labelledby="advShotLab">
+                            <label class="adv-file-btn" for="advShot">📸 CHOOSE SCREENSHOT</label>
+                            <div class="adv-file-info" id="advFileInfo" aria-live="polite">JPG, PNG, WEBP or GIF, up to 8MB</div>
+                            <img class="adv-file-prev" id="advFilePrev" alt="Preview of your screenshot" hidden>
+                            <button type="button" class="adv-file-clear" id="advFileClear" hidden aria-label="Remove screenshot">✕ Remove</button>
+                        </div>
                         <div class="adv-hp" aria-hidden="true"><label for="advWebsite">Leave empty</label><input id="advWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
                         <label class="adv-check"><input type="checkbox" id="advAdult" name="adult" value="1" required> <span>I confirm I am 18 or over.</span></label>
                         <p class="adv-err" id="advErr" role="alert" hidden></p>
@@ -92,5 +98,5 @@ page_head('Advent Tasks 🎄', 'wide advent-main', $fonts);
         </div>
     </div>
     <p class="adv-sr" id="advLive" role="status" aria-live="polite"></p>
-    <script src="js/advent.js?v=3" defer></script>
+    <script src="js/advent.js?v=4" defer></script>
 <?php page_foot();

@@ -128,7 +128,7 @@
   }
   function resetTell() {
     tell.hidden = true; form.hidden = false; succ.hidden = true; showErr('');
-    form.reset(); countEl.textContent = '0'; tellBtn.hidden = false; tellBtn.setAttribute('aria-expanded', 'false');
+    form.reset(); shotReset(); countEl.textContent = '0'; tellBtn.hidden = false; tellBtn.setAttribute('aria-expanded', 'false');
   }
   tellBtn.addEventListener('click', function () {
     tell.hidden = false; tellBtn.hidden = true; tellBtn.setAttribute('aria-expanded', 'true');
@@ -139,10 +139,9 @@
   msgEl.addEventListener('input', function () { countEl.textContent = String(msgEl.value.length); });
   form.addEventListener('submit', function (e) {
     e.preventDefault(); showErr('');
-    var name = document.getElementById('advName').value.trim(), msg = msgEl.value.trim(), proof = document.getElementById('advProof').value.trim();
+    var name = document.getElementById('advName').value.trim(), msg = msgEl.value.trim();
     if (!name) { showErr('Tell Goddess your name or handle first.'); return; }
     if (!msg) { showErr('Write a message or confession for Goddess Jorja.'); return; }
-    if (proof && !/^https?:\/\/[^\s]+\.[^\s]+/i.test(proof)) { showErr('Please enter a full link starting with https:// (or leave it blank).'); return; }
     if (!document.getElementById('advAdult').checked) { showErr('Please tick the box to confirm you are 18 or over.'); return; }
     sendBtn.disabled = true; sendBtn.textContent = 'SENDING...';
     var attempt = function (retry) {
@@ -165,6 +164,27 @@
       .catch(function () { showErr('Could not send. Check your connection and try again.'); })
       .then(function () { sendBtn.disabled = false; sendBtn.textContent = 'SEND TO GODDESS 💖'; });
   });
+
+
+  // Screenshot picker
+  var shot = document.getElementById('advShot'), shotInfo = document.getElementById('advFileInfo'), shotPrev = document.getElementById('advFilePrev'), shotClear = document.getElementById('advFileClear');
+  var SHOT_MAX = 8 * 1024 * 1024, shotUrl = '';
+  function shotReset() {
+    shot.value = ''; if (shotUrl) { URL.revokeObjectURL(shotUrl); shotUrl = ''; }
+    shotPrev.hidden = true; shotPrev.removeAttribute('src'); shotClear.hidden = true; shotInfo.textContent = 'JPG, PNG, WEBP or GIF, up to 8MB';
+  }
+  function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB'; }
+  shot.addEventListener('change', function () {
+    var f = shot.files && shot.files[0];
+    if (!f) { shotReset(); return; }
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type) && !/\.(jpe?g|png|webp|gif)$/i.test(f.name)) { shotReset(); showErr('Please choose a JPG, PNG, WEBP or GIF image.'); return; }
+    if (f.size > SHOT_MAX) { shotReset(); showErr('That image is too big (max 8MB). Please choose a smaller one.'); return; }
+    showErr('');
+    if (shotUrl) URL.revokeObjectURL(shotUrl);
+    shotUrl = URL.createObjectURL(f); shotPrev.src = shotUrl; shotPrev.hidden = false; shotClear.hidden = false;
+    shotInfo.textContent = f.name + ' (' + fmtSize(f.size) + ')';
+  });
+  shotClear.addEventListener('click', function () { shotReset(); shot.focus(); });
 
   function shake(d, msg) {
     d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');

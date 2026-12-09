@@ -17,7 +17,51 @@ function advent_sub_schema(): void {
         KEY idx_day (day),
         KEY idx_created (created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    // Screenshot of the visitor's send: stored in the DB (LONGBLOB) so it is never web-reachable and survives redeploys that replace site files.
+    $cols = db()->query("SHOW COLUMNS FROM advent_submissions")->fetchAll(PDO::FETCH_COLUMN);
+    if (!in_array('shot_data', $cols, true)) { db()->exec("ALTER TABLE advent_submissions ADD COLUMN shot_data LONGBLOB NULL"); }
+    if (!in_array('shot_mime', $cols, true)) { db()->exec("ALTER TABLE advent_submissions ADD COLUMN shot_mime VARCHAR(30) NULL"); }
+    if (!in_array('shot_name', $cols, true)) { db()->exec("ALTER TABLE advent_submissions ADD COLUMN shot_name VARCHAR(60) NULL"); }
     $done = true;
+}
+
+const ADVENT_SHOT_MAX_BYTES = 8 * 1024 * 1024;
+
+/**
+ * Validates an uploaded screenshot ($_FILES entry). Returns [data, mime, randomName] or throws RuntimeException with a user-facing message.
+ * Checks the real content (finfo + getimagesize), not the extension. Re-encodes with GD when available (drops metadata such as GPS).
+ */
+function advent_shot_read(array $f): array {
+    $err = (int)($f['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE) { throw new RuntimeException('That image is too big (max 8MB). Please choose a smaller one.'); }
+    if ($err !== UPLOAD_ERR_OK) { throw new RuntimeException('The image did not upload properly. Please try again.'); }
+    $tmp = (string)($f['tmp_name'] ?? '');
+    if ($tmp === '' || !is_uploaded_file($tmp)) { throw new RuntimeException('The image did not upload properly. Please try again.'); }
+    if ((int)($f['size'] ?? 0) > ADVENT_SHOT_MAX_BYTES || filesize($tmp) > ADVENT_SHOT_MAX_BYTES) { throw new RuntimeException('That image is too big (max 8MB). Please choose a smaller one.'); }
+
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp) ?: '';
+    $info = @getimagesize($tmp);
+    $ok = ['image/jpeg' => IMAGETYPE_JPEG, 'image/png' => IMAGETYPE_PNG, 'image/webp' => IMAGETYPE_WEBP, 'image/gif' => IMAGETYPE_GIF];
+    if (!isset($ok[$mime]) || $info === false || (int)$info[2] !== $ok[$mime]) {
+        throw new RuntimeException('That file isn\'t a supported image. Please use JPG, PNG, WEBP or GIF.');
+    }
+    if ($info[0] < 1 || $info[1] < 1 || $info[0] * $info[1] > 40000000) { throw new RuntimeException('That image is too large in pixels. Please use a smaller screenshot.'); }
+
+    $data = (string)file_get_contents($tmp);
+    if (extension_loaded('gd') && $mime !== 'image/gif') {
+        $im = @imagecreatefromstring($data);
+        if ($im !== false) {
+            ob_start();
+            if ($mime === 'image/png') { imagepng($im, null, 6); $out = 'image/png'; }
+            elseif ($mime === 'image/webp' && function_exists('imagewebp')) { imagewebp($im, null, 85); $out = 'image/webp'; }
+            else { imagejpeg($im, null, 88); $out = 'image/jpeg'; }
+            $re = (string)ob_get_clean();
+            imagedestroy($im);
+            if ($re !== '') { $data = $re; $mime = $out; }
+        }
+    }
+    $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'][$mime];
+    return [$data, $mime, bin2hex(random_bytes(12)) . '.' . $ext];
 }
 
 const ADVENT_SUB_PER_HOUR = 5;
