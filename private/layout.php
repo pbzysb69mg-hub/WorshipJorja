@@ -50,13 +50,13 @@ function page_head(string $title, string $mainClass = '', string $extraHead = ''
     // Nav order (site-wide, matches homepage): APPLY, ADVENT, GOON GALLERY, GET LOCKED, then the rest.
     $nav = '<a href="apply.php" class="nav-link">APPLY 👑</a>'
          . '<a href="advent.php" class="nav-link">ADVENT 🎄</a>'
+         . '<a href="sissy.php" class="nav-link">SISSY 🎀</a>'
          . '<a href="index.html#goongallery" class="nav-link nav-hide-sm">GOON GALLERY</a>'
          . '<a href="locked.html" class="nav-link">GET LOCKED</a>';
     if ($m) {
         $nav .= '<a href="freebies.php" class="nav-link">FREEBIES</a>';
         $nav .= '<a href="confessions.php" class="nav-link">CONFESSIONS</a>';
         $nav .= '<a href="kneeling-wall.php" class="nav-link">KNEELING WALL</a>';
-        $nav .= '<a href="sissy.php" class="nav-link">SISSY 🎀</a>';
         $nav .= '<a href="my-stats.php" class="nav-link">STATS</a>';
         if (is_owner($m)) {
             $nav .= '<a href="admin/" class="nav-link">OWNER</a>';
@@ -67,7 +67,6 @@ function page_head(string $title, string $mainClass = '', string $extraHead = ''
         $nav .= '<a href="freebies.php" class="nav-link">🔒 FREEBIES</a>';
         $nav .= '<a href="confessions.php" class="nav-link">CONFESSIONS</a>';
         $nav .= '<a href="kneeling-wall.php" class="nav-link">KNEELING WALL</a>';
-        $nav .= '<a href="sissy.php" class="nav-link">SISSY 🎀</a>';
         $nav .= '<a href="login.php" class="nav-link">LOG IN</a>';
     }
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
