@@ -10,7 +10,7 @@ $BOOBS = ['Silicone Boobs (extra)', $A . 'B0F482BN8B', true, 'B0F482BN8B', 'Extr
 $uniforms = [
     ['id' => 'cheer', 'name' => 'Pink Sissy Cheerleader', 'emoji' => '📣', 'colours' => ['pink'], 'tag' => 'Pink',
      'quip' => "Pom-poms optional, obedience mandatory. Give me a J-O-R-J-A, loser. 📣",
-     'items' => [['Sleeveless Overall Bodycon Dress', $A . 'B0CQCSQXC4', false, 'B0CQCSQXC4', 'Outfit'], ['Sissy Print Thigh-High Stockings', $A . 'B0HGY4WDVX', false, 'B0HGY4WDVX', 'Stockings'], ['Lolita Straight Ponytails Cosplay Wig', $A . 'B00JM8Z59C', false, 'B00JM8Z59C', 'Wig'], $BOOBS]],
+     'items' => [['Pink Silky Sleeveless Overall Cheer Bodycon Mini Dress', $A . 'B0CH7V35PW', false, 'B0CH7V35PW', 'Outfit'], ['Sissy Print Thigh-High Stockings', $A . 'B0HGY4WDVX', false, 'B0HGY4WDVX', 'Stockings'], ['Lolita Straight Ponytails Cosplay Wig', $A . 'B00JM8Z59C', false, 'B00JM8Z59C', 'Wig'], $BOOBS]],
     ['id' => 'uni', 'name' => 'Sissy University', 'emoji' => '🎓', 'colours' => ['pink'], 'tag' => 'Pink',
      'quip' => "Welcome to Sissy University, fresh meat. Tuition is paid to me, obviously. 🎓",
      'items' => [['Camisole, Bralette & Panties Loungewear Set', $A . 'B0DMNDY1Z2', false, 'B0DMNDY1Z2', 'Outfit'], ['Synthetic Cosplay Wig', $A . 'B0F8NZVQDT', false, 'B0F8NZVQDT', 'Wig'], ['Lingerie G-String', $A . 'B0GZK2BWPZ', false, 'B0GZK2BWPZ', 'Underwear'], $BOOBS]],
