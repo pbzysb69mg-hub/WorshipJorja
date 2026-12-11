@@ -86,3 +86,12 @@
 .sy-mand-badge { display: inline-block; margin: 0 0 .5rem; padding: .25rem .8rem; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .14em; color: #2a1500; background: linear-gradient(135deg, #d4a017, #ffd86b 50%, #b8860b); }
 .sy-mandatory h2 { margin: 0 0 .6rem; color: #fff; text-shadow: 0 0 16px rgba(255,79,195,.8); font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
 .sy-mandatory p:last-child { max-width: 680px; margin: 0 auto; line-height: 1.55; color: #ffe3f6; }
+
+/* Sissy Manual freebie banner */
+.sy-manual { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; align-items: center; margin: 0 0 1.4rem; padding: 1.1rem 1.2rem; border-radius: 22px; text-decoration: none; color: #fff; background: linear-gradient(135deg, #1a0010, #3a0022 55%, #120008); border: 2px solid #ffd86b; box-shadow: 0 0 30px rgba(255,0,170,.35), inset 0 0 18px rgba(255,216,107,.12); transition: transform .15s ease, box-shadow .15s ease; }
+.sy-manual:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(255,79,195,.6); }
+.sy-manual-icon { grid-row: span 2; font-size: 2.4rem; filter: drop-shadow(0 0 10px rgba(255,79,195,.8)); }
+.sy-manual-txt b { display: block; font-size: 1.2rem; color: #ffd86b; text-shadow: 0 0 12px rgba(255,216,107,.5); }
+.sy-manual-txt small { display: block; color: #ffe3f6; font-size: .9rem; line-height: 1.4; }
+.sy-manual-btn { grid-column: 2; justify-self: start; margin-top: .45rem; padding: .5rem 1rem; border-radius: 999px; font-weight: 800; font-size: .88rem; color: #fff; background: linear-gradient(135deg, #ff00aa, #ff4fc3 50%, #c4007a); box-shadow: 0 0 18px rgba(255,0,170,.5); }
+@media (max-width: 520px) { .sy-manual { grid-template-columns: auto 1fr; padding: 1rem; } .sy-manual-btn { grid-column: 1 / -1; justify-self: stretch; text-align: center; } .sy-manual-icon { grid-row: span 1; } }
