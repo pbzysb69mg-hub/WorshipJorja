@@ -131,5 +131,5 @@ function sissy_card(array $u, bool $all): void { ?>
         </div>
         <p class="sy-fine">18+ only. Amazon links open Amazon UK in a new tab. Fantasy dress-up play only, always within your limits.</p>
     </section>
-    <script src="js/sissy.js?v=2" defer></script>
+    <script src="js/sissy.js?v=3" defer></script>
 <?php page_foot();

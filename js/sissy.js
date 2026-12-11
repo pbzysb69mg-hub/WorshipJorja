@@ -79,9 +79,9 @@
   again.addEventListener('click', generate);
 
   // Sissy Name Generator
-  var FIRST = ['Princess', 'Lady', 'Miss', 'Baby', 'Dolly', 'Lil', 'Kitty', 'Sugar', 'Cupcake', 'Pixie'];
-  var SECOND = ['Giggletits', 'Wallet', 'Paypig', 'Bimbo', 'Knickers', 'Simpkins', 'Tinkles', 'Pigtails', 'Glitterbrain', 'Pompom', 'Loser', 'Spankworthy'];
-  var TITLES = ["Jorja's Little Bimbo", "Jorja's Favourite Wallet", "Scouse Princess's Property", "Official Throne Donor", "Kneeling Wall Regular", "Professional Curtsy-er", "Head Girl of Sissy University", "Maid of the Month (Probation)"];
+  var FIRST = ['Pathetic', 'Worthless', 'Desperate', 'Useless', 'Brainless', 'Spineless', 'Ugly', 'Broke', 'Snivelling', 'Clueless', 'Drooling', 'Gutless'];
+  var SECOND = ['Loser', 'Paypig', 'Wallet', 'Toy', 'Bimbo', 'Worm', 'Doormat', 'Piggy Bank', 'Simp', 'Failure', 'Peasant', 'Footstool', 'Cash Cow', 'Laughing Stock'];
+  var TITLES = ["Jorja's Personal Punchline", "Property of Worship Jorja, No Refunds", "Bottom of the Food Chain", "Sissy University Dropout", "Certified Disappointment", "Jorja's Laughing Stock", "Too Pathetic to Pick Its Own Name", "Tributes Only, Opinions Not Accepted", "Kneel Lower, You're Still Not Worthy", "Jorja's Disposable Toy"];
   var nameOut = document.getElementById('syNameOut');
   document.getElementById('syNameBtn').addEventListener('click', function () {
     var n = FIRST[Math.floor(Math.random() * FIRST.length)] + ' ' + SECOND[Math.floor(Math.random() * SECOND.length)];
