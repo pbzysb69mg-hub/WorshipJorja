@@ -80,3 +80,9 @@
 .sy-result.sy-pop { animation: syPop .5s cubic-bezier(.2,.9,.3,1.2); }
 @media (max-width: 420px) { .sy-reels { gap: .35rem; } .sy-items { gap: .5rem; } .sy-iname { font-size: .8rem; } }
 @media (prefers-reduced-motion: reduce) { .sy-reel img.tick { animation: none; } }
+
+/* Mandatory uniform callout */
+.sy-mandatory { position: relative; text-align: center; margin: 0 0 1.4rem; padding: 1.4rem 1.1rem 1.2rem; border-radius: 22px; background: linear-gradient(135deg, rgba(255,0,170,.28), rgba(30,0,20,.9) 60%, rgba(212,160,23,.18)); border: 2px solid #ff4fc3; box-shadow: 0 0 34px rgba(255,0,170,.4); }
+.sy-mand-badge { display: inline-block; margin: 0 0 .5rem; padding: .25rem .8rem; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .14em; color: #2a1500; background: linear-gradient(135deg, #d4a017, #ffd86b 50%, #b8860b); }
+.sy-mandatory h2 { margin: 0 0 .6rem; color: #fff; text-shadow: 0 0 16px rgba(255,79,195,.8); font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
+.sy-mandatory p:last-child { max-width: 680px; margin: 0 auto; line-height: 1.55; color: #ffe3f6; }

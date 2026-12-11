@@ -24,7 +24,7 @@ $uniforms = [
 $allImgs = [];
 foreach ($uniforms as $u) { foreach ($u['items'] as $it) { $allImgs[$it[3]] = true; } }
 
-page_head('Sissy Uniform Generator 🎀', 'wide sissy-main', '<link rel="stylesheet" href="css/sissy.css?v=2">', [
+page_head('Sissy Uniform Generator 🎀', 'wide sissy-main', '<link rel="stylesheet" href="css/sissy.css?v=3">', [
     'index' => true,
     'path' => '/sissy.php',
     'title' => 'Sissy Uniform Generator 🎀 | Worship Jorja',
@@ -59,6 +59,12 @@ function sissy_card(array $u, bool $all): void { ?>
         <h1>Sissy<br>Uniform Generator <span aria-hidden="true">🎀</span></h1>
         <p class="sy-sub">Pick your colour, let me dress you, then go and buy it like the obedient little thing you are. 💅</p>
     </header>
+
+    <aside class="sy-mandatory" aria-labelledby="syMandTitle">
+        <p class="sy-mand-badge">🎀 HOUSE RULE 🎀</p>
+        <h2 id="syMandTitle">Uniform Is Mandatory for Serving Sissies</h2>
+        <p>If you want to serve me as a sissy, you dress the part, babe. No lazy hoodies, no boring boy clothes, not when you're on your knees for me or sending your tribute. Pick your uniform from the generator below, put it on properly, and look exactly how I expect. Anything less and you're not serving, you're just embarrassing yourself. 💅</p>
+    </aside>
 
     <section class="sy-panel" aria-labelledby="syGenTitle">
         <h2 id="syGenTitle">1. Pick your colour</h2>
