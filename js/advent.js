@@ -26,8 +26,15 @@
     var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
     return (d ? d + 'd ' : '') + h + 'h ' + m + 'm';
   }
+  // UK clock: anchor on the server's UK time (data-now) so a wrong phone clock or timezone can't shift unlocks.
+  var serverNow = +statusEl.dataset.now || 0, loadedAt = Date.now();
+  function nowSec() { return serverNow ? serverNow + Math.floor((Date.now() - loadedAt) / 1000) : Math.floor(Date.now() / 1000); }
+  var ukFmt = null;
+  try { ukFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) {}
+  var clockEl = document.getElementById('advClock');
   function tick() {
-    var now = Math.floor(Date.now() / 1000), next = null;
+    var now = nowSec(), next = null;
+    if (clockEl && ukFmt) clockEl.textContent = '🇬🇧 UK time now: ' + ukFmt.format(new Date(now * 1000)) + ' · new doors open at 00:00 midnight UK time';
     doors.forEach(function (d) {
       if (d.classList.contains('is-locked')) {
         var u = +d.dataset.unlock;
@@ -40,12 +47,13 @@
     });
     if (next) {
       var s = +next.dataset.unlock - now;
-      statusEl.textContent = 'Day ' + next.dataset.day + ' opens ' + next.dataset.label + (s < 172800 ? ' (in ' + fmt(s) + ')' : '');
+      statusEl.textContent = 'Day ' + next.dataset.day + ' opens ' + next.dataset.label + ' at midnight UK time' + (s < 172800 ? ' (in ' + fmt(s) + ')' : '');
     } else {
       statusEl.textContent = 'Every door is open. Merry Christmas! 🎁';
     }
   }
-  tick(); setInterval(tick, 30000);
+  tick(); setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
 
   // Snow + glitter
   var cv = document.getElementById('advSnow'), ctx = cv.getContext('2d'), raf = 0, parts = [], W = 0, H = 0, dpr = 1;

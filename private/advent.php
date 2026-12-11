@@ -10,9 +10,13 @@ const ADVENT_X = 'worshipjorja';
 const ADVENT_FIRST = 10;
 const ADVENT_LAST = 25;
 
-/** Unix time a day unlocks: 00:00 Europe/London on its date in December 2026. Day 10 is open early, from 9 Dec, as the launch day. */
+/**
+ * Unix time a day unlocks: 00:00 (midnight) Europe/London.
+ * Day 10 opened early on 9 Dec (launch day). After that a new door opens every night at midnight UK time:
+ * Day 11 on 10 Dec, Day 12 on 11 Dec, ... Day 25 on 24 Dec (open for Christmas Day).
+ */
 function advent_unlock_ts(int $day): int {
-    $dom = $day === ADVENT_FIRST ? 9 : $day;
+    $dom = $day <= ADVENT_FIRST ? 9 : $day - 1;
     $dt = new DateTimeImmutable(sprintf('2026-12-%02d 00:00:00', $dom), new DateTimeZone(ADVENT_TZ));
     return $dt->getTimestamp();
 }

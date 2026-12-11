@@ -15,7 +15,7 @@ foreach ($days as $d) {
 }
 $fonts = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&amp;family=Fredoka:wght@500;600;700&amp;display=swap">'
-       . '<link rel="stylesheet" href="css/advent.css?v=4">';
+       . '<link rel="stylesheet" href="css/advent.css?v=5">';
 page_head('Advent Tasks 🎄', 'wide advent-main', $fonts, [
     'index' => true,
     'path' => '/advent.php',
@@ -27,7 +27,8 @@ page_head('Advent Tasks 🎄', 'wide advent-main', $fonts, [
         <p class="adv-kicker">✦ Free to play ✦ Goddess Jorja's</p>
         <h1 class="adv-title">Advent<br>Tasks <span aria-hidden="true">🎄</span></h1>
         <p class="adv-sub">Open a door, do the task, tell your Goddess. A new door unlocks at midnight (UK time) until Christmas Day. 💖</p>
-        <p class="adv-status" id="advStatus" aria-live="polite" data-next="<?= $next !== null ? advent_unlock_ts($next) : '' ?>" data-next-day="<?= $next ?? '' ?>">
+        <p class="adv-clock" id="advClock" aria-live="off"></p>
+        <p class="adv-status" id="advStatus" aria-live="polite" data-next="<?= $next !== null ? advent_unlock_ts($next) : '' ?>" data-next-day="<?= $next ?? '' ?>" data-now="<?= $now ?>">
             <?php if ($next === null): ?>Every door is open. Merry Christmas! 🎁<?php else: ?>Day <?= $next ?> opens <?= e(advent_unlock_label($next)) ?><?php endif; ?>
         </p>
     </header>
@@ -103,5 +104,5 @@ page_head('Advent Tasks 🎄', 'wide advent-main', $fonts, [
         </div>
     </div>
     <p class="adv-sr" id="advLive" role="status" aria-live="polite"></p>
-    <script src="js/advent.js?v=4" defer></script>
+    <script src="js/advent.js?v=5" defer></script>
 <?php page_foot();

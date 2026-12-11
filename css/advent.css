@@ -149,3 +149,6 @@
   .adv-file-info { grid-column: 1; }
   .adv-file-prev { grid-column: 2; grid-row: 2; }
 }
+
+/* Live UK clock under the hero */
+.adv-clock { margin: 6px auto 0; font-size: .85rem; opacity: .85; letter-spacing: .02em; }
