@@ -53,3 +53,30 @@
 .sy-fine { text-align: center; font-size: .78rem; opacity: .65; margin: 1rem 0 0; }
 @media (max-width: 420px) { .sy-colours { gap: .4rem; } .sy-colour { font-size: .9rem; padding: .8rem .2rem; } }
 @media (prefers-reduced-motion: reduce) { .sy-wheel.spinning, .sy-pop { animation: none; } }
+
+/* v2: product photos, visual reel stage, side-by-side outfit grids */
+.sy-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sy-items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+@media (min-width: 700px) { .sy-items { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sy-result .sy-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 760px) { .sy-result .sy-items { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sy-result { max-width: 900px; } }
+.sy-items li { min-width: 0; }
+.sy-items a { flex-direction: column; align-items: stretch; text-align: center; gap: .45rem; padding: .5rem .5rem .65rem; height: 100%; border-radius: 16px; transition: transform .15s, border-color .15s, box-shadow .15s; }
+.sy-items a:hover, .sy-items a:focus-visible { transform: translateY(-3px); box-shadow: 0 0 18px rgba(255,79,195,.45); }
+.sy-pic { position: relative; display: block; background: #fff; border-radius: 12px; overflow: hidden; aspect-ratio: 1 / 1; box-shadow: inset 0 0 0 1px rgba(255,0,170,.15); }
+.sy-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sy-role { position: absolute; left: 6px; top: 6px; font-size: .65rem; font-weight: 800; letter-spacing: .03em; padding: .18rem .5rem; border-radius: 999px; background: linear-gradient(135deg, #ff00aa, #ff4fc3); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.sy-boobs .sy-role { background: linear-gradient(135deg, #d4a017, #ffd86b); color: #2a1500; }
+.sy-iname { font-size: .85rem; font-weight: 600; line-height: 1.25; flex: 1; }
+.sy-buy { font-size: .78rem; padding: .35rem .5rem; border-radius: 999px; background: rgba(255,216,107,.12); border: 1px solid rgba(255,216,107,.45); }
+.sy-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.sy-stage { margin: 1.2rem auto 0; max-width: 760px; padding: 1rem .8rem .9rem; border-radius: 20px; background: radial-gradient(circle at 50% 0%, rgba(255,0,170,.25), rgba(0,0,0,.6)); border: 1px solid rgba(255,79,195,.6); box-shadow: 0 0 34px rgba(255,0,170,.45), inset 0 0 24px rgba(255,0,170,.2); }
+.sy-reels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; }
+.sy-reel { background: #fff; border-radius: 14px; overflow: hidden; aspect-ratio: 1 / 1; border: 2px solid #ff4fc3; box-shadow: 0 0 14px rgba(255,79,195,.7); }
+.sy-reel img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.sy-reel img.tick { animation: syTick .09s linear; }
+@keyframes syTick { from { transform: translateY(-18%); filter: blur(2px); } to { transform: none; filter: none; } }
+.sy-stage .sy-spin { margin-top: .8rem; text-shadow: 0 0 12px rgba(255,79,195,.9); }
+.sy-result.sy-pop { animation: syPop .5s cubic-bezier(.2,.9,.3,1.2); }
+@media (max-width: 420px) { .sy-reels { gap: .35rem; } .sy-items { gap: .5rem; } .sy-iname { font-size: .8rem; } }
+@media (prefers-reduced-motion: reduce) { .sy-reel img.tick { animation: none; } }

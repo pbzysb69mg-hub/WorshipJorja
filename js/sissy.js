@@ -30,12 +30,15 @@
     if (p.length > 1 && last) { var f = p.filter(function (c) { return c !== last; }); if (f.length) p = f; }
     return p[Math.floor(Math.random() * p.length)];
   }
+  var live = document.getElementById('syLive');
   function show(card) {
     last = card;
     var clone = card.cloneNode(true);
     clone.classList.add('sy-result', 'sy-pop');
     var wantBoobs = boobs.checked;
     Array.prototype.forEach.call(clone.querySelectorAll('.sy-boobs'), function (li) { li.hidden = !wantBoobs; });
+    // Result pics are shown straight away, so don't lazy-load them.
+    Array.prototype.forEach.call(clone.querySelectorAll('img'), function (im) { im.loading = 'eager'; });
     var intro = document.createElement('p');
     intro.className = 'sy-verdict';
     var name = card.querySelector('.sy-uname').textContent.trim();
@@ -44,22 +47,33 @@
     out.appendChild(intro);
     out.appendChild(clone);
     after.hidden = false;
-    spin.hidden = true;
+    stage.hidden = true;
+    if (live) live.textContent = intro.textContent;
     gen.disabled = again.disabled = false;
+    try { clone.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' }); } catch (e) {}
   }
-  var LINES = ['Measuring you up... 📏', 'Picking something humiliating... 🎀', 'Adding glitter... ✨', 'Judging you... 💅', 'Almost ready, princess... 👑'];
+  var stage = document.getElementById('syStage');
+  var reels = Array.prototype.slice.call(stage.querySelectorAll('.sy-reel img'));
+  var PICS = [];
+  Array.prototype.forEach.call(grid.querySelectorAll('.sy-pic img'), function (im) { if (PICS.indexOf(im.getAttribute('src')) < 0) PICS.push(im.getAttribute('src')); });
+  PICS.forEach(function (src) { var p = new Image(); p.src = src; }); // preload so the reels never flash blank
+  var LINES = ['Jorja is dressing you... 💅', 'Measuring you up... 📏', 'Picking something humiliating... 🎀', 'Adding glitter... ✨', 'Judging you... 💅', 'Almost ready, princess... 👑'];
   function generate() {
     if (gen.disabled) return;
     gen.disabled = again.disabled = true;
     var choice = pick();
     if (reduce) { show(choice); return; }
-    out.innerHTML = ''; after.hidden = true; spin.hidden = false;
-    var n = 0, names = cards.map(function (c) { return c.querySelector('.sy-uname').textContent.trim(); });
+    out.innerHTML = ''; after.hidden = true; stage.hidden = false;
+    var n = 0;
     var t = setInterval(function () {
-      spin.textContent = '🎰 ' + names[n % names.length] + '  ' + LINES[n % LINES.length];
+      reels.forEach(function (im, i) {
+        im.src = PICS[(n * 3 + i * 5 + Math.floor(Math.random() * 3)) % PICS.length];
+        im.classList.remove('tick'); void im.offsetWidth; im.classList.add('tick');
+      });
+      spin.textContent = LINES[Math.floor(n / 3) % LINES.length];
       n++;
-      if (n > 12) { clearInterval(t); show(choice); }
-    }, 130);
+      if (n >= 15) { clearInterval(t); show(choice); }
+    }, 90);
   }
   gen.addEventListener('click', generate);
   again.addEventListener('click', generate);
