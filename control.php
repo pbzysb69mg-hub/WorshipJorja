@@ -444,5 +444,5 @@ $handle = (string)($toy['handle'] ?? ($m['display_name'] ?? ''));
   <?php endif; ?>
 </footer>
 </main>
-<script src="js/control.js?v=1" defer><\/script>
+<script src="js/control.js?v=1" defer></script>
 </body></html>

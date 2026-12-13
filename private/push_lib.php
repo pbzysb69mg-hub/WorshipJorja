@@ -282,7 +282,7 @@ function push_optin_html(string $ctx = 'default'): string {
          . '<button type="button" class="wj-push-off" data-act="off" hidden>Turn off</button></div>'
          . '<p class="wj-push-status" aria-live="polite"></p>'
          . '<p class="wj-push-fine">Only I can send them, and you can switch them off any time.</p></div>'
-         . '<script src="/js/push.js?v=1" defer><\/script></div>';
+         . '<script src="/js/push.js?v=1" defer></script></div>';
 }
 
 /** Owner notification target: the owner member account id, or 0 if the owner has no member account (subscriptions made from the admin panel). */
