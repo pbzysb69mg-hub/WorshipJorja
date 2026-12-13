@@ -68,5 +68,5 @@ page_head('Sub ID Card Generator 💳', 'wide sid-main', '<link rel="stylesheet"
     </div>
 
     <p class="sid-fine">18+ only. Fantasy findom play, always within your limits. Only ever spend what you can comfortably afford. This is not a real bank card and it's worth exactly nothing. Just like you. 💋 <a href="sissy.php">Sissy Uniform Generator →</a></p>
-    <script src="js/subid.js?v=1" defer><\/script>
+    <script src="js/subid.js?v=1" defer></script>
 <?php page_foot();
