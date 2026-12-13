@@ -69,6 +69,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 if (!push_endpoint_ok($ep) || strlen($pk) !== 65 || $pk[0] !== "\x04" || strlen($ak) < 8 || strlen($ak) > 32) { echo json_encode(['ok' => false, 'error' => 'Bad subscription.']); exit; }
                 push_save_subscription(push_owner_id(), $ep, $p256, $auth, (string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
                 $res = push_send_to(push_owner_ids(), 'Mistress is in your phone 🔔', 'Test successful, toy. If you can read this, I can reach you whenever I want. 😈', '/admin/control.php', 'owner-test');
+                if ($res['ok'] < 1) { // brand-new subscriptions can 404 for a second or two on the push service: save again and retry once
+                    sleep(3);
+                    push_save_subscription(push_owner_id(), $ep, $p256, $auth, (string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
+                    $res = push_send_to(push_owner_ids(), 'Mistress is in your phone 🔔', 'Test successful, toy. If you can read this, I can reach you whenever I want. 😈', '/admin/control.php', 'owner-test');
+                }
                 echo json_encode(['ok' => true, 'sent' => $res['ok'], 'failed' => $res['fail'], 'removed' => $res['removed']]);
                 exit;
             case 'approve_proof':
