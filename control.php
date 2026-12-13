@@ -281,6 +281,8 @@ $handle = (string)($toy['handle'] ?? ($m['display_name'] ?? ''));
   <?php if (ctl_ts($toy['kidslox_until']) > time()): ?><p class="ctl-pill">📱 Kidslox control active until <?= e(ctl_uk($toy['kidslox_until'], 'D j M')) ?></p><?php endif; ?>
 </section>
 
+<div class="wj-notif-wrap"><?= push_optin_html('control', true) ?></div>
+
 <?php if ($unconfirmed && ctl_ts($unconfirmed['ends_at']) + (int)ctl_cfg_file()['lock_grace_h'] * 3600 > time()): ?>
 <section class="ctl-card glow"><h2>Lockdown's over 🔓</h2><p>Did you obey? Confirm within the window or it counts as missed.</p>
   <div class="ctl-count" data-end="<?= (ctl_ts($unconfirmed['ends_at']) + (int)ctl_cfg_file()['lock_grace_h'] * 3600) * 1000 ?>">--:--:--</div>
@@ -445,4 +447,5 @@ $handle = (string)($toy['handle'] ?? ($m['display_name'] ?? ''));
 </footer>
 </main>
 <script src="js/control.js?v=1" defer></script>
+<?php if ($lock || ($active && $unlocked)): ?><script src="js/inbox.js?v=1" defer data-csrf="<?= e(csrf_token()) ?>"></script><?php endif; ?>
 </body></html>

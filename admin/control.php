@@ -160,7 +160,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             case 'push_send':
                 $title = clean_text((string)($_POST['title'] ?? ''), 80); $body = clean_text((string)($_POST['message'] ?? ''), 200); $url = (string)($_POST['url'] ?? '');
                 $aud = (string)($_POST['audience'] ?? 'toy');
-                if ($title === '' || $body === '') { ca_back('Write a title and a message first.', false, $aud === 'toy' ? $mid : 0); }
+                if ($title === '') { $title = 'Worship Jorja 🎀'; }
+                if ($body === '') { ca_back('Type a message first.', false, $aud === 'toy' ? $mid : 0); }
                 if (!push_enabled()) { ca_back('Push keys are not installed on the server.', false, 0); }
                 if ($aud === 'toy') { $need(); $res = push_send_to([$mid], $title, $body, $url, 'toy', 'normal', $mid); $back = $mid; }
                 elseif ($aud === 'active') { $ids = $pdo->query("SELECT member_id FROM control_toys WHERE status = 'active' AND member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchAll(PDO::FETCH_COLUMN); $res = push_send_to(array_map('intval', $ids), $title, $body, $url, 'active', 'normal'); $back = 0; }
@@ -168,7 +169,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 elseif ($aud === 'me') { $res = push_send_to(push_owner_ids(), $title, $body, $url, 'me', 'normal'); $back = 0; }
                 else { ca_back('Pick who to send to.', false, 0); }
                 $_SESSION['ca_push'] = $res;
-                ca_back('Notification sent: ' . $res['ok'] . ' delivered, ' . $res['fail'] . ' failed' . ($res['removed'] ? ', ' . $res['removed'] . ' dead subscription(s) removed' : '') . ' (' . $res['devices'] . ' device' . ($res['devices'] === 1 ? '' : 's') . ').', $res['devices'] === 0 || $res['ok'] > 0 || $res['fail'] === 0, $back);
+                $n = $res['devices']; $ph = static fn(int $k) => $k . ' phone' . ($k === 1 ? '' : 's');
+                if ($n === 0) {
+                    $msg = $aud === 'me' ? '0 phones subscribed: tap 🔔 Turn on notifications on this phone (Notify tab) first.' : '0 phones subscribed: they need to tap 🔔 Turn on notifications in the app first.';
+                    $good = false;
+                } elseif ($res['ok'] > 0) { $msg = '✅ Delivered to ' . $ph($res['ok']) . ($res['fail'] ? ' · ' . $res['fail'] . ' failed' : '') . ($res['removed'] ? ' · ' . $res['removed'] . ' dead removed' : '') . '.'; $good = true; }
+                else { $msg = 'Could not deliver to ' . ($n === 1 ? 'their phone' : 'any of the ' . $n . ' phones') . ' (' . $res['fail'] . ' failed)' . ($res['removed'] ? ', ' . $res['removed'] . ' expired subscription removed. They need to turn notifications on again in the app' : '') . '.'; $good = false; }
+                if ($res['inapp'] > 0) { $msg .= ' Also saved as a pink in-app pop-up for ' . $res['inapp'] . ($res['inapp'] === 1 ? ' person' : ' people') . ' (shows when they open the app).'; }
+                ca_back($msg, $good, $back);
             case 'settings':
                 $prices = [];
                 foreach (['enrol', 'weekly', 'buyout'] as $k) { $v = (float)str_replace([',', '£'], '', (string)($_POST['price_' . $k] ?? '')); if ($v >= 1 && $v <= 100000) { $prices[$k] = $v; } }
@@ -270,6 +278,10 @@ $needs = static function (int $only) use ($alerts, $pending, $subTasks, $withdra
     }
     return $h . '</section>';
 };
+$pushBy = [];
+foreach ($pdo->query('SELECT member_id, COUNT(*) c FROM push_subscriptions GROUP BY member_id')->fetchAll() as $pr) { $pushBy[(int)$pr['member_id']] = (int)$pr['c']; }
+$ownerDevs = 0; foreach (push_owner_ids() as $oid) { $ownerDevs += $pushBy[$oid] ?? 0; }
+$notifBadge = static fn(int $mid) => ($pushBy[$mid] ?? 0) > 0 ? '<span class="nb on">🔔 ON</span>' : '<span class="nb off">🔕 OFF</span>';
 $tmToy = $tmId ? control_toy($tmId) : null; $tmAlerts = $tmId ? control_missed_test() : [];
 $v = push_vapid();
 $title = $toyId > 0 ? 'Toy file' : 'Control';
@@ -333,6 +345,14 @@ $title = $toyId > 0 ? 'Toy file' : 'Control';
  .feed { max-height: 360px; overflow: auto; font-size: 0.82rem; } .feed div { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.06); } .feed b { color: #ff9ed2; font-weight: 600; }
  .mgmt { display: grid; gap: 8px; margin-top: 6px; } .tmbox { border-style: dashed; border-color: #ff7cc0; } .row2 { display: flex; flex-wrap: wrap; gap: 8px; } .row2 form { flex: 1 1 140px; } .row2 .b { width: 100%; }
  .adr { display: grid; grid-template-columns: 24px 1fr 90px; gap: 8px; align-items: center; margin-top: 8px; }
+ .adm [hidden] { display: none !important; }
+ .big { width: 100%; min-height: 58px; font-size: 1.1rem; margin: 0 0 6px; } .sendbar { margin: 0 0 12px; } .sendbar p { margin: 4px 4px 0; text-align: center; }
+ .nb { font-size: 0.78rem; font-weight: 700; } .nb.on { color: #8ff0b8; } .nb.off { color: #ff9aae; }
+ .sheet { position: fixed; inset: 0; z-index: 200; background: rgba(12,0,8,0.8); backdrop-filter: blur(5px); display: flex; align-items: flex-end; justify-content: center; }
+ .sheet-in { width: 100%; max-width: 560px; max-height: 94vh; overflow-y: auto; background: linear-gradient(180deg, #2b0a1d, #1c0512); border: 1px solid var(--pk); border-bottom: 0; border-radius: 24px 24px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(255,47,146,0.35); }
+ .sh-h { display: flex; justify-content: space-between; align-items: center; } .sh-h h2 { margin: 0; } .sh-h .x { background: rgba(255,255,255,0.1); border: 0; color: #fff; width: 40px; height: 40px; border-radius: 50%; font-size: 1.4rem; cursor: pointer; }
+ .sheet details { margin-top: 10px; } .sheet summary { cursor: pointer; color: var(--rg); font-size: 0.9rem; padding: 6px 0; }
+ .statrow { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid rgba(255,255,255,0.08); } .statrow:first-of-type { border-top: 0; }
  @media (min-width: 700px) { .tabs button { font-size: 0.95rem; } .tile-grid { grid-template-columns: repeat(3, 1fr); } .qa { grid-template-columns: repeat(6, 1fr); } .photos { grid-template-columns: repeat(3, 1fr); } .pun { max-width: 420px; } }
 </style></head><body><main class="adm">
 <h1>Control App 🎀</h1>
@@ -380,14 +400,16 @@ if ($toyId > 0):
   <div class="tile<?= $myAlerts ? ' bad' : '' ?>"><span>Missed</span><b><?= count($myAlerts) ?></b></div>
   <div class="tile"><span>Next due</span><b><?= $nextDue ? $H(ctl_uk(gmdate('Y-m-d H:i:s', $nextDue), 'D j, H:i')) . '<small class="dim" style="display:block;font-weight:400">' . $H($nextLbl) . '</small>' : '—' ?></b></div>
   <div class="tile"><span>PIN</span><b><?= $t['pin_hash'] ? 'Set' : 'Not set' ?></b></div>
+  <div class="tile" style="grid-column:1/-1"><span>Notifications</span><b><?= $pc ? '<span class="nb on">🔔 ON</span> · ' . $pc . ' phone' . ($pc === 1 ? '' : 's') : '<span class="nb off">🔕 OFF</span> <small class="dim" style="font-weight:400">they still get a pop-up when they open the app</small>' ?></b></div>
 </div>
+<button type="button" class="b pri big" data-send>📣 Send a notification to <?= $H($t['handle']) ?></button>
 
 <div class="qa" id="qa">
   <button type="button" class="b" data-qa="task"><span class="em">📋</span>Task</button>
   <button type="button" class="b" data-qa="checkin"><span class="em">⏰</span>Check-in</button>
   <button type="button" class="b" data-qa="lockdown"><span class="em">🔒</span>Lockdown</button>
   <button type="button" class="b" data-qa="fine"><span class="em">💸</span>Fine</button>
-  <button type="button" class="b" data-qa="notify"><span class="em">🔔</span>Notify</button>
+  <button type="button" class="b" data-send><span class="em">🔔</span>Notify</button>
   <?= $act('fee_paid', $toyId, '<span class="em">✅</span>Week paid') ?>
 </div>
 
@@ -407,11 +429,6 @@ if ($toyId > 0):
   <input name="amount" id="fineAmt" value="20" inputmode="decimal" placeholder="20" required>
   <div class="chips"><button type="button" data-amt="10">£10</button><button type="button" data-amt="20">£20</button><button type="button" data-amt="50">£50</button></div>
   <input name="note" maxlength="200" placeholder="Why? (optional)" style="margin-top:8px"><p class="dim" style="margin-top:6px">Adds to what they owe. Use a minus (e.g. -20) if they paid some off.</p><button class="b pri">Add fine</button></form>
-<form method="post" class="card f qpanel" data-qp="notify" hidden><?= $hid($toyId) ?><input type="hidden" name="action" value="push_send"><input type="hidden" name="audience" value="toy"><h3>🔔 Notify</h3>
-  <p class="dim"><?= $pc ? $pc . ' device' . ($pc === 1 ? '' : 's') . ' subscribed' : 'Not subscribed to notifications yet' ?></p>
-  <select class="js-tpl"><option value="">Pick a preset…</option></select>
-  <input name="title" maxlength="80" placeholder="Title" required style="margin-top:8px"><textarea name="message" rows="2" maxlength="200" placeholder="Message" required style="margin-top:8px"></textarea><input name="url" maxlength="300" value="/control.php" placeholder="Opens (default /control.php)" style="margin-top:8px"><button class="b pri">Send 🔔</button></form>
-
 <details class="sec"><summary>📍 Locations <span class="cnt2"><?= count($locs) ?></span></summary><div class="inner">
 <p class="dim">Only locations they sent themselves. UK time.</p>
 <?php if (!$locs): ?><p class="dim">None yet.</p><?php else: ?><div class="locs"><?php foreach ($locs as $i => $l): ?>
@@ -505,6 +522,8 @@ else:
     $pa = (int)$pdo->query("SELECT COUNT(DISTINCT s.member_id) FROM push_subscriptions s JOIN control_toys t ON t.member_id = s.member_id AND t.status = 'active' WHERE s.member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchColumn();
     $pm = (int)$pdo->query('SELECT COUNT(DISTINCT member_id) FROM push_subscriptions WHERE member_id NOT IN (SELECT id FROM members WHERE is_test = 1)')->fetchColumn();
 ?>
+<div class="sendbar"><button type="button" class="b pri big" data-send>📣 Send a notification</button>
+  <p class="dim">Your phone: <?= $ownerDevs ? '<span class="nb on">🔔 ON</span> (' . $ownerDevs . ' device' . ($ownerDevs === 1 ? '' : 's') . ')' : '<span class="nb off">🔕 OFF</span> · set it up in the Notify tab' ?></p></div>
 <div class="tabs" role="tablist">
   <button type="button" role="tab" data-tab="toys" aria-selected="true">🗂️ Toys <span class="n">(<?= count($toys) ?>)</span></button>
   <button type="button" role="tab" data-tab="push" aria-selected="false">🔔 Notify</button>
@@ -521,21 +540,27 @@ else:
       <?php if ($t['status'] === 'active'): ?><span class="<?= $od ? 'hot' : '' ?>"><?= $od ? 'Fee OVERDUE ' . $H(ctl_ago(time() - $paid)) : 'Paid to ' . $H(ctl_uk($t['paid_until'], 'j M')) ?></span><?php endif; ?>
       <?php if ((float)$t['owed'] > 0): ?><span class="hot">Owes <?= $H(price_label((float)$t['owed'])) ?></span><?php endif; ?>
       <?php if ($nx): ?><span>Next: <?= $H($nx['l']) ?> <?= $H(ctl_uk(gmdate('Y-m-d H:i:s', $nx['t']), 'D j, H:i')) ?></span><?php endif; ?>
+      <span><?= $notifBadge($mid) ?></span>
       <?php if ($t['last_loc']): ?><span>📍 <?= $H(ctl_uk($t['last_loc'], 'j M H:i')) ?></span><?php endif; ?>
     </div><span class="chev">›</span></a>
 <?php endforeach; ?>
 </section>
 
 <section class="panel" id="p-push" data-panel="push" hidden>
-<form method="post" class="card f"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="push_send"><h2>🔔 Send a notification</h2>
-  <p class="dim"><?= $pa ?> enrolled toy<?= $pa === 1 ? '' : 's' ?> · <?= $pm ?> member<?= $pm === 1 ? '' : 's' ?> in total have them on. iPhone: only from the home-screen app (iOS 16.4+). For one toy, use Notify on their page.</p>
-  <label>Preset</label><select class="js-tpl"><option value="">Pick a preset…</option></select>
-  <label>Title</label><input name="title" maxlength="80" placeholder="Title" required>
-  <label>Message</label><textarea name="message" rows="2" maxlength="200" placeholder="Message" required></textarea>
-  <label>Opens (default /control.php)</label><input name="url" maxlength="300" value="/control.php">
-  <label>Send to</label><select name="audience"><option value="active">All enrolled toys (<?= $pa ?>)</option><option value="members">ALL subscribed members (<?= $pm ?>)</option><option value="me">Just me (test on my phone)</option></select>
-  <label class="chk"><input type="checkbox" name="confirm_all" value="1"> I mean it: send to everyone if "ALL subscribed members" is picked</label>
-  <button class="b pri">Send 🔔</button></form>
+<div class="card"><h2>🔔 Notifications</h2>
+  <div class="statrow"><span>Your phone</span><b><?= $ownerDevs ? '<span class="nb on">🔔 ON</span> · ' . $ownerDevs . ' device' . ($ownerDevs === 1 ? '' : 's') : '<span class="nb off">🔕 OFF</span>' ?></b></div>
+  <div id="ownerPush" data-key="<?= $H($v['public'] ?? '') ?>" data-csrf="<?= $H($csrf) ?>" style="margin-top:8px">
+    <button type="button" class="b gold" id="ownerPushBtn" style="width:100%"<?= $v ? '' : ' disabled' ?>>Turn on notifications on this phone 🔔</button>
+    <p class="dim" id="ownerPushMsg" aria-live="polite" style="margin-top:8px"></p>
+  </div>
+  <button type="button" class="b pri big" data-send data-aud="me" style="margin-top:6px">Send myself a test</button>
+  <p class="dim">iPhone: open this panel from your home-screen app first (Safari → Share → Add to Home Screen), then tap the button above.</p>
+</div>
+<div class="card"><h3>Who has notifications on</h3>
+  <?php if (!$toys): ?><p class="dim">No toys yet.</p><?php endif; ?>
+  <?php foreach ($toys as $tt): $tc = $pushBy[(int)$tt['member_id']] ?? 0; ?><a class="statrow" href="?toy=<?= (int)$tt['member_id'] ?>" style="text-decoration:none"><span><?= $H($tt['handle']) ?><?= $testPill((int)$tt['member_id']) ?></span><b><?= $tc ? '<span class="nb on">🔔 ON</span> · ' . $tc . ' phone' . ($tc === 1 ? '' : 's') : '<span class="nb off">🔕 OFF</span>' ?></b></a><?php endforeach; ?>
+  <p class="dim" style="margin-top:8px">OFF = they haven't tapped 🔔 Turn on notifications in the app yet. They still get your message as a pink pop-up whenever they open the app.</p>
+</div>
 <?php $plog = $pdo->query('SELECT * FROM push_log ORDER BY id DESC LIMIT 8')->fetchAll(); if ($plog): ?>
 <details class="sec"><summary>Recent sends <span class="cnt2"><?= count($plog) ?></span></summary><div class="inner"><?php foreach ($plog as $pl): ?><div class="it"><div class="it-h"><b><?= $H($pl['title']) ?></b><span><?= (int)$pl['ok_count'] ?> ✅ <?= (int)$pl['fail_count'] ? (int)$pl['fail_count'] . ' ❌' : '' ?></span></div><div class="dim"><?= $H(ctl_uk($pl['created_at'], 'j M H:i')) ?> · <?= $H($pl['audience']) ?><?= $pl['member_id'] ? ' #' . (int)$pl['member_id'] : '' ?><?= (int)$pl['removed_count'] ? ' · ' . (int)$pl['removed_count'] . ' removed' : '' ?></div></div><?php endforeach; ?></div></details>
 <?php endif; ?>
@@ -568,10 +593,7 @@ else:
   </div>
   <p class="dim" style="margin-top:10px">"View as" opens a new tab and you stay logged in here. Its proofs show up in "Needs you now", tagged TEST.</p>
 <?php endif; ?>
-  <div id="ownerPush" data-key="<?= $H($v['public'] ?? '') ?>" data-csrf="<?= $H($csrf) ?>" style="margin-top:14px">
-    <button type="button" class="b" id="ownerPushBtn" style="width:100%"<?= $v ? '' : ' disabled' ?>>Test notifications on this phone 🔔</button>
-    <p class="dim" id="ownerPushMsg" aria-live="polite" style="margin-top:8px"></p>
-  </div>
+  <p class="dim" style="margin-top:12px">To test notifications on your own phone, use the <b>Notify</b> tab.</p>
 <?php if ($tmAlerts): ?>
   <div style="margin-top:12px"><b class="hot">🧪 TEST alerts (<?= count($tmAlerts) ?>)</b>
   <?php foreach ($tmAlerts as $a): ?><div class="dim">· <?= $H($a['label']) ?> · <?= $H(ctl_ago((int)$a['overdue'])) ?> late</div><?php endforeach; ?></div>
@@ -579,6 +601,27 @@ else:
 </div>
 </section>
 <?php endif; ?>
+<?php
+$sheetToy = $toyId > 0 && !empty($t) && is_array($t);
+$allMembers = (int)$pdo->query("SELECT COUNT(*) FROM members WHERE is_test = 0 AND role <> 'owner'")->fetchColumn();
+$paN = (int)($pa ?? 0); $pmN = (int)($pm ?? 0);
+?>
+<div class="sheet" id="sendSheet" hidden><div class="sheet-in">
+<form method="post" class="f" id="sendForm">
+  <div class="sh-h"><h2>📣 Send a notification</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <?php if ($sheetToy): ?><?= $hid($toyId) ?><input type="hidden" name="audience" value="toy">
+  <p style="margin-top:8px">To: <b><?= $H($t['handle']) ?></b> · <?= $pc ? '<span class="nb on">🔔 ON</span> (' . $pc . ' phone' . ($pc === 1 ? '' : 's') . ')' : '<span class="nb off">🔕 OFF</span> <span class="dim">· they’ll see it as a pop-up when they open the app</span>' ?></p>
+  <?php else: ?><input type="hidden" name="csrf" value="<?= $H($csrf) ?>">
+  <label>Send to</label><select name="audience" id="aud"><option value="active">All enrolled toys (<?= $paN ?> with notifications on)</option><option value="members">Everyone with an account (<?= $allMembers ?> members, <?= $pmN ?> with notifications on)</option><option value="me">Just me (test on my phone)</option></select>
+  <?php endif; ?>
+  <input type="hidden" name="action" value="push_send">
+  <label>Message</label><textarea name="message" rows="3" maxlength="200" required placeholder="Type what you want them to see…"></textarea>
+  <label>Title <span class="dim">(optional)</span></label><input name="title" maxlength="80" placeholder="Worship Jorja 🎀">
+  <label class="chk" id="confirmAll" hidden><input type="checkbox" name="confirm_all" value="1"> Yes, send to everyone</label>
+  <details><summary>Presets &amp; link</summary><select class="js-tpl"><option value="">Pick a preset…</option></select><label>Opens (default /control.php)</label><input name="url" maxlength="300" value="/control.php"></details>
+  <button class="b pri big" style="margin-top:12px">Send now 🔔</button>
+  <p class="dim" style="text-align:center">Pops up on phones with notifications on. Everyone else sees it as a pink pop-up the next time they open the app.</p>
+</form></div></div>
 <script>(function(){var T=[
 ['Check in NOW 📍','Phone out. Check in. Now. Don’t make me ask twice.','/control.php'],
 ['Your tribute’s late, pathetic','Your weekly fee is overdue. Pay up before I get creative.','/control.php'],
@@ -606,6 +649,16 @@ qb.forEach(function(b){b.addEventListener('click',function(){var n=b.getAttribut
   qp.forEach(function(p){p.hidden=true;}); qb.forEach(function(x){x.classList.remove('on');});
   if(!was){var p=qp.filter(function(p){return p.getAttribute('data-qp')===n;})[0]; p.hidden=false; b.classList.add('on'); var i=p.querySelector('input:not([type=hidden]),textarea'); p.scrollIntoView({behavior:'smooth',block:'nearest'});}
 });});
+var sheet=document.getElementById('sendSheet');
+if(sheet){
+  function openSheet(aud){ var a=document.getElementById('aud'); if(a&&aud){a.value=aud; a.dispatchEvent(new Event('change'));} sheet.hidden=false; document.body.style.overflow='hidden'; setTimeout(function(){sheet.querySelector('textarea').focus();},60); }
+  function closeSheet(){ sheet.hidden=true; document.body.style.overflow=''; }
+  document.querySelectorAll('[data-send]').forEach(function(b){b.addEventListener('click',function(){openSheet(b.getAttribute('data-aud'));});});
+  sheet.addEventListener('click',function(e){ if(e.target===sheet||e.target.hasAttribute('data-close')) closeSheet(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!sheet.hidden) closeSheet(); });
+  var aud=document.getElementById('aud'), ca=document.getElementById('confirmAll');
+  if(aud&&ca){ aud.addEventListener('change',function(){ ca.hidden=aud.value!=='members'; }); }
+}
 document.querySelectorAll('.chips button').forEach(function(c){c.addEventListener('click',function(){document.getElementById('fineAmt').value=c.getAttribute('data-amt');});});
 })();</script>
 </main>
@@ -620,6 +673,8 @@ if(ios&&!standalone){ say('Save me to your home screen first, then open the pane
 if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){ say('This browser can\u2019t do notifications.'); btn.hidden=true; return; }
 function u8(b){var p='='.repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
 function b64(buf){var s='',a=new Uint8Array(buf);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+if(Notification.permission==='denied'){ say('Notifications are blocked for this site on this phone. Unblock them in Settings, then try again.'); }
+else if(Notification.permission==='granted'){ navigator.serviceWorker.getRegistration('/').then(function(r){return r&&r.pushManager.getSubscription();}).then(function(s){ if(s){ say('This phone is subscribed ✅'); btn.textContent='Re-send test to this phone 🔔'; } }).catch(function(){}); }
 btn.addEventListener('click',function(){
   btn.disabled=true; say('Asking your phone\u2026 tap Allow.');
   Notification.requestPermission().then(function(perm){

@@ -6,10 +6,16 @@
 .wj-push-t { font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.74rem; color: #ffb6d8; }
 .wj-push-copy { margin: 4px 0 10px; font-size: 0.9rem; line-height: 1.45; color: #ffe3ef; }
 .wj-push-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.wj-push-btn { cursor: pointer; border: 0; border-radius: 9999px; padding: 11px 20px; font: 700 0.9rem 'Inter', system-ui, sans-serif; letter-spacing: 0.04em; color: #fff;
+.wj-push-btn { cursor: pointer; border: 0; border-radius: 9999px; padding: 12px 22px; font: 700 0.95rem 'Inter', system-ui, sans-serif; letter-spacing: 0.04em; color: #fff;
   background: linear-gradient(180deg, #ff7cc0 0%, #ff2f92 55%, #d4006e 100%); box-shadow: 0 6px 20px rgba(255,47,146,0.45), inset 0 1px 0 rgba(255,255,255,0.5); }
 .wj-push-btn:disabled { opacity: 0.6; }
-.wj-push-off { cursor: pointer; background: transparent; border: 1px solid rgba(255,158,210,0.6); color: #ffd3e6; border-radius: 9999px; padding: 8px 16px; font: 600 0.8rem 'Inter', system-ui, sans-serif; }
+.wj-push-off, .wj-push-later { cursor: pointer; background: transparent; border: 1px solid rgba(255,158,210,0.6); color: #ffd3e6; border-radius: 9999px; padding: 10px 16px; font: 600 0.82rem 'Inter', system-ui, sans-serif; }
 .wj-push [hidden] { display: none !important; }
 .wj-push-status { margin: 8px 0 0; font-size: 0.85rem; color: #ffd3e6; min-height: 1em; } .wj-push-status.bad { color: #ff8aa0; } .wj-push-status a { color: #ffd86b; font-weight: 700; }
 .wj-push-fine { margin: 8px 0 0; font-size: 0.68rem; color: rgba(255,211,230,0.5); }
+.wj-push-ios { margin: 6px 0 4px; padding: 10px 12px; border-radius: 14px; background: rgba(255,47,146,0.14); border: 1px dashed rgba(255,158,210,0.6); font-size: 0.86rem; line-height: 1.45; color: #ffe9f3; }
+.wj-push-ios ol { margin: 6px 0 0 18px; padding: 0; } .wj-push-ios li { margin: 4px 0; }
+/* the "turn them on" card at the top of the toy file: a big pop-up once per visit while notifications are off */
+.wj-notif-wrap[hidden] { display: none !important; }
+.wj-notif-wrap.wj-modal { position: fixed; inset: 0; z-index: 9990; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(18,0,11,0.86); backdrop-filter: blur(6px); overflow-y: auto; }
+.wj-notif-wrap.wj-modal .wj-push { margin: 0; width: 100%; max-width: 440px; box-shadow: 0 0 40px rgba(255,47,146,0.5); }

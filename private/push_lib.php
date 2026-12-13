@@ -53,6 +53,17 @@ function push_schema(): void {
         removed_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
         KEY idx_created (created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    // In-app copy of every owner message: shown as a pink pop-up when the member opens the app, even with push off.
+    $pdo->exec("CREATE TABLE IF NOT EXISTS owner_messages (
+        id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+        member_id INT UNSIGNED NOT NULL,
+        title VARCHAR(120) NOT NULL,
+        body VARCHAR(300) NOT NULL,
+        url VARCHAR(300) NOT NULL DEFAULT '/control.php',
+        created_at DATETIME NOT NULL,
+        read_at DATETIME NULL,
+        KEY idx_unread (member_id, read_at, id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
 function push_endpoint_ok(string $url): bool {
@@ -81,7 +92,7 @@ function push_delete_endpoint(int $memberId, string $endpoint): void {
     db()->prepare('DELETE FROM push_subscriptions WHERE member_id = ? AND endpoint_hash = ?')->execute([$memberId, hash('sha256', $endpoint)]);
 }
 function push_delete_for_member(int $memberId): void {
-    try { push_schema(); db()->prepare('DELETE FROM push_subscriptions WHERE member_id = ?')->execute([$memberId]); }
+    try { push_schema(); db()->prepare('DELETE FROM push_subscriptions WHERE member_id = ?')->execute([$memberId]); db()->prepare('DELETE FROM owner_messages WHERE member_id = ?')->execute([$memberId]); }
     catch (Throwable $ex) { error_log('push_delete_for_member: ' . $ex->getMessage()); }
 }
 function push_has_endpoint(int $memberId, string $endpoint): bool {
@@ -93,6 +104,39 @@ function push_has_endpoint(int $memberId, string $endpoint): bool {
 function push_count_for_member(int $memberId): int {
     try { push_schema(); $st = db()->prepare('SELECT COUNT(*) FROM push_subscriptions WHERE member_id = ?'); $st->execute([$memberId]); return (int)$st->fetchColumn(); }
     catch (Throwable $ex) { return 0; }
+}
+
+// ---------------- in-app messages (fallback when push is off) ----------------
+/** Store a message for members. null = every real member. Returns how many people it was stored for. */
+function push_store_message(?array $memberIds, string $title, string $body, string $url = '/control.php'): int {
+    push_schema();
+    $pdo = db();
+    $p = push_payload($title, $body, $url);
+    $now = now_utc();
+    if (random_int(1, 25) === 1) { $pdo->exec('DELETE FROM owner_messages WHERE created_at < (UTC_TIMESTAMP() - INTERVAL 30 DAY)'); }
+    if ($memberIds === null) {
+        $st = $pdo->prepare("INSERT INTO owner_messages (member_id, title, body, url, created_at) SELECT id, ?, ?, ?, ? FROM members WHERE is_test = 0 AND role <> 'owner'");
+        $st->execute([$p['title'], $p['body'], $p['url'], $now]);
+        return $st->rowCount();
+    }
+    $n = 0;
+    $ins = $pdo->prepare('INSERT INTO owner_messages (member_id, title, body, url, created_at) VALUES (?,?,?,?,?)');
+    foreach (array_unique(array_map('intval', $memberIds)) as $id) {
+        if ($id > 0) { $ins->execute([$id, $p['title'], $p['body'], $p['url'], $now]); $n++; }
+    }
+    return $n;
+}
+function push_unread_messages(int $memberId, int $limit = 5): array {
+    push_schema();
+    $st = db()->prepare('SELECT id, title, body, url, created_at FROM owner_messages WHERE member_id = ? AND read_at IS NULL ORDER BY id DESC LIMIT ' . (int)$limit);
+    $st->execute([$memberId]);
+    return array_reverse($st->fetchAll());
+}
+function push_mark_read(int $memberId, array $ids): void {
+    $ids = array_values(array_filter(array_map('intval', $ids), static fn($i) => $i > 0));
+    if (!$ids) { return; }
+    push_schema();
+    db()->prepare('UPDATE owner_messages SET read_at = ? WHERE member_id = ? AND read_at IS NULL AND id IN (' . implode(',', $ids) . ')')->execute([now_utc(), $memberId]);
 }
 
 // ---------------- crypto ----------------
@@ -221,7 +265,7 @@ function push_payload(string $title, string $body, string $url = '/control.php')
  * Send to a set of members (null = every subscribed member). Returns ['ok'=>n,'fail'=>n,'removed'=>n,'rows'=>[[label,note,ok],...],'devices'=>n]
  * Owner-triggered only. Logged in push_log.
  */
-function push_send_to(?array $memberIds, string $title, string $body, string $url, string $audience, string $urgency = 'normal', ?int $logMember = null): array {
+function push_send_to(?array $memberIds, string $title, string $body, string $url, string $audience, string $urgency = 'normal', ?int $logMember = null, bool $store = true): array {
     push_schema();
     @set_time_limit(180);
     $pdo = db();
@@ -234,7 +278,10 @@ function push_send_to(?array $memberIds, string $title, string $body, string $ur
         $subs = $pdo->query("SELECT * FROM push_subscriptions WHERE member_id IN ($in) ORDER BY member_id, id")->fetchAll();
     }
     $payload = push_payload($title, $body, $url);
-    $out = ['ok' => 0, 'fail' => 0, 'removed' => 0, 'rows' => [], 'devices' => count($subs)];
+    $out = ['ok' => 0, 'fail' => 0, 'removed' => 0, 'rows' => [], 'devices' => count($subs), 'inapp' => 0];
+    if ($store && $audience !== 'me') {
+        try { $out['inapp'] = push_store_message($memberIds, $title, $body, $url); } catch (Throwable $ex) { error_log('push_store_message: ' . $ex->getMessage()); }
+    }
     foreach ($subs as $s) {
         $r = push_send_row($s, $payload, $urgency);
         $label = '#' . (int)$s['member_id'] . ' · ' . push_device_label((string)$s['user_agent']);
@@ -255,8 +302,9 @@ function push_device_label(string $ua): string {
 /** Fire-and-forget event push to one member from an owner action. Never throws; returns a short suffix for the flash message. */
 function push_notify_member(int $memberId, string $title, string $body, string $url = '/control.php', string $urgency = 'normal'): string {
     try {
-        if (!push_enabled() || push_count_for_member($memberId) < 1) { return ''; }
-        $r = push_send_to([$memberId], $title, $body, $url, 'event', $urgency, $memberId);
+        push_store_message([$memberId], $title, $body, $url);   // in-app pop-up, so it shows even with push off
+        if (!push_enabled() || push_count_for_member($memberId) < 1) { return ' Saved as an in-app pop-up (push is off for them).'; }
+        $r = push_send_to([$memberId], $title, $body, $url, 'event', $urgency, $memberId, false);
         return ' Push: ' . $r['ok'] . ' delivered' . ($r['fail'] ? ', ' . $r['fail'] . ' failed' : '') . ($r['removed'] ? ' (' . $r['removed'] . ' dead removed)' : '') . '.';
     } catch (Throwable $ex) {
         error_log('push_notify_member: ' . $ex->getMessage());
@@ -266,7 +314,7 @@ function push_notify_member(int $memberId, string $title, string $body, string $
 
 // ---------------- opt-in widget ----------------
 /** The "Turn on notifications 🔔" widget. Empty for logged-out visitors or if push isn't configured. $ctx tweaks the copy. */
-function push_optin_html(string $ctx = 'default'): string {
+function push_optin_html(string $ctx = 'default', bool $prompt = false): string {
     $v = push_vapid();
     if (!$v || (!member_current() && !(function_exists('control_test_impersonated') && control_test_impersonated()))) { return ''; }
     $copy = [
@@ -274,15 +322,17 @@ function push_optin_html(string $ctx = 'default'): string {
         'account' => 'Want me in your pocket? Let me buzz your phone whenever I fancy. You don’t get a say in when.',
         'default' => 'Let me buzz your phone, toy. Check-ins, tasks, new drops. I decide when. You just jump.',
     ][$ctx] ?? '';
-    return '<div class="wj-push" data-key="' . e((string)$v['public']) . '" data-csrf="' . e(csrf_token()) . '" data-api="/api/push.php">'
-         . '<link rel="stylesheet" href="/css/push.css?v=1">'
-         . '<div class="wj-push-ic" aria-hidden="true">🔔</div><div class="wj-push-body"><div class="wj-push-t">Notifications</div>'
+    $csrf = e(csrf_token());
+    return '<div class="wj-push" data-key="' . e((string)$v['public']) . '" data-csrf="' . $csrf . '" data-api="/api/push.php"' . ($prompt ? ' data-prompt="1"' : '') . '>'
+         . '<link rel="stylesheet" href="/css/push.css?v=2">'
+         . '<div class="wj-push-ic" aria-hidden="true">🔔</div><div class="wj-push-body"><div class="wj-push-t">' . ($prompt ? 'Turn on notifications 🔔' : 'Notifications') . '</div>'
          . '<p class="wj-push-copy">' . e($copy) . '</p>'
          . '<div class="wj-push-actions"><button type="button" class="wj-push-btn" data-act="on" hidden>Turn on notifications 🔔</button>'
          . '<button type="button" class="wj-push-off" data-act="off" hidden>Turn off</button></div>'
+         . '<div class="wj-push-ios" hidden><p><b>iPhone? Do this first:</b></p><ol><li>Open this page in <b>Safari</b> and tap the <b>Share</b> button ⬆️</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b></li><li>Open <b>Worship Jorja</b> from your home screen, enter your PIN and tap <b>Turn on notifications</b></li></ol></div>'
          . '<p class="wj-push-status" aria-live="polite"></p>'
          . '<p class="wj-push-fine">Only I can send them, and you can switch them off any time.</p></div>'
-         . '<script src="/js/push.js?v=1" defer></script></div>';
+         . '<script src="/js/push.js?v=2" defer></script><script src="/js/inbox.js?v=1" defer data-csrf="' . $csrf . '"></script></div>';
 }
 
 /** Owner notification target: the owner member account id, or 0 if the owner has no member account (subscriptions made from the admin panel). */
