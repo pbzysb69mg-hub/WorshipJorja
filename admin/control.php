@@ -248,7 +248,7 @@ $needs = static function (int $only) use ($alerts, $pending, $subTasks, $withdra
             . '<form method="post" class="pun">' . $f . '<input type="hidden" name="action" value="punish"><select name="punish" aria-label="Punishment">'
             . '<option value="lock:12">🔒 Lockdown 12h</option><option value="lock:24">🔒 Lockdown 24h</option><option value="lock:48">🔒 Lockdown 48h</option>'
             . '<option value="fee:10">💸 Fine £10</option><option value="fee:20" selected>💸 Fine £20</option><option value="fee:50">💸 Fine £50</option></select><button class="b pri" type="submit">Punish</button></form>'
-            . '<div class="two-b"><form method="post">' . $f . '<input type="hidden" name="action" value="alert_checkin"><button class="b gold" type="submit" title="Sends: Explain yourself. Now. (60 min deadline)">⏰ New check-in</button></form>'
+            . '<div class="two-b"><form method="post">' . $f . '<input type="hidden" name="action" value="alert_checkin"><button class="b gold" type="submit" title="Sends: Explain yourself. Now. (60 min deadline)">⏰ Check-in</button></form>'
             . '<form method="post">' . $f . '<input type="hidden" name="action" value="dismiss"><button class="b ghost" type="submit">Dismiss</button></form></div></div>';
     }
     foreach ($P as $p) {
