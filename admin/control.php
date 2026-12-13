@@ -58,6 +58,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ca_back(control_test_reset() ? 'Test toy reset: all its Control data and notification subscriptions are wiped. It is not enrolled.' : 'There is no test toy.', true, 0);
             case 'test_delete':
                 ca_back(control_test_delete() ? 'Test toy deleted.' : 'There is no test toy.', true, 0);
+            case 'owner_push_reset':
+                foreach (push_owner_ids() as $oid) { push_delete_for_member($oid); }
+                ca_back('Forgot all your saved devices. Open this panel on your phone and tap “Turn on notifications on this phone” again.', true, 0);
             case 'owner_push_subscribe':
                 header('Content-Type: application/json');
                 $ep = trim((string)($_POST['endpoint'] ?? '')); $p256 = (string)($_POST['p256dh'] ?? ''); $auth = (string)($_POST['auth'] ?? '');
@@ -555,6 +558,7 @@ else:
   </div>
   <button type="button" class="b pri big" data-send data-aud="me" style="margin-top:6px">Send myself a test</button>
   <p class="dim">iPhone: open this panel from your home-screen app first (Safari → Share → Add to Home Screen), then tap the button above.</p>
+  <?php if ($ownerDevs): ?><form method="post" onsubmit="return confirm('Forget all your saved devices? You will need to tap Turn on notifications again.')"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="owner_push_reset"><button class="b" style="width:100%;margin-top:6px">Forget all my devices (fixes “wrong device count”)</button></form><?php endif; ?>
 </div>
 <div class="card"><h3>Who has notifications on</h3>
   <?php if (!$toys): ?><p class="dim">No toys yet.</p><?php endif; ?>
