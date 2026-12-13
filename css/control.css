@@ -137,3 +137,21 @@ body.is-locked .ctl-small { position: fixed; bottom: 0; left: 0; right: 0; z-ind
 body:has(.rit-block) { overflow: hidden; }
 
 .rit-card h2 .ctl-st { white-space: nowrap; display: inline-block; margin-top: 4px; }
+
+/* ---- How it works manual carousel ---- */
+.ctl-manual { scroll-margin-top: 70px; text-align: center; }
+.cm-wrap { position: relative; margin-top: 12px; }
+.cm-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px 0 4px; border-radius: 20px; }
+.cm-track::-webkit-scrollbar { display: none; }
+.cm-slide { flex: 0 0 100%; margin: 0; scroll-snap-align: center; }
+.cm-slide img { display: block; width: 100%; height: auto; border-radius: 20px; border: 1px solid rgba(240,196,180,0.5); box-shadow: 0 18px 40px -18px rgba(255,47,146,0.7); }
+.cm-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(240,196,180,0.6); background: rgba(28,5,18,0.78); color: #ffd3e6; font-size: 1.7rem; line-height: 1; cursor: pointer; display: none; align-items: center; justify-content: center; }
+.cm-nav.prev { left: -8px; } .cm-nav.next { right: -8px; }
+@media (min-width: 560px), (hover: hover) { .cm-nav { display: flex; } }
+.cm-dots { display: flex; justify-content: center; gap: 7px; margin-top: 12px; }
+.cm-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.22); transition: all .2s; }
+.cm-dots i.on { width: 22px; border-radius: 6px; background: linear-gradient(90deg, #ff2f92, #ffd3e6); }
+.cm-count { margin: 6px 0 0; font-size: .78rem; color: #e9b9cf; }
+.cm-actions { display: grid; gap: 10px; margin-top: 14px; }
+.ctl-guest-cta { display: grid; gap: 10px; margin-top: 16px; }
+.ctl-how-link { margin: 10px 0 0; font-size: .8rem; } .ctl-how-link a { color: #f0c4b4; }

@@ -14,7 +14,43 @@ header('X-Content-Type-Options: nosniff');
 
 $testAs = control_test_impersonated();
 $m = $testAs ?? member_current();
-if (!$m) { header('Location: login.php?next=control'); exit; }
+if (!$m && !$testAs) {
+    // Logged out: free public page with the manual. Nothing personal is shown.
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') { header('Location: login.php?next=control'); exit; }
+    control_schema();
+    $S = control_settings(); $P = $S['prices'];
+    $fmt = static fn(float $v): string => price_label($v);
+    ?><!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="rating" content="adult">
+<link rel="manifest" href="/control.webmanifest"><meta name="theme-color" content="#ff2f92"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Control App • WORSHIP JORJA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;700&family=Pacifico&display=swap">
+<link rel="stylesheet" href="css/control.css?v=4">
+</head><body class="ctl"><div id="top"></div>
+<div class="ctl-bg" aria-hidden="true"></div>
+<header class="ctl-top"><a href="index.html" class="ctl-brand">WORSHIP JORJA</a><span class="ctl-tag">CONTROL&nbsp;APP</span><a href="login.php?next=control" class="ctl-acct">Log in</a></header>
+<main class="ctl-phone">
+<section class="ctl-hero">
+  <p class="ctl-kicker">techdomme · control app</p>
+  <h1 class="ctl-title">Hand me your phone, toy.</h1>
+  <p class="ctl-lede">Tasks, check-ins, lockdowns, a daily kneel and lock-screen pings. All of it in a file with my name on it. Have a nosy first, it's free 🎀</p>
+  <div class="ctl-guest-cta"><a class="ctl-btn" href="join.php?next=control">Enrol / join 🎀</a><a class="ctl-btn ghost" href="login.php?next=control">Members · log in</a></div>
+</section>
+<section class="ctl-card prices">
+  <h2>The damage</h2>
+  <div class="ctl-price main"><span>Enrolment<small>covers your first week</small></span><b><?= e($fmt((float)$P['enrol'])) ?></b></div>
+  <div class="ctl-price"><span>Ongoing control<small>every week after</small></span><b><?= e($fmt((float)$P['weekly'])) ?>/wk</b></div>
+  <div class="ctl-price"><span>Buyout<small>your freedom back</small></span><b><?= e($fmt((float)$P['buyout'])) ?></b></div>
+</section>
+<?= ctl_manual_html('<a class="ctl-btn" href="join.php?next=control">Make an account &amp; enrol 🎀</a>') ?>
+<footer class="ctl-small"><p>18+ only · consensual roleplay · you choose what you share · nothing runs in the background · <a href="privacy.html">privacy</a></p></footer>
+</main>
+<script src="js/manual.js?v=1" defer></script>
+</body></html><?php
+    exit;
+}
 if (!$testAs && is_owner($m)) { header('Location: admin/control.php'); exit; }
 if (!$testAs && !empty($m['is_test'])) { header('Location: login.php?next=control'); exit; }
 $mid = (int)$m['id'];
@@ -22,6 +58,23 @@ $UK = $testAs ? 'ctl_unlock_test' : 'ctl_unlock';   // test mode keeps its own P
 $TK = $testAs ? 'ctl_tries_test' : 'ctl_tries';
 if ($testAs) { member_session_start(); }
 control_schema();
+if (isset($_GET['guide']) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+    ?><!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="rating" content="adult"><meta name="theme-color" content="#ff2f92">
+<title>How it works • Control App • WORSHIP JORJA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/control.css?v=4">
+</head><body class="ctl"><div class="ctl-bg" aria-hidden="true"></div>
+<header class="ctl-top"><a href="index.html" class="ctl-brand">WORSHIP JORJA</a><span class="ctl-tag">CONTROL&nbsp;APP</span><a href="control.php" class="ctl-acct">‹ Back</a></header>
+<main class="ctl-phone">
+<?= ctl_manual_html('<a class="ctl-btn" href="control.php">Back to my app 🎀</a>') ?>
+</main>
+<script src="js/manual.js?v=1" defer></script>
+</body></html><?php
+    exit;
+}
 $toy = control_toy($mid);
 $S = control_settings();
 
@@ -202,6 +255,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
+/** Free "How it works" manual: 7 swipeable cards + PDF. Shown to everyone, logged in or not. */
+function ctl_manual_html(string $cta = ''): string {
+    $alt = ['How to be my toy: the Control App, explained', 'Step 1: save me to your phone', 'Step 2: pay and enrol', 'Step 3: get your PIN', 'Step 4: obey tasks and check-ins', 'Step 5: every single day rituals', 'Step 6: the rules'];
+    $h = '<section class="ctl-card ctl-manual" id="how"><p class="ctl-kicker">free · no login needed</p><h2>How it works 🎀</h2>'
+        . '<p class="ctl-dim">Swipe through my little manual, toy. 7 cards, no login, no payment.</p><div class="cm-wrap">'
+        . '<div class="cm-track" id="cmTrack" tabindex="0" aria-label="How it works manual, swipe sideways">';
+    for ($i = 1; $i <= 7; $i++) {
+        $h .= '<figure class="cm-slide"><picture><source srcset="images/control-manual/card' . $i . '.webp" type="image/webp"><img src="images/control-manual/card' . $i . '.jpg" width="1080" height="1350" alt="' . e($alt[$i - 1]) . '" loading="' . ($i === 1 ? 'eager' : 'lazy') . '" decoding="async"></picture></figure>';
+    }
+    $h .= '</div><button type="button" class="cm-nav prev" aria-label="Previous card">‹</button><button type="button" class="cm-nav next" aria-label="Next card">›</button></div>'
+        . '<div class="cm-dots" id="cmDots" aria-hidden="true">' . str_repeat('<i></i>', 7) . '</div><p class="cm-count" id="cmCount">1 / 7 · swipe →</p>'
+        . '<div class="cm-actions"><a class="ctl-btn ghost" href="images/control-manual/control-app-manual.pdf" download="WorshipJorja-Control-App-manual.pdf">Download the manual (PDF) 📄</a>' . $cta . '</div></section>';
+    return $h;
+}
+
 $flash = $_SESSION['ctl_flash'] ?? null;
 unset($_SESSION['ctl_flash']);
 $csrf = csrf_field();
@@ -237,7 +305,7 @@ $handle = (string)($toy['handle'] ?? ($m['display_name'] ?? ''));
 <title>Control App • WORSHIP JORJA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="css/control.css?v=3">
+<link rel="stylesheet" href="css/control.css?v=4">
 </head><body class="ctl<?= $lock ? ' is-locked' : '' ?>"><div id="top"></div>
 <?php if ($testAs) { echo control_test_bar_html(); } ?>
 <div class="ctl-bg" aria-hidden="true"></div>
@@ -434,6 +502,7 @@ $handle = (string)($toy['handle'] ?? ($m['display_name'] ?? ''));
   <p class="ctl-q" style="margin-top:14px">Add-ons</p>
   <?php foreach (ctl_addons() as $k => $a): ?><div class="ctl-price sm"><span><?= e($a['emoji'] . ' ' . $a['label']) ?></span><b><?= e($fmt((float)$a['price'])) ?><?= $k === 'kidslox' ? '/wk' : '' ?></b></div><?php endforeach; ?>
 </section>
+<?= ctl_manual_html() ?>
 <section class="ctl-card glow" id="enrol">
   <h2>Enrol 🎀</h2>
   <ol class="ctl-steps"><li>Send <?= e($fmt((float)$P['enrol'])) ?> on Throne.</li><li>Upload the screenshot below.</li><li>I check it by hand. Approved = you're mine.</li></ol>
@@ -450,6 +519,7 @@ $handle = (string)($toy['handle'] ?? ($m['display_name'] ?? ''));
 
 <footer class="ctl-small">
   <p>18+ only · consensual roleplay · you choose what you share · nothing runs in the background · nothing leaves this arrangement · <a href="privacy.html">privacy</a></p>
+  <p class="ctl-how-link"><a href="control.php?guide=1">How it works 🎀</a></p>
   <?php if ($toy && in_array($status, ['active', 'pending'], true)): ?>
   <details class="ctl-end"><summary>end control</summary>
     <form method="post"><?= $csrf ?><input type="hidden" name="action" value="withdraw">

@@ -473,7 +473,7 @@
             .navbar .nav-links.show > * { flex-shrink: 0; }
         }
 </style>
-    <link rel="stylesheet" href="css/home.css?v=2">
+    <link rel="stylesheet" href="css/home.css?v=3">
     <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#ff2f92"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="WorshipJorja"><link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
 </head>
 <body>
@@ -497,6 +497,7 @@
             </a>
             <div class="nav-links" id="navLinks">
                 <a href="#home" class="nav-link" data-section="home">HOME</a>
+                <a href="#controlapp" class="nav-link">CONTROL 🔐</a>
                 <a href="#gallery" class="nav-link" data-section="gallery">JOIN FREE</a>
                 <a href="apply.php" class="nav-link">APPLY 👑</a>
                 <a href="advent.php" class="nav-link">ADVENT 🎄</a>
@@ -539,11 +540,45 @@
                 <span class="wj-chip-top">✦ Liverpool's #1 BNWO princess</span>
                 <h1>Worship <span>Jorja</span></h1>
                 <p class="wj-tagline">"Spoilt, scouse &amp; paid to exist"</p>
-                <p class="wj-sub">Kneel softly. Pay loudly. I'll do the rest, la.</p>
+                <p class="wj-sub">Kneel softly. Pay loudly. I'll do the rest.</p>
                 <div class="wj-hero-cta">
                     <a href="https://throne.com/worshipjorja" target="_blank" rel="noopener" class="wj-btn wj-btn-pink">💸 Tribute now</a>
                     <a href="apply.php" class="wj-btn wj-btn-ghost">👑 Apply to serve</a>
                     <button type="button" onclick="enterGoonFromCta()" class="wj-btn wj-btn-link">Enter the Goon Chamber →</button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- CONTROL APP -->
+        <div class="wj-sec wj-ctl" id="controlapp">
+            <div class="wj-wrap">
+                <div class="wj-ctl-card">
+                    <div class="wj-ctl-main">
+                        <span class="wj-kicker">🔐 Control App · Enrolment open</span>
+                        <p class="wj-ctl-script">your phone, my rules</p>
+                        <h2 class="wj-h2">Hand me your phone. <em>🔐</em></h2>
+                        <p class="wj-ctl-lede">Welcome to your ruin 🎀 Tasks, deadlines, lockdowns and a daily kneel. Miss one and I'll know, toy.</p>
+                        <ul class="wj-ctl-feats">
+                            <li><i>📋</i>Tasks &amp; proof</li>
+                            <li><i>📍</i>Check-ins + location</li>
+                            <li><i>🔒</i>Lockdowns</li>
+                            <li><i>🧎</i>Daily kneel + mantra</li>
+                            <li><i>🔔</i>Lock-screen pings</li>
+                            <li><i>💸</i>Fines &amp; lines</li>
+                        </ul>
+                        <div class="wj-ctl-prices">
+                            <div><b>£50</b><span>enrol · covers week 1</span></div>
+                            <div><b>£20</b><span>per week</span></div>
+                            <div><b>£150</b><span>buyout</span></div>
+                        </div>
+                        <div class="wj-ctl-cta">
+                            <a href="control.php" class="wj-btn wj-btn-pink wj-ctl-go">Enter the Control App 🔐</a>
+                            <a href="control.php#how" class="wj-ctl-how">How it works 🎀</a>
+                            <a href="app.php" class="wj-ctl-how wj-ctl-how2">How to get the app 📲</a>
+                        </div>
+                        <p class="wj-ctl-fine">18+ · consensual · walk away any time (you won't)</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -590,12 +625,12 @@
                     <p class="wj-lede">Everything here is mine. You're just visiting.</p>
                 </div>
                 <div class="wj-feat-grid">
-                    <div class="wj-card wj-feature wj-feature-control" id="controlCallout">
-                        <span class="wj-kicker">🎀📱 New · Control App · Enrolment open</span>
-                        <h3>Welcome to your ruin 🎀</h3>
-                        <p>Hand me your phone, toy. Tasks with deadlines, lockdowns with a countdown, check-ins on command, a ledger of everything you owe and a buyout if you ever want out. £50 enrolment covers your first week, then £20 a week. 18+, consensual, and you can walk away any time (you won't).</p>
+                    <div class="wj-card wj-feature wj-feature-control wj-feature-ctl-mini" id="controlCallout">
+                        <span class="wj-kicker">🔐 Control App</span>
+                        <h3>Already handed me your phone?</h3>
+                        <p>Tasks, check-ins, lockdowns, daily kneel and lock-screen pings live up top.</p>
                         <div class="wj-btns">
-                            <a href="control.php" class="wj-btn wj-btn-pink">Enrol me 🎀</a>
+                            <a href="#controlapp" class="wj-btn wj-btn-pink">See the Control App ↑</a>
                             <a href="login.php?next=control" class="wj-btn wj-btn-ghost">Members · log in</a>
                         </div>
                     </div>
