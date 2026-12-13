@@ -62,7 +62,7 @@ if ($sel > 0) {
 // Conversation list (after the open thread was marked read, so its unread count is already cleared).
 $convos = $pdo->query("SELECT x.member_id, x.last_at, x.unread, x.total, m.email, m.display_name, b.tier AS badge_tier, lm.body AS last_body, lm.sender_role AS last_role
     FROM (SELECT member_id, MAX(id) AS last_id, MAX(created_at) AS last_at, SUM(sender_role = 'member' AND is_read_by_owner = 0) AS unread, COUNT(*) AS total FROM member_messages GROUP BY member_id) x
-    JOIN members m ON m.id = x.member_id
+    JOIN members m ON m.id = x.member_id AND m.is_test = 0
     JOIN member_messages lm ON lm.id = x.last_id
     LEFT JOIN member_badges b ON b.member_id = x.member_id
     ORDER BY (x.unread > 0) DESC, x.last_at DESC LIMIT 300")->fetchAll();

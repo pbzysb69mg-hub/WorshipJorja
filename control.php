@@ -4,6 +4,7 @@
 declare(strict_types=1);
 require __DIR__ . '/private/members.php';
 require __DIR__ . '/private/control_lib.php';
+require __DIR__ . '/private/control_test.php';
 
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex, nofollow');
@@ -11,10 +12,15 @@ header('Referrer-Policy: no-referrer');
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 
-$m = member_current();
+$testAs = control_test_impersonated();
+$m = $testAs ?? member_current();
 if (!$m) { header('Location: login.php?next=control'); exit; }
-if (is_owner($m)) { header('Location: admin/control.php'); exit; }
+if (!$testAs && is_owner($m)) { header('Location: admin/control.php'); exit; }
+if (!$testAs && !empty($m['is_test'])) { header('Location: login.php?next=control'); exit; }
 $mid = (int)$m['id'];
+$UK = $testAs ? 'ctl_unlock_test' : 'ctl_unlock';   // test mode keeps its own PIN unlock, separate from any real login
+$TK = $testAs ? 'ctl_tries_test' : 'ctl_tries';
+if ($testAs) { member_session_start(); }
 control_schema();
 $toy = control_toy($mid);
 $S = control_settings();
@@ -40,7 +46,7 @@ function ctl_coord(string $lat, string $lng): ?array {
 $status = $toy['status'] ?? 'none';
 $active = $status === 'active';
 $lock = $active ? control_active_lockdown($mid) : null;
-$unlocked = $active && !empty($toy['pin_hash']) && (int)($_SESSION['ctl_unlock'] ?? 0) > time();
+$unlocked = $active && !empty($toy['pin_hash']) && (int)($_SESSION[$UK] ?? 0) > time();
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $act = (string)($_POST['action'] ?? '');
@@ -55,7 +61,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $pdo->prepare("UPDATE control_toys SET status = 'withdrawn', withdraw_requested_at = ?, updated_at = ? WHERE member_id = ?")->execute([now_utc(), now_utc(), $mid]);
             control_event($mid, 'withdraw_requested', 'Member ended control');
             push_delete_for_member($mid);
-            unset($_SESSION['ctl_unlock']);
+            unset($_SESSION[$UK]);
             ctl_flash('Control ended. Your file and everything in it will be deleted shortly. No hard feelings, no consequences.');
         }
 
@@ -86,18 +92,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $pin = (string)($_POST['pin'] ?? '');
             if (!preg_match('/^\d{4}$/', $pin)) { ctl_flash('4 digits. Not hard.', false); }
             $pdo->prepare('UPDATE control_toys SET pin_hash = ? WHERE member_id = ?')->execute([password_hash($pin, PASSWORD_DEFAULT), $mid]);
-            $_SESSION['ctl_unlock'] = time() + 1800;
+            $_SESSION[$UK] = time() + 1800;
             ctl_flash('PIN set. Welcome to your ruin. 🎀');
         }
         if ($act === 'unlock') {
-            $tries = (array)($_SESSION['ctl_tries'] ?? []);
+            $tries = (array)($_SESSION[$TK] ?? []);
             $tries = array_values(array_filter($tries, static fn($t) => $t > time() - 300));
             if (count($tries) >= 5) { ctl_flash('Too many wrong PINs. Wait 5 minutes, clumsy.', false); }
             if (password_verify((string)($_POST['pin'] ?? ''), (string)$toy['pin_hash'])) {
-                $_SESSION['ctl_unlock'] = time() + 1800; $_SESSION['ctl_tries'] = [];
+                $_SESSION[$UK] = time() + 1800; $_SESSION[$TK] = [];
                 header('Location: control.php#top'); exit;
             }
-            $tries[] = time(); $_SESSION['ctl_tries'] = $tries;
+            $tries[] = time(); $_SESSION[$TK] = $tries;
             ctl_flash('Wrong PIN. ' . (5 - count($tries)) . ' tries left.', false);
         }
 
@@ -224,6 +230,7 @@ $handle = (string)($toy['handle'] ?? ($m['display_name'] ?? ''));
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="css/control.css?v=1">
 </head><body class="ctl<?= $lock ? ' is-locked' : '' ?>"><div id="top"></div>
+<?php if ($testAs) { echo control_test_bar_html(); } ?>
 <div class="ctl-bg" aria-hidden="true"></div>
 <header class="ctl-top"><a href="index.html" class="ctl-brand">WORSHIP JORJA</a><span class="ctl-tag">CONTROL&nbsp;APP</span><a href="account.php" class="ctl-acct">My account</a></header>
 <main class="ctl-phone">

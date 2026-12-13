@@ -68,6 +68,9 @@ function members_schema(): void {
     if (!$hasRole) {
         $pdo->exec("ALTER TABLE members ADD COLUMN role VARCHAR(16) NOT NULL DEFAULT 'member'");
     }
+    if (!$pdo->query("SHOW COLUMNS FROM members LIKE 'is_test'")->fetch()) {
+        $pdo->exec("ALTER TABLE members ADD COLUMN is_test TINYINT(1) NOT NULL DEFAULT 0");
+    }
     $pdo->prepare("UPDATE members SET role = 'owner' WHERE email = ? AND role <> 'owner'")->execute([OWNER_EMAIL]);
     $pdo->prepare("UPDATE members SET role = 'member' WHERE email <> ? AND role = 'owner'")->execute([OWNER_EMAIL]);
     goon_stats_schema();
@@ -103,7 +106,7 @@ function member_current(): ?array {
     member_session_start();
     $id = (int)($_SESSION['member_id'] ?? 0);
     if ($id > 0) {
-        $st = db()->prepare('SELECT id, email, display_name, session_ver, created_at, role FROM members WHERE id = ?');
+        $st = db()->prepare('SELECT id, email, display_name, session_ver, created_at, role, is_test FROM members WHERE id = ?');
         $st->execute([$id]);
         $row = $st->fetch();
         if ($row && (int)$row['session_ver'] === (int)($_SESSION['sv'] ?? 0)) { $cache = $row; }

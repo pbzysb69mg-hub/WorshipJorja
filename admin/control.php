@@ -3,6 +3,8 @@
 declare(strict_types=1);
 require __DIR__ . '/../private/admin_auth.php';
 require __DIR__ . '/../private/control_admin.php';
+require_once __DIR__ . '/../private/control_test.php';
+control_test_schema();
 
 $admin = admin_boot(false);
 control_schema();
@@ -40,6 +42,32 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $toy = $mid > 0 ? control_toy($mid) : null;
         $need = static function () use ($toy, $stay, $ret) { if (!$toy) { ca_back('That toy no longer exists.', false, 0, $ret); } };
         switch ($act) {
+            case 'test_create':
+                $id = control_test_create();
+                ca_back('Test toy ready (not enrolled). Tap "View as test toy" to go through the enrolment as them.', true, 0);
+            case 'test_skip':
+                if (!control_test_member()) { ca_back('Create the test toy first.', false, 0); }
+                control_test_skip_approve();
+                ca_back('Test toy skipped to approved. View as test toy to set a PIN.', true, 0);
+            case 'test_view':
+                if (!control_test_start((string)($admin['via'] ?? 'password'))) { ca_back('Create the test toy first.', false, 0); }
+                header('Location: ../control.php');
+                exit;
+            case 'test_reset':
+                control_test_stop();
+                ca_back(control_test_reset() ? 'Test toy reset: all its Control data and notification subscriptions are wiped. It is not enrolled.' : 'There is no test toy.', true, 0);
+            case 'test_delete':
+                ca_back(control_test_delete() ? 'Test toy deleted.' : 'There is no test toy.', true, 0);
+            case 'owner_push_subscribe':
+                header('Content-Type: application/json');
+                $ep = trim((string)($_POST['endpoint'] ?? '')); $p256 = (string)($_POST['p256dh'] ?? ''); $auth = (string)($_POST['auth'] ?? '');
+                $pk = push_unb64u($p256); $ak = push_unb64u($auth);
+                if (!push_enabled()) { echo json_encode(['ok' => false, 'error' => 'Push keys are not installed.']); exit; }
+                if (!push_endpoint_ok($ep) || strlen($pk) !== 65 || $pk[0] !== "\x04" || strlen($ak) < 8 || strlen($ak) > 32) { echo json_encode(['ok' => false, 'error' => 'Bad subscription.']); exit; }
+                push_save_subscription(push_owner_id(), $ep, $p256, $auth, (string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
+                $res = push_send_to(push_owner_ids(), 'Mistress is in your phone 🔔', 'Test successful, toy. If you can read this, I can reach you whenever I want. 😈', '/admin/control.php', 'owner-test');
+                echo json_encode(['ok' => true, 'sent' => $res['ok'], 'failed' => $res['fail'], 'removed' => $res['removed']]);
+                exit;
             case 'approve_proof':
                 $pid = (int)($_POST['id'] ?? 0);
                 $pq = $pdo->prepare('SELECT member_id, kind FROM control_proofs WHERE id = ?'); $pq->execute([$pid]); $prow = $pq->fetch();
@@ -135,9 +163,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 if ($title === '' || $body === '') { ca_back('Write a title and a message first.', false, $aud === 'toy' ? $mid : 0); }
                 if (!push_enabled()) { ca_back('Push keys are not installed on the server.', false, 0); }
                 if ($aud === 'toy') { $need(); $res = push_send_to([$mid], $title, $body, $url, 'toy', 'normal', $mid); $back = $mid; }
-                elseif ($aud === 'active') { $ids = $pdo->query("SELECT member_id FROM control_toys WHERE status = 'active'")->fetchAll(PDO::FETCH_COLUMN); $res = push_send_to(array_map('intval', $ids), $title, $body, $url, 'active', 'normal'); $back = 0; }
+                elseif ($aud === 'active') { $ids = $pdo->query("SELECT member_id FROM control_toys WHERE status = 'active' AND member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchAll(PDO::FETCH_COLUMN); $res = push_send_to(array_map('intval', $ids), $title, $body, $url, 'active', 'normal'); $back = 0; }
                 elseif ($aud === 'members') { if (($_POST['confirm_all'] ?? '') !== '1') { ca_back('Tick the box to confirm sending to ALL subscribed members.', false, 0); } $res = push_send_to(null, $title, $body, $url, 'members', 'normal'); $back = 0; }
-                elseif ($aud === 'me') { $me = member_current(); if (!$me) { ca_back('Test sends go to the owner member account. Log in with it.', false, 0); } $res = push_send_to([(int)$me['id']], $title, $body, $url, 'me', 'normal', (int)$me['id']); $back = 0; }
+                elseif ($aud === 'me') { $res = push_send_to(push_owner_ids(), $title, $body, $url, 'me', 'normal'); $back = 0; }
                 else { ca_back('Pick who to send to.', false, 0); }
                 $_SESSION['ca_push'] = $res;
                 ca_back('Notification sent: ' . $res['ok'] . ' delivered, ' . $res['fail'] . ' failed' . ($res['removed'] ? ', ' . $res['removed'] . ' dead subscription(s) removed' : '') . ' (' . $res['devices'] . ' device' . ($res['devices'] === 1 ? '' : 's') . ').', $res['devices'] === 0 || $res['ok'] > 0 || $res['fail'] === 0, $back);
@@ -222,6 +250,34 @@ $statusPill = static fn(string $s) => '<span class="pill s-' . e($s) . '">' . e(
 <?php if ($pushRes && $pushRes['rows']): ?><ul style="margin:8px 0 0 18px;font-size:0.85rem"><?php foreach ($pushRes['rows'] as $row): ?><li><?= $row[2] ? '✅' : '❌' ?> <?= $H($row[0]) ?> — <?= $H($row[1]) ?></li><?php endforeach; ?></ul><?php elseif ($pushRes): ?><div class="dim">No subscribed devices to send to.</div><?php endif; ?></div><?php endif; ?>
 <?= control_alert_card($alerts, $csrf) ?>
 <?php
+$tm = control_test_member(); $tmToy = $tm ? control_toy((int)$tm['id']) : null; $tmAlerts = $tm ? control_missed_test() : [];
+$v = push_vapid();
+?>
+<section class="box" id="testmode" style="border:1px dashed #ff7cc0;margin:0 0 1.4rem">
+<h2 style="margin-top:0">🧪 Test mode</h2>
+<p class="dim">Try the whole Control App yourself as a fake toy, without signing up. The test toy is hidden from member lists, stats and alerts, and never gets emails or broadcasts.</p>
+<?php if (!$tm): ?>
+  <form method="post" class="row"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_create"><button class="mini ok">Create test toy 🧪</button></form>
+<?php else: $tst = $tmToy['status'] ?? 'not enrolled'; ?>
+  <p>Test Toy 🧪 · <b><?= $H(strtoupper((string)$tst)) ?></b><?= $tmToy ? ' · <a href="?toy=' . (int)$tm['id'] . '" style="color:#ff9ed2">open its toy file →</a>' : '' ?><?= $tm ? ' · ' . push_count_for_member((int)$tm['id']) . ' device(s) subscribed' : '' ?></p>
+  <div class="row">
+    <form method="post" target="_blank"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_view"><button class="mini ok">View as test toy ↗</button></form>
+    <form method="post"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_skip"><button class="mini pink">Skip to approved</button></form>
+    <form method="post" onsubmit="return confirm('Reset the test toy? Its Control data and notification subscriptions are wiped.');"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_reset"><button class="mini">Reset test toy</button></form>
+    <form method="post" onsubmit="return confirm('Delete the test toy completely?');"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_delete"><button class="mini del">Delete test toy</button></form>
+  </div>
+  <p class="dim">"View as test toy" opens in a new tab. You stay logged in here. To approve its enrolment, come back to this page: its proofs show below tagged TEST.</p>
+<?php endif; ?>
+  <div class="row" id="ownerPush" data-key="<?= $H($v['public'] ?? '') ?>" data-csrf="<?= $H($csrf) ?>" style="margin-top:12px">
+    <button type="button" class="mini pink" id="ownerPushBtn"<?= $v ? '' : ' disabled' ?>>Test notifications on this phone 🔔</button>
+    <span class="dim" id="ownerPushMsg" aria-live="polite"></span>
+  </div>
+<?php if ($tmAlerts): ?>
+  <div style="margin-top:12px"><b class="hot">🧪 TEST alerts (<?= count($tmAlerts) ?>)</b>
+  <?php foreach ($tmAlerts as $a): ?><div class="dim">· <?= $H($a['label']) ?> · <?= $H(ctl_ago((int)$a['overdue'])) ?> late</div><?php endforeach; ?></div>
+<?php endif; ?>
+</section>
+<?php
 if ($toyId > 0):
     /* ============================== ONE TOY'S FILE ============================== */
     $t = control_toy($toyId);
@@ -245,7 +301,7 @@ if ($toyId > 0):
     $myAlerts = control_missed($toyId);
 ?>
 <p><a href="control.php" style="color:#ff9ed2">← All toys</a></p>
-<h2 style="margin-top:0">🗂️ <?= $H($t['handle']) ?> <?= $statusPill((string)$t['status']) ?> <span class="dim">WJ-<?= str_pad((string)$toyId, 5, '0', STR_PAD_LEFT) ?><?= $myAlerts ? ' · <span class="hot">' . count($myAlerts) . ' missed</span>' : '' ?></span></h2>
+<h2 style="margin-top:0">🗂️ <?= $H($t['handle']) ?> <?= $statusPill((string)$t['status']) ?> <?= control_is_test($toyId) ? '<span class="pill" style="background:#ff2f92;color:#fff">🧪 TEST</span>' : '' ?> <span class="dim">WJ-<?= str_pad((string)$toyId, 5, '0', STR_PAD_LEFT) ?><?= $myAlerts ? ' · <span class="hot">' . count($myAlerts) . ' missed</span>' : '' ?></span></h2>
 <?php if ($t['withdraw_requested_at']): ?><div class="msg err">⚠️ They ended control on <?= $H(ctl_uk($t['withdraw_requested_at'])) ?> (UK). Process it to delete their data (auto-deleted after <?= (int)ctl_cfg_file()['withdraw_auto_days'] ?> days anyway).
   <form method="post" style="display:inline" onsubmit="return confirm('Delete all their Control data now?');"><?= $hid($toyId, false) ?><input type="hidden" name="action" value="process_withdraw"><button class="mini del">Process &amp; delete</button></form></div><?php endif; ?>
 
@@ -361,36 +417,36 @@ else:
 ?>
 <h2>🧾 Pending payment proofs (<?= count($pending) ?>)</h2>
 <p class="dim">Check each one against your real Throne records before approving. Approving enrolment activates the toy with the first week covered; weekly adds 7 days; add-ons apply automatically (lockdown add-on starts a 24h lockdown, location ping sends a 30-min check-in, Kidslox adds a week).</p>
-<?php if (!$pending): ?><p class="dim">Nothing waiting.</p><?php else: ?><div class="grid"><?php foreach ($pending as $p): ?>
+<?php if (!$pending): ?><p class="dim">Nothing waiting.</p><?php else: ?><div class="grid"><?php foreach ($pending as $p): $isT = control_is_test((int)$p['member_id']); ?>
   <div class="box"><?= $thumb($p['media_id'] ? (int)$p['media_id'] : null, 'Proof') ?><div class="amt"><?= $H(price_label((float)$p['amount_gbp'])) ?> <span class="dim"><?= $H(CTL_PROOF_KINDS[$p['kind']] ?? $p['kind']) ?><?= $p['addon_key'] ? ' · ' . $H($S['addons'][$p['addon_key']]['label'] ?? $p['addon_key']) : '' ?></span></div>
-  <div><a href="?toy=<?= (int)$p['member_id'] ?>" style="color:#ff9ed2;font-weight:700"><?= $H($p['handle']) ?></a></div><div class="dim">Sent <?= $H(ctl_uk($p['created_at'])) ?> (UK)<?= $p['note'] !== '' ? ' · “' . $H($p['note']) . '”' : '' ?></div>
+  <div><a href="?toy=<?= (int)$p['member_id'] ?>" style="color:#ff9ed2;font-weight:700"><?= $H($p['handle']) ?></a><?= $isT ? ' <span class="pill" style="background:#ff2f92;color:#fff">🧪 TEST</span>' : '' ?></div><div class="dim">Sent <?= $H(ctl_uk($p['created_at'])) ?> (UK)<?= $p['note'] !== '' ? ' · “' . $H($p['note']) . '”' : '' ?></div>
   <div class="row"><form method="post"><?= $hid((int)$p['member_id'], false) ?><input type="hidden" name="action" value="approve_proof"><input type="hidden" name="id" value="<?= (int)$p['id'] ?>"><button class="mini ok">Approve</button></form>
   <form method="post" onsubmit="return confirm('Reject this proof?');"><?= $hid((int)$p['member_id'], false) ?><input type="hidden" name="action" value="reject_proof"><input type="hidden" name="id" value="<?= (int)$p['id'] ?>"><button class="mini del">Reject</button></form></div></div>
 <?php endforeach; ?></div><?php endif; ?>
 
 <?php if ($subTasks): ?><h2>📋 Task proofs to review (<?= count($subTasks) ?>)</h2><div class="grid"><?php foreach ($subTasks as $k): ?>
-  <div class="box"><?= $thumb($k['media_id'] ? (int)$k['media_id'] : null, 'Task proof') ?><b><?= $H($k['title']) ?></b><div><a href="?toy=<?= (int)$k['member_id'] ?>" style="color:#ff9ed2"><?= $H($k['handle']) ?></a> <span class="dim">· <?= $H(ctl_uk($k['submitted_at'])) ?><?= ctl_ts($k['submitted_at']) > ctl_ts($k['due_at']) ? ' · <span class="hot">late</span>' : '' ?></span></div><div class="dim"><?= $H($k['response']) ?></div>
+  <div class="box"><?= $thumb($k['media_id'] ? (int)$k['media_id'] : null, 'Task proof') ?><b><?= $H($k['title']) ?></b><div><a href="?toy=<?= (int)$k['member_id'] ?>" style="color:#ff9ed2"><?= $H($k['handle']) ?></a><?= control_is_test((int)$k['member_id']) ? ' <span class="pill" style="background:#ff2f92;color:#fff">🧪 TEST</span>' : '' ?> <span class="dim">· <?= $H(ctl_uk($k['submitted_at'])) ?><?= ctl_ts($k['submitted_at']) > ctl_ts($k['due_at']) ? ' · <span class="hot">late</span>' : '' ?></span></div><div class="dim"><?= $H($k['response']) ?></div>
   <div class="row"><form method="post"><?= $hid((int)$k['member_id'], false) ?><input type="hidden" name="action" value="task_review"><input type="hidden" name="id" value="<?= (int)$k['id'] ?>"><input type="hidden" name="verdict" value="approve"><button class="mini ok">Approve</button></form><form method="post"><?= $hid((int)$k['member_id'], false) ?><input type="hidden" name="action" value="task_review"><input type="hidden" name="id" value="<?= (int)$k['id'] ?>"><input type="hidden" name="verdict" value="reject"><button class="mini del">Reject</button></form></div></div>
 <?php endforeach; ?></div><?php endif; ?>
 
-<?php if ($withdraws): ?><h2>🚪 Withdrawal requests (<?= count($withdraws) ?>)</h2><table><?php foreach ($withdraws as $w): ?><tr><td><?= $H($w['handle']) ?></td><td><?= $H(ctl_uk($w['withdraw_requested_at'])) ?> (UK)</td><td><form method="post" onsubmit="return confirm('Delete all their Control data now?');"><?= $hid((int)$w['member_id'], false) ?><input type="hidden" name="action" value="process_withdraw"><button class="mini del">Process &amp; delete</button></form></td></tr><?php endforeach; ?></table>
+<?php if ($withdraws): ?><h2>🚪 Withdrawal requests (<?= count($withdraws) ?>)</h2><table><?php foreach ($withdraws as $w): ?><tr><td><?= $H($w['handle']) ?><?= control_is_test((int)$w['member_id']) ? ' 🧪 TEST' : '' ?></td><td><?= $H(ctl_uk($w['withdraw_requested_at'])) ?> (UK)</td><td><form method="post" onsubmit="return confirm('Delete all their Control data now?');"><?= $hid((int)$w['member_id'], false) ?><input type="hidden" name="action" value="process_withdraw"><button class="mini del">Process &amp; delete</button></form></td></tr><?php endforeach; ?></table>
 <p class="dim">They chose to leave, so no consequences. Unprocessed requests are deleted automatically after <?= (int)ctl_cfg_file()['withdraw_auto_days'] ?> days.</p><?php endif; ?>
 
 <h2>🗂️ Toy files (<?= count($toys) ?>)</h2>
 <?php if (!$toys): ?><p class="dim">No toys yet. Enrolment is at worshipjorja.co.uk/control.php.</p><?php else: ?><table><tr><th>Toy</th><th>Status</th><th>Weekly fee</th><th>Owed</th><th>Last location</th><th>Missed</th></tr>
 <?php foreach ($toys as $t): $paid = ctl_ts($t['paid_until']); $od = $t['status'] === 'active' && $paid < time(); ?><tr>
-  <td><a href="?toy=<?= (int)$t['member_id'] ?>"><b>📁 <?= $H($t['handle']) ?></b></a></td><td><?= $statusPill((string)$t['status']) ?></td>
+  <td><a href="?toy=<?= (int)$t['member_id'] ?>"><b>📁 <?= $H($t['handle']) ?></b></a><?= control_is_test((int)$t['member_id']) ? ' <span class="pill" style="background:#ff2f92;color:#fff">🧪 TEST</span>' : '' ?></td><td><?= $statusPill((string)$t['status']) ?></td>
   <td class="<?= $od ? 'hot' : '' ?>"><?= $t['status'] === 'active' ? ($od ? 'OVERDUE ' . $H(ctl_ago(time() - $paid)) : 'until ' . $H(ctl_uk($t['paid_until'], 'j M'))) : '—' ?></td>
   <td class="<?= (float)$t['owed'] > 0 ? 'hot' : '' ?>"><?= $H(price_label(max(0, (float)$t['owed']))) ?></td><td><?= $H(ctl_uk($t['last_loc'])) ?></td><td class="<?= !empty($missedBy[$t['member_id']]) ? 'hot' : '' ?>"><?= (int)($missedBy[$t['member_id']] ?? 0) ?></td></tr>
 <?php endforeach; ?></table><?php endif; ?>
 
 <h2>🔔 Send notifications</h2>
-<?php $pa = (int)$pdo->query("SELECT COUNT(DISTINCT s.member_id) FROM push_subscriptions s JOIN control_toys t ON t.member_id = s.member_id AND t.status = 'active'")->fetchColumn(); $pm = (int)$pdo->query('SELECT COUNT(DISTINCT member_id) FROM push_subscriptions')->fetchColumn(); ?>
+<?php $pa = (int)$pdo->query("SELECT COUNT(DISTINCT s.member_id) FROM push_subscriptions s JOIN control_toys t ON t.member_id = s.member_id AND t.status = 'active' WHERE s.member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchColumn(); $pm = (int)$pdo->query('SELECT COUNT(DISTINCT member_id) FROM push_subscriptions WHERE member_id NOT IN (SELECT id FROM members WHERE is_test = 1)')->fetchColumn(); ?>
 <form method="post" class="box f"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="push_send">
   <p class="dim"><?= $pa ?> enrolled toy<?= $pa === 1 ? '' : 's' ?> and <?= $pm ?> member<?= $pm === 1 ? '' : 's' ?> in total have notifications on (iPhone: only from the home-screen app, iOS 16.4+). One toy? Use the box in their file.</p>
   <select class="js-tpl"><option value="">Pick a template…</option></select>
   <input name="title" maxlength="80" placeholder="Title" required><textarea name="message" rows="2" maxlength="200" placeholder="Message" required></textarea><input name="url" maxlength="300" value="/control.php" placeholder="Opens (path, default /control.php)">
-  <label>Send to <select name="audience"><option value="active">All enrolled toys (<?= $pa ?>)</option><option value="members">ALL subscribed members (<?= $pm ?>)</option><?php if (($admin['via'] ?? '') === 'owner'): ?><option value="me">Just me (test on my own phone)</option><?php endif; ?></select></label>
+  <label>Send to <select name="audience"><option value="active">All enrolled toys (<?= $pa ?>)</option><option value="members">ALL subscribed members (<?= $pm ?>)</option><option value="me">Just me (test on my own phone)</option></select></label>
   <label><input type="checkbox" name="confirm_all" value="1"> I mean it: send to everyone if "ALL subscribed members" is picked</label>
   <div class="row"><button class="mini ok">Send 🔔</button></div>
   <?php $plog = $pdo->query('SELECT * FROM push_log ORDER BY id DESC LIMIT 8')->fetchAll(); if ($plog): ?><table style="margin-top:10px"><tr><th>When (UK)</th><th>To</th><th>Title</th><th>Result</th></tr><?php foreach ($plog as $pl): ?><tr><td><?= $H(ctl_uk($pl['created_at'], 'j M H:i')) ?></td><td><?= $H($pl['audience']) ?><?= $pl['member_id'] ? ' #' . (int)$pl['member_id'] : '' ?></td><td><?= $H($pl['title']) ?></td><td><?= (int)$pl['ok_count'] ?> ✅ <?= (int)$pl['fail_count'] ? (int)$pl['fail_count'] . ' ❌' : '' ?><?= (int)$pl['removed_count'] ? ' · ' . (int)$pl['removed_count'] . ' removed' : '' ?></td></tr><?php endforeach; ?></table><?php endif; ?>
@@ -417,4 +473,33 @@ else:
 ['I’m watching 👀','I can feel you not obeying. Open your file.','/control.php'],
 ['New post 🎀','I’ve just dropped something. Go and worship it.','/']
 ];document.querySelectorAll('.js-tpl').forEach(function(sel){T.forEach(function(t,i){var o=document.createElement('option');o.value=i;o.textContent=t[0];sel.appendChild(o)});sel.addEventListener('change',function(){var f=sel.form,t=T[sel.value];if(!t)return;f.title.value=t[0];f.message.value=t[1];f.url.value=t[2]})});})();</script>
-</main></body></html>
+</main>
+<script>(function(){
+var box=document.getElementById('ownerPush'); if(!box) return;
+var btn=document.getElementById('ownerPushBtn'), msg=document.getElementById('ownerPushMsg'), key=box.getAttribute('data-key'), csrf=box.getAttribute('data-csrf');
+var ua=navigator.userAgent||'', ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
+function say(t,html){ if(html){msg.innerHTML=t;} else {msg.textContent=t;} }
+if(!key){ say('Push keys are not installed on the server.'); return; }
+if(ios&&!standalone){ say('Save me to your home screen first, then open the panel from that icon. <a href="/app.php" style="color:#ff9ed2">Show me how 📲</a>', true); btn.hidden=true; return; }
+if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){ say('This browser can\u2019t do notifications.'); btn.hidden=true; return; }
+function u8(b){var p='='.repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
+function b64(buf){var s='',a=new Uint8Array(buf);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+btn.addEventListener('click',function(){
+  btn.disabled=true; say('Asking your phone\u2026 tap Allow.');
+  Notification.requestPermission().then(function(perm){
+    if(perm!=='granted'){ say('Notifications were not allowed. Allow them in settings and try again.'); btn.disabled=false; return; }
+    return navigator.serviceWorker.getRegistration('/').then(function(r){return r||navigator.serviceWorker.register('/sw.js',{scope:'/'});}).then(function(){return navigator.serviceWorker.ready;})
+    .then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});});})
+    .then(function(sub){ var j=sub.toJSON(), fd=new FormData();
+      fd.append('csrf',csrf); fd.append('action','owner_push_subscribe'); fd.append('endpoint',sub.endpoint);
+      fd.append('p256dh',(j.keys&&j.keys.p256dh)||b64(sub.getKey('p256dh'))); fd.append('auth',(j.keys&&j.keys.auth)||b64(sub.getKey('auth')));
+      return fetch('control.php',{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();});
+    }).then(function(j){ btn.disabled=false;
+      if(j&&j.ok){ say(j.sent>0?'Subscribed this phone as you and sent a test push 🔔 Check your notifications.':'Subscribed, but the test push did not go through ('+(j.failed||0)+' failed).'); }
+      else { say((j&&j.error)||'Could not subscribe. Reload and try again.'); }
+    });
+  }).catch(function(){ btn.disabled=false; say('Could not turn them on. Try again.'); });
+});
+})();</script>
+</body></html>

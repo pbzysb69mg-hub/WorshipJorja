@@ -41,7 +41,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 $sel = 'SELECT t.*, m.email, m.display_name, b.tier AS badge_tier FROM tribute_proofs t LEFT JOIN members m ON m.id = t.member_id LEFT JOIN member_badges b ON b.member_id = t.member_id';
 $pending = $pdo->query($sel . " WHERE t.status = 'pending' ORDER BY t.created_at ASC LIMIT 200")->fetchAll();
 $reviewed = $pdo->query($sel . " WHERE t.status <> 'pending' ORDER BY COALESCE(t.reviewed_at, t.created_at) DESC, t.id DESC LIMIT 200")->fetchAll();
-$badges = $pdo->query('SELECT b.*, m.email, m.display_name FROM member_badges b LEFT JOIN members m ON m.id = b.member_id ORDER BY b.granted_at DESC LIMIT 500')->fetchAll();
+$badges = $pdo->query('SELECT b.*, m.email, m.display_name FROM member_badges b LEFT JOIN members m ON m.id = b.member_id WHERE COALESCE(m.is_test, 0) = 0 ORDER BY b.granted_at DESC LIMIT 500')->fetchAll();
 $csrf = e((string)$admin['csrf']);
 
 function tp_card(array $r, string $csrf): string {

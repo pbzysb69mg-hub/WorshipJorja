@@ -22,7 +22,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             rate_record('mreset');
             rate_record_for('mresetem', $eh);
             $msg = "If there's an account for that email, we've sent a link to reset the password. It works for 1 hour. Check your spam folder too.";
-            $st = db()->prepare('SELECT id FROM members WHERE email = ?');
+            $st = db()->prepare('SELECT id FROM members WHERE email = ? AND is_test = 0');
             $st->execute([$email]);
             if ($row = $st->fetch()) {
                 $token = bin2hex(random_bytes(32));

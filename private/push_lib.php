@@ -226,7 +226,7 @@ function push_send_to(?array $memberIds, string $title, string $body, string $ur
     @set_time_limit(180);
     $pdo = db();
     if ($memberIds === null) {
-        $subs = $pdo->query('SELECT * FROM push_subscriptions ORDER BY member_id, id')->fetchAll();
+        $subs = $pdo->query('SELECT * FROM push_subscriptions WHERE member_id NOT IN (SELECT id FROM members WHERE is_test = 1) ORDER BY member_id, id')->fetchAll();
     } elseif (!$memberIds) {
         $subs = [];
     } else {
@@ -268,7 +268,7 @@ function push_notify_member(int $memberId, string $title, string $body, string $
 /** The "Turn on notifications 🔔" widget. Empty for logged-out visitors or if push isn't configured. $ctx tweaks the copy. */
 function push_optin_html(string $ctx = 'default'): string {
     $v = push_vapid();
-    if (!$v || !member_current()) { return ''; }
+    if (!$v || (!member_current() && !(function_exists('control_test_impersonated') && control_test_impersonated()))) { return ''; }
     $copy = [
         'control' => 'Let me buzz your phone for check-ins, lockdowns and overdue fees. Miss one and you’ll know exactly why.',
         'account' => 'Want me in your pocket? Let me buzz your phone whenever I fancy. You don’t get a say in when.',
@@ -284,3 +284,15 @@ function push_optin_html(string $ctx = 'default'): string {
          . '<p class="wj-push-fine">Only I can send them, and you can switch them off any time.</p></div>'
          . '<script src="/js/push.js?v=1" defer><\/script></div>';
 }
+
+/** Owner notification target: the owner member account id, or 0 if the owner has no member account (subscriptions made from the admin panel). */
+function push_owner_id(): int {
+    static $id = null;
+    if ($id === null) {
+        $st = db()->prepare("SELECT id FROM members WHERE email = ? AND is_test = 0 LIMIT 1");
+        $st->execute([OWNER_EMAIL]);
+        $id = (int)$st->fetchColumn();
+    }
+    return $id;
+}
+function push_owner_ids(): array { $id = push_owner_id(); return $id > 0 ? [$id, 0] : [0]; }

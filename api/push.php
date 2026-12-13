@@ -2,8 +2,9 @@
 // Member push opt-in API (members only, CSRF-protected). Subscribing only ever happens from a tap in push.js.
 declare(strict_types=1);
 require __DIR__ . '/../private/members.php';
+require_once __DIR__ . '/../private/control_test.php';
 
-$m = member_current();
+$m = control_test_impersonated() ?? member_current();   // owner test mode: subscribe the Test Toy instead
 if (!$m) { json_out(401, ['ok' => false, 'error' => 'Log in first.']); }
 if (!push_enabled()) { json_out(503, ['ok' => false, 'error' => 'Notifications are not switched on yet.']); }
 $mid = (int)$m['id'];

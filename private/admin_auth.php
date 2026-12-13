@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/members.php';
+require_once __DIR__ . '/control_test.php';
 
 function admin_security_headers(): void {
     header('Cache-Control: no-store');
@@ -25,6 +26,7 @@ function admin_boot(bool $allowLoginForm = false): array {
             if (!isset($_SESSION['csrf'])) {
                 $_SESSION['csrf'] = bin2hex(random_bytes(16));
             }
+            admin_live_add('owner');
             return ['ok' => true, 'via' => 'owner', 'csrf' => (string)$_SESSION['csrf'], 'error' => ''];
         }
         session_write_close();
@@ -33,7 +35,12 @@ function admin_boot(bool $allowLoginForm = false): array {
     if (session_status() === PHP_SESSION_ACTIVE) {
         session_write_close();
     }
+    // The member session above may have switched the save handler to the database; the password admin session lives in files.
+    session_set_save_handler(new SessionHandler(), true);
     session_name('wj_admin');
+    // Don't inherit the member session's id from earlier in this request.
+    $admSid = (string)($_COOKIE['wj_admin'] ?? '');
+    session_id(preg_match('/^[A-Za-z0-9,-]{16,128}$/', $admSid) ? $admSid : bin2hex(random_bytes(16)));
     session_set_cookie_params(['lifetime' => 0, 'path' => '/admin/', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
     session_start();
     if (empty($_SESSION['ok'])) {
@@ -46,6 +53,7 @@ function admin_boot(bool $allowLoginForm = false): array {
     if (empty($_SESSION['csrf'])) {
         $_SESSION['csrf'] = bin2hex(random_bytes(16));
     }
+    admin_live_add('password');
     return ['ok' => true, 'via' => 'password', 'csrf' => (string)$_SESSION['csrf'], 'error' => ''];
 }
 
@@ -58,6 +66,7 @@ function admin_logout_and_redirect(): void {
         header('Location: ../account.php');
         exit;
     }
+    admin_live_remove();
     $_SESSION = [];
     if (ini_get('session.use_cookies')) {
         $p = session_get_cookie_params();

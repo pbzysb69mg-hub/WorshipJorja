@@ -31,14 +31,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     }
 }
-$tot = (int)$pdo->query('SELECT COUNT(*) FROM members')->fetchColumn();
-$week = (int)$pdo->query('SELECT COUNT(*) FROM members WHERE created_at > (UTC_TIMESTAMP() - INTERVAL 7 DAY)')->fetchColumn();
-$mk = (int)$pdo->query('SELECT COUNT(*) FROM members WHERE marketing_consent_at IS NOT NULL')->fetchColumn();
-$vbHolders = (int)$pdo->query('SELECT COUNT(*) FROM member_badges b JOIN members m ON m.id = b.member_id')->fetchColumn();
+$tot = (int)$pdo->query('SELECT COUNT(*) FROM members WHERE is_test = 0')->fetchColumn();
+$week = (int)$pdo->query('SELECT COUNT(*) FROM members WHERE is_test = 0 AND created_at > (UTC_TIMESTAMP() - INTERVAL 7 DAY)')->fetchColumn();
+$mk = (int)$pdo->query('SELECT COUNT(*) FROM members WHERE is_test = 0 AND marketing_consent_at IS NOT NULL')->fetchColumn();
+$vbHolders = (int)$pdo->query('SELECT COUNT(*) FROM member_badges b JOIN members m ON m.id = b.member_id WHERE m.is_test = 0')->fetchColumn();
 $pendMembers = (int)$pdo->query("SELECT COUNT(DISTINCT t.member_id) FROM tribute_proofs t JOIN members m ON m.id = t.member_id WHERE t.status = 'pending'")->fetchColumn();
 $filter = (string)($_GET['f'] ?? 'all');
 if (!in_array($filter, ['all', 'badges', 'pending'], true)) { $filter = 'all'; }
-$where = $filter === 'badges' ? 'WHERE b.member_id IS NOT NULL' : ($filter === 'pending' ? 'WHERE pp.n > 0' : '');
+$where = $filter === 'badges' ? 'WHERE b.member_id IS NOT NULL AND m.is_test = 0' : ($filter === 'pending' ? 'WHERE pp.n > 0 AND m.is_test = 0' : 'WHERE m.is_test = 0');
 $order = $filter === 'badges' ? 'b.granted_at DESC' : 'm.id DESC';
 $rows = $pdo->query("SELECT m.id, m.email, m.display_name, m.role, m.created_at, m.last_login_at, m.marketing_consent_at, b.tier AS badge_tier, COALESCE(pp.n, 0) AS pend_n, COALESCE(um.n, 0) AS unread_msgs
     FROM members m

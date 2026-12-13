@@ -320,9 +320,9 @@ function control_pending_proof(int $memberId, string $kind): ?array {
     return $st->fetch() ?: null;
 }
 function control_pending_count(): int {
-    try { control_schema(); return (int)db()->query("SELECT COUNT(*) FROM control_proofs WHERE status = 'pending'")->fetchColumn()
-        + (int)db()->query("SELECT COUNT(*) FROM control_tasks WHERE status = 'submitted'")->fetchColumn()
-        + (int)db()->query("SELECT COUNT(*) FROM control_toys WHERE withdraw_requested_at IS NOT NULL")->fetchColumn(); }
+    try { control_schema(); return (int)db()->query("SELECT COUNT(*) FROM control_proofs WHERE status = 'pending' AND member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchColumn()
+        + (int)db()->query("SELECT COUNT(*) FROM control_tasks WHERE status = 'submitted' AND member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchColumn()
+        + (int)db()->query("SELECT COUNT(*) FROM control_toys WHERE withdraw_requested_at IS NOT NULL AND member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchColumn(); }
     catch (Throwable $ex) { return 0; }
 }
 
@@ -394,16 +394,16 @@ function control_missed(?int $onlyMember = null): array {
     $now = time();
     $N = $pdo->quote(gmdate('Y-m-d H:i:s', $now));
     $q = $pdo->query("SELECT k.id, k.member_id, k.title, k.due_at, t.handle FROM control_tasks k JOIN control_toys t ON t.member_id = k.member_id
-                      WHERE t.status = 'active' AND k.status = 'open' AND k.alert_dismissed = 0 AND k.due_at < $N$w ORDER BY k.due_at");
+                      WHERE t.status = 'active' AND t.member_id NOT IN (SELECT id FROM members WHERE is_test = 1) AND k.status = 'open' AND k.alert_dismissed = 0 AND k.due_at < $N$w ORDER BY k.due_at");
     foreach ($q as $r) { $out[] = ['type' => 'task', 'id' => (int)$r['id'], 'member_id' => (int)$r['member_id'], 'handle' => $r['handle'], 'label' => 'Task not done: ' . $r['title'], 'overdue' => $now - ctl_ts($r['due_at'])]; }
     $q = $pdo->query("SELECT c.id, c.member_id, c.prompt, c.due_at, t.handle FROM control_checkins c JOIN control_toys t ON t.member_id = c.member_id
-                      WHERE t.status = 'active' AND c.answered_at IS NULL AND c.alert_dismissed = 0 AND c.due_at < $N$w ORDER BY c.due_at");
+                      WHERE t.status = 'active' AND t.member_id NOT IN (SELECT id FROM members WHERE is_test = 1) AND c.answered_at IS NULL AND c.alert_dismissed = 0 AND c.due_at < $N$w ORDER BY c.due_at");
     foreach ($q as $r) { $out[] = ['type' => 'checkin', 'id' => (int)$r['id'], 'member_id' => (int)$r['member_id'], 'handle' => $r['handle'], 'label' => 'Missed check-in: ' . $r['prompt'], 'overdue' => $now - ctl_ts($r['due_at'])]; }
-    $q = $pdo->query("SELECT member_id, handle, paid_until FROM control_toys t WHERE status = 'active' AND paid_until < $N AND (fee_dismissed_for IS NULL OR fee_dismissed_for <> paid_until)$w");
+    $q = $pdo->query("SELECT member_id, handle, paid_until FROM control_toys t WHERE status = 'active' AND t.member_id NOT IN (SELECT id FROM members WHERE is_test = 1) AND paid_until < $N AND (fee_dismissed_for IS NULL OR fee_dismissed_for <> paid_until)$w");
     foreach ($q as $r) { $out[] = ['type' => 'fee', 'id' => (int)$r['member_id'], 'member_id' => (int)$r['member_id'], 'handle' => $r['handle'], 'label' => 'Weekly fee overdue (' . price_label(ctl_price('weekly')) . ')', 'overdue' => $now - ctl_ts($r['paid_until'])]; }
     $grace = (int)(ctl_cfg_file()['lock_grace_h'] ?? 2);
     $q = $pdo->query("SELECT l.id, l.member_id, l.ends_at, l.broke_at, t.handle FROM control_lockdowns l JOIN control_toys t ON t.member_id = l.member_id
-                      WHERE t.status = 'active' AND l.alert_dismissed = 0 AND l.ended_early_at IS NULL AND l.obeyed_at IS NULL
+                      WHERE t.status = 'active' AND t.member_id NOT IN (SELECT id FROM members WHERE is_test = 1) AND l.alert_dismissed = 0 AND l.ended_early_at IS NULL AND l.obeyed_at IS NULL
                       AND (l.broke_at IS NOT NULL OR l.ends_at < ($N - INTERVAL $grace HOUR))$w");
     foreach ($q as $r) {
         $broke = $r['broke_at'] !== null;
@@ -419,6 +419,24 @@ function control_dismiss_alert(string $type, int $id): void {
     elseif ($type === 'checkin') { $pdo->prepare('UPDATE control_checkins SET alert_dismissed = 1 WHERE id = ?')->execute([$id]); }
     elseif ($type === 'lockdown') { $pdo->prepare('UPDATE control_lockdowns SET alert_dismissed = 1 WHERE id = ?')->execute([$id]); }
     elseif ($type === 'fee') { $pdo->prepare('UPDATE control_toys SET fee_dismissed_for = paid_until WHERE member_id = ?')->execute([$id]); }
+}
+/** Missed items for the test toy only (shown in the separate TEST box). */
+function control_missed_test(): array {
+    control_schema();
+    $t = db()->query('SELECT id FROM members WHERE is_test = 1 ORDER BY id LIMIT 1')->fetchColumn();
+    if (!$t) { return []; }
+    $mid = (int)$t;
+    $pdo = db(); $out = []; $now = time(); $N = $pdo->quote(gmdate('Y-m-d H:i:s', $now));
+    $q = $pdo->prepare("SELECT k.id, k.title, k.due_at FROM control_tasks k JOIN control_toys t ON t.member_id = k.member_id WHERE k.member_id = ? AND t.status = 'active' AND k.status = 'open' AND k.alert_dismissed = 0 AND k.due_at < $N");
+    $q->execute([$mid]); foreach ($q as $r) { $out[] = ['type' => 'task', 'id' => (int)$r['id'], 'member_id' => $mid, 'handle' => 'TEST', 'label' => 'Task not done: ' . $r['title'], 'overdue' => $now - ctl_ts($r['due_at'])]; }
+    $q = $pdo->prepare("SELECT c.id, c.prompt, c.due_at FROM control_checkins c JOIN control_toys t ON t.member_id = c.member_id WHERE c.member_id = ? AND t.status = 'active' AND c.answered_at IS NULL AND c.alert_dismissed = 0 AND c.due_at < $N");
+    $q->execute([$mid]); foreach ($q as $r) { $out[] = ['type' => 'checkin', 'id' => (int)$r['id'], 'member_id' => $mid, 'handle' => 'TEST', 'label' => 'Missed check-in: ' . $r['prompt'], 'overdue' => $now - ctl_ts($r['due_at'])]; }
+    $q = $pdo->prepare("SELECT paid_until FROM control_toys WHERE member_id = ? AND status = 'active' AND paid_until < $N AND (fee_dismissed_for IS NULL OR fee_dismissed_for <> paid_until)");
+    $q->execute([$mid]); foreach ($q as $r) { $out[] = ['type' => 'fee', 'id' => $mid, 'member_id' => $mid, 'handle' => 'TEST', 'label' => 'Weekly fee overdue (' . price_label(ctl_price('weekly')) . ')', 'overdue' => $now - ctl_ts($r['paid_until'])]; }
+    $grace = (int)(ctl_cfg_file()['lock_grace_h'] ?? 2);
+    $q = $pdo->prepare("SELECT l.id, l.ends_at, l.broke_at FROM control_lockdowns l JOIN control_toys t ON t.member_id = l.member_id WHERE l.member_id = ? AND t.status = 'active' AND l.alert_dismissed = 0 AND l.ended_early_at IS NULL AND l.obeyed_at IS NULL AND (l.broke_at IS NOT NULL OR l.ends_at < ($N - INTERVAL $grace HOUR))");
+    $q->execute([$mid]); foreach ($q as $r) { $b = $r['broke_at'] !== null; $out[] = ['type' => 'lockdown', 'id' => (int)$r['id'], 'member_id' => $mid, 'handle' => 'TEST', 'label' => $b ? 'Confessed to breaking lockdown' : 'Never confirmed obeying lockdown', 'overdue' => $now - ($b ? ctl_ts($r['broke_at']) : ctl_ts($r['ends_at']) + $grace * 3600)]; }
+    return $out;
 }
 function control_missed_count(): int { try { return count(control_missed()); } catch (Throwable $ex) { return 0; } }
 

@@ -23,7 +23,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         } elseif (rate_count('mlogin', 900, $h) >= 10 || rate_count('mloginem', 900, $eh) >= 8 || rate_count('mlogin', 900) >= 150) {
             $error = 'Too many attempts. Please wait 15 minutes and try again.';
         } else {
-            $st = db()->prepare('SELECT id, password_hash, session_ver FROM members WHERE email = ?');
+            $st = db()->prepare('SELECT id, password_hash, session_ver FROM members WHERE email = ? AND is_test = 0');
             $st->execute([$email]);
             $row = $st->fetch();
             // Always do one bcrypt operation so a wrong email takes as long as a wrong password.

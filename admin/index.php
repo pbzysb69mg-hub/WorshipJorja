@@ -8,7 +8,7 @@ $admin = admin_boot(false);
 tribute_schema();
 messages_schema();
 $pdo = db();
-$vbHolders = (int)$pdo->query('SELECT COUNT(*) FROM member_badges b JOIN members m ON m.id = b.member_id')->fetchColumn();
+$vbHolders = (int)$pdo->query('SELECT COUNT(*) FROM member_badges b JOIN members m ON m.id = b.member_id WHERE m.is_test = 0')->fetchColumn();
 $pendProofs = tribute_pending_count();
 $unreadMsgs = messages_unread_for_owner();
 $ctlAlerts = [];
