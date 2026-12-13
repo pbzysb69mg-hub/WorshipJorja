@@ -1,0 +1,39 @@
+/* Sub ID Card Generator 💳 dark-pink luxury (matches sissy.css) */
+.sid-main { color: #fff; }
+.sid-hero { text-align: center; margin-bottom: 1.6rem; }
+.sid-kicker { letter-spacing: .18em; text-transform: uppercase; font-size: .8rem; color: #ffb3e6; margin: 0 0 .4rem; }
+.sid-main h1 { font-size: clamp(2.2rem, 9vw, 3.6rem); }
+.sid-sub { max-width: 600px; margin: .6rem auto 0; opacity: .9; }
+.sid-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.4rem; align-items: start; }
+@media (max-width: 900px) { .sid-layout { grid-template-columns: minmax(0, 1fr); } .sid-preview { order: -1; } }
+.sid-panel { background: linear-gradient(160deg, rgba(60,0,40,.75), rgba(15,0,12,.85)); border: 1px solid rgba(255,0,170,.35); border-radius: 22px; padding: 1.3rem 1.1rem; margin: 0 0 1.4rem; box-shadow: 0 0 30px rgba(255,0,170,.12); }
+.sid-main h2 { text-align: center; color: #ff7ad1; font-size: clamp(1.25rem, 5vw, 1.6rem); margin: 0 0 .9rem; }
+.sid-label { display: block; font-weight: 800; color: #ffd1f0; margin: 1.1rem 0 .5rem; }
+.sid-label:first-of-type { margin-top: 0; }
+.sid-label em { font-style: normal; font-weight: 600; font-size: .82rem; color: #ffb3e6; opacity: .85; }
+.sid-input { width: 100%; padding: .85rem 1rem; border-radius: 14px; border: 2px solid rgba(255,79,195,.5); background: rgba(0,0,0,.4); color: #fff; font-size: 1.05rem; font-family: inherit; }
+.sid-input:focus { outline: none; border-color: #ff4fc3; box-shadow: 0 0 16px rgba(255,79,195,.5); }
+.sid-pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sid-pill { padding: .55rem .9rem; border-radius: 999px; border: 2px solid rgba(255,255,255,.25); background: rgba(255,255,255,.05); color: #fff; font-weight: 700; font-size: .9rem; cursor: pointer; font-family: inherit; transition: transform .12s, box-shadow .12s; }
+.sid-pill:hover { border-color: #ff4fc3; }
+.sid-pill[aria-pressed="true"] { background: linear-gradient(135deg, #ff4fc3, #ff1493); border-color: #ffd1f0; box-shadow: 0 0 16px rgba(255,79,195,.65); }
+.sid-tax { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+.sid-taxbtn { border-radius: 14px; padding: .7rem .5rem; border: 2px solid rgba(255,255,255,.25); background: rgba(255,255,255,.05); color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: inherit; }
+.sid-taxbtn b { font-size: 1.05rem; }
+.sid-taxbtn span { font-size: .75rem; opacity: .85; }
+.sid-taxbtn.is-on { background: linear-gradient(135deg, #ff4fc3, #ff1493); border-color: #ffd1f0; box-shadow: 0 0 18px rgba(255,79,195,.6); }
+.sid-photo { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.sid-file { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sid-up, .sid-rm { padding: .7rem 1.1rem; border-radius: 999px; border: 2px solid #ff4fc3; background: transparent; color: #fff; font-weight: 700; cursor: pointer; font-family: inherit; font-size: .95rem; }
+.sid-file:focus-visible + .sid-rm, .sid-file:focus-visible ~ .sid-up { outline: 2px solid #fff; }
+.sid-up:hover, .sid-rm:hover { background: rgba(255,0,170,.2); }
+.sid-note { font-size: .82rem; opacity: .8; margin: .8rem 0 0; }
+.sid-preview .sid-note { text-align: center; }
+.sid-canvaswrap { border-radius: 26px; box-shadow: 0 0 40px rgba(255,0,170,.45); line-height: 0; }
+#sidCanvas { width: 100%; height: auto; aspect-ratio: 1200 / 750; border-radius: 26px; display: block; }
+.sid-verdict { text-align: center; margin: 1rem 0 .9rem; font-weight: 700; color: #ffd86b; min-height: 1.5em; }
+.sid-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .7rem; }
+.sid-go { display: flex; justify-content: center; align-items: center; padding: .95rem 1rem; border: none; border-radius: 999px; cursor: pointer; font-weight: 800; font-size: .98rem; color: #fff; text-decoration: none; text-align: center; font-family: inherit; background: linear-gradient(135deg, #ff00aa, #ff4fc3 50%, #c4007a); box-shadow: 0 0 24px rgba(255,0,170,.5); }
+.sid-go.alt { background: linear-gradient(135deg, #d4a017, #ffd86b 50%, #b8860b); color: #2a1500; box-shadow: 0 0 20px rgba(255,216,107,.4); }
+.sid-fine { text-align: center; font-size: .78rem; opacity: .7; margin: .5rem 0 1rem; }
+.sid-fine a { color: #ffb3e6; }
