@@ -20,6 +20,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             goon_delete_for_member($id);
             confessions_delete_for_member($id);
             kneeling_delete_for_member($id);
+            tribute_delete_for_member($id);
             $pdo->prepare('DELETE FROM members WHERE id = ?')->execute([$id]);
             $notice = 'Account deleted.';
         }

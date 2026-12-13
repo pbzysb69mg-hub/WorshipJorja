@@ -1,0 +1,9 @@
+# Defence in depth: never serve anything from here over the web.
+# (Proof screenshots are re-encoded and stored in MySQL, see private/tribute_lib.php; they are only served via admin/tribute-proof-img.php.)
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

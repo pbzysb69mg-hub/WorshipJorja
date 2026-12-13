@@ -5,7 +5,10 @@ require __DIR__ . '/private/lib.php';
 require __DIR__ . '/private/layout.php';
 
 member_session_start();
-if (member_current()) { header('Location: freebies.php'); exit; }
+$nextKey = (string)($_POST['next'] ?? $_GET['next'] ?? '');
+$next = safe_next($nextKey);
+if ($next === '') { $nextKey = ''; }
+if (member_current()) { header('Location: ' . ($next !== '' ? $next : 'freebies.php')); exit; }
 
 $error = '';
 $email = '';
@@ -48,7 +51,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $id = (int)$pdo->lastInsertId();
                     if ($mk) { marketing_optin($email, $name); }
                     member_login(['id' => $id, 'session_ver' => 1, 'role' => $role, 'email' => $email]);
-                    header('Location: freebies.php?welcome=1');
+                    header('Location: ' . ($next !== '' ? $next : 'freebies.php?welcome=1'));
                     exit;
                 }
             }
@@ -71,6 +74,7 @@ page_head('Join free', '', '', [
         <?php if ($error !== ''): ?><div class="st-alert" role="alert"><?= e($error) ?></div><?php endif; ?>
         <form method="post" action="join.php" novalidate autocomplete="on">
             <?= csrf_field() ?>
+            <input type="hidden" name="next" value="<?= e($nextKey) ?>">
             <label class="st-label" for="jName">Name or username (optional)</label>
             <input class="st-input" id="jName" name="name" type="text" maxlength="60" autocomplete="nickname" value="<?= e($name) ?>">
             <label class="st-label" for="jEmail">Email</label>
@@ -89,6 +93,6 @@ page_head('Join free', '', '', [
             </label>
             <button class="st-btn" type="submit">CREATE MY FREE ACCOUNT 💅</button>
         </form>
-        <div class="st-links"><span>Already a member?</span><a href="login.php">Log in</a></div>
+        <div class="st-links"><span>Already a member?</span><a href="login.php<?= $nextKey !== '' ? '?next=' . e($nextKey) : '' ?>">Log in</a></div>
     </div>
 <?php page_foot();

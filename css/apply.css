@@ -112,3 +112,62 @@
 .ap-hb-tx i { display: block; font-style: normal; font-weight: 700; font-size: .86rem; margin-top: 3px; color: #ffe6f6; }
 .ap-hb-dl { flex: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fff; color: #d6008f; font-weight: 900; font-size: 1.2rem; }
 @media (max-width: 420px) { .ap-handbook { gap: 10px; padding: 10px 12px; } .ap-hb-tx b { font-size: 1rem; } .ap-hb-tx i { font-size: .8rem; } }
+
+
+/* ---- "Already tributed?" proof + Verified Member Badge ---- */
+.ap-btn-ghost { color: #fff; background: rgba(255,255,255,.08); border: 2px solid var(--baby); box-shadow: 0 0 16px rgba(255,47,179,.45); margin-left: 6px; }
+.tp-sec { scroll-margin-top: 90px; }
+.tp-card { position: relative; overflow: hidden; text-align: center; padding: 28px 18px 26px; border-radius: 28px; border: 3px solid transparent;
+  background: linear-gradient(160deg, rgba(255,47,179,.28), rgba(40,0,30,.92) 45%, rgba(255,216,107,.18)) padding-box, linear-gradient(135deg,#fff2b8,#ffd86b,#ff2fb3,#ffd86b,#fff2b8) border-box;
+  box-shadow: 0 0 34px rgba(255,47,179,.45), 0 0 60px rgba(255,216,107,.18); }
+.tp-shine { position: absolute; inset: -40% -10%; background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.14) 50%, transparent 60%); animation: tpShine 6s linear infinite; pointer-events: none; }
+@keyframes tpShine { from { transform: translateX(-60%); } to { transform: translateX(60%); } }
+.tp-kicker { font-family: var(--bub); color: var(--gold); letter-spacing: .14em; font-size: .85rem; margin: 0 0 .4rem; text-transform: uppercase; }
+.tp-card h2 span { display: block; font-size: .62em; margin-top: .35rem; background: linear-gradient(180deg,#fff7d6,#ffd86b 55%,#ffb52e); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 2px 0 #8a5200); }
+.tp-lead { max-width: 36rem; margin: .8rem auto 1.1rem; color: #ffe3f3; line-height: 1.55; position: relative; }
+.tp-alert { position: relative; max-width: 36rem; margin: 0 auto 1rem; padding: 12px 16px; border-radius: 14px; background: rgba(255,60,90,.18); border: 1px solid #ff6b86; color: #fff; }
+.tp-alert.ok { background: rgba(255,216,107,.14); border-color: var(--gold); color: #fff3cf; }
+.tp-lock { position: relative; max-width: 34rem; margin: 0 auto; padding: 18px 16px; border-radius: 20px; border: 2px dashed var(--baby); background: rgba(255,255,255,.05); }
+.tp-lock-title { font-family: var(--bub); font-size: 1.2rem; color: #fff; margin: 0 0 .4rem; }
+.tp-lock p { color: #ffe3f3; line-height: 1.5; margin: 0 0 .4rem; }
+.tp-btns { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.tp-btns .ap-btn-ghost { margin-left: 0; }
+.tp-fine { position: relative; color: #e9c9dc; font-size: .86rem; line-height: 1.45; margin: .8rem auto 0; max-width: 34rem; }
+.tp-form { position: relative; text-align: left; max-width: 40rem; margin: 0 auto; padding: 18px 16px 20px; border-radius: 22px; background: rgba(255,255,255,.06); border: 2px solid rgba(255,216,107,.55); }
+.tp-form-title { font-family: var(--bub); font-size: 1.35rem; text-align: center; color: #fff; text-shadow: 0 2px 0 #c4007a; margin: 0 0 .2rem; }
+.tp-grid { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
+@media (min-width: 640px) { .tp-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.tp-drop { position: relative; display: flex; align-items: center; justify-content: center; min-height: 150px; padding: 16px; border-radius: 18px; border: 3px dashed #ff8fd0; background: rgba(255,47,179,.08); cursor: pointer; text-align: center; transition: border-color .15s, background .15s; }
+.tp-drop.is-over, .tp-drop:hover { border-color: var(--gold); background: rgba(255,216,107,.1); }
+.tp-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.tp-drop:focus-within { outline: 3px solid #fff; outline-offset: 3px; }
+.tp-drop-empty { display: flex; flex-direction: column; gap: 4px; color: #ffe3f3; }
+.tp-drop-empty b { font-family: var(--bub); font-weight: 400; font-size: 1.15rem; color: #fff; }
+.tp-drop-empty i { font-style: normal; font-size: .85rem; color: #e9c9dc; }
+.tp-drop-ic { font-size: 2rem; }
+.tp-drop-prev { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #ffe3f3; font-size: .85rem; word-break: break-all; }
+.tp-drop-prev img { max-width: 220px; max-height: 220px; border-radius: 12px; border: 2px solid var(--gold); box-shadow: 0 0 16px rgba(255,216,107,.5); object-fit: contain; background: #000; }
+.tp-form .ap-check { margin-top: 1rem; }
+.tp-send { display: block; width: 100%; margin-top: 1rem; }
+.tp-pending { position: relative; max-width: 32rem; margin: 1rem auto 0; padding: 18px 16px; border-radius: 20px; border: 2px solid var(--gold); background: rgba(255,216,107,.1); text-align: left; }
+.tp-pending-title { font-family: var(--bub); color: var(--gold); text-align: center; font-size: 1.1rem; margin: 0 0 .7rem; animation: apTwinkle 2.4s ease-in-out infinite; }
+.tp-pending-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(255,216,107,.25); color: #ffe3f3; }
+.tp-pending-row b { color: #fff; text-align: right; overflow-wrap: anywhere; }
+.tp-more { position: relative; max-width: 40rem; margin: 1.2rem auto 0; text-align: left; }
+.tp-more summary { cursor: pointer; text-align: center; color: var(--baby); font-weight: 700; margin-bottom: .8rem; }
+.tp-badge { position: relative; max-width: 440px; aspect-ratio: 1.586; margin: .4rem auto 1rem; padding: 20px 22px; border-radius: 24px; text-align: left; overflow: hidden; color: #4a0030;
+  background: linear-gradient(135deg,#ff2fb3 0%,#ff8fd0 32%,#ffe0f2 52%,#ff8fd0 72%,#c4007a 100%); border: 4px solid #ffd86b;
+  box-shadow: 0 0 0 2px #fff inset, 0 0 30px rgba(255,47,179,.8), 0 0 50px rgba(255,216,107,.45); animation: tpGlow 3s ease-in-out infinite; display: flex; flex-direction: column; }
+@keyframes tpGlow { 50% { box-shadow: 0 0 0 2px #fff inset, 0 0 42px rgba(255,47,179,1), 0 0 70px rgba(255,216,107,.7); } }
+.tp-badge-top { display: flex; align-items: center; gap: 10px; }
+.tp-crest { font-size: 1.6rem; }
+.tp-badge-brand { font-family: var(--bub); font-size: 1.05rem; letter-spacing: .06em; flex: 1; }
+.tp-chip { width: 48px; height: 36px; border-radius: 8px; background: linear-gradient(135deg,#fff2b8,#ffd86b 50%,#ffb52e); box-shadow: inset 0 0 0 2px rgba(138,82,0,.35); }
+.tp-badge-kind { margin: auto 0 .1rem; font-weight: 800; font-size: .8rem; letter-spacing: .14em; color: #7a0048; }
+.tp-badge-handle { margin: 0; font-family: var(--bub); font-size: clamp(1.4rem, 6vw, 2rem); color: #fff; text-shadow: 0 3px 0 #8a0058; line-height: 1.1; }
+.tp-badge-tier { margin: .25rem 0 .6rem; font-weight: 800; letter-spacing: .06em; }
+.tp-badge-foot { display: flex; justify-content: space-between; gap: 8px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; color: #5a0038; }
+.tp-stamp { position: absolute; right: 16px; top: 44%; transform: rotate(-14deg); border: 3px solid rgba(122,0,72,.7); color: rgba(122,0,72,.8); border-radius: 10px; padding: 4px 10px; font-weight: 900; font-size: .78rem; line-height: 1.15; text-align: center; letter-spacing: .08em; }
+@media (prefers-reduced-motion: reduce) { .tp-shine, .tp-badge, .tp-pending-title { animation: none; } }
+@media (max-width: 420px) { .ap-btn-ghost { margin-left: 0; } .tp-card { padding: 22px 12px; } .tp-form { padding: 14px 12px 16px; } }
+

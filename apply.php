@@ -8,9 +8,58 @@ require __DIR__ . '/private/applications.php';
 const APPLY_THRONE = 'https://throne.com/worshipjorja';
 const APPLY_THRONE_INITIAL = 'https://throne.com/worshipjorja/item/D5508F3B-33DC-4A5E-BB1D-E4FFEA7FB5AD'; // £40 initial tribute
 
+// ---- "Already tributed?" proof upload (members only). Never verifies anyone: it only queues a PENDING proof for the owner.
+$tpMember = member_current();
+$tpError = '';
+$tpNotice = (($_GET['tp'] ?? '') === 'sent' && $tpMember) ? 'Proof received. It’s pending Jorja’s approval. ⏳' : '';
+$tpOld = ['handle' => '', 'platform' => '', 'amount' => '', 'note' => ''];
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && (string)($_POST['action'] ?? '') === 'tribute_proof') {
+    try {
+        foreach ($tpOld as $k => $_) { $tpOld[$k] = clean_text((string)($_POST[$k] ?? ''), $k === 'note' ? 200 : 60); }
+        if (!$tpMember) {
+            http_response_code(401);
+            $tpError = 'Log in to your member account first so your badge attaches to you.';
+        } elseif (!same_origin_ok() || !csrf_ok()) {
+            $tpError = 'Your session timed out. Please try again.';
+        } elseif (trim((string)($_POST['website'] ?? '')) !== '') {
+            header('Location: apply.php?tp=sent#already-tributed'); exit;   // honeypot
+        } elseif (tribute_pending((int)$tpMember['id'])) {
+            $tpError = 'You already have a proof waiting. Be patient, Jorja will get to it.';
+        } elseif (rate_count('tproof', 86400, email_hash((string)$tpMember['email'])) >= TP_PER_DAY) {
+            $tpError = 'Too many submissions today. Come back tomorrow.';
+        } elseif (empty($_POST['confirm'])) {
+            $tpError = 'Tick the box to confirm this is a real screenshot of your own tribute.';
+        } else {
+            [$fields, $fErr] = tribute_fields($_POST);
+            if ($fErr !== '') {
+                $tpError = $fErr;
+            } else {
+                try {
+                    $proc = tribute_process_upload($_FILES['proof'] ?? null);
+                    tribute_store((int)$tpMember['id'], $fields, $proc);
+                    rate_record_for('tproof', email_hash((string)$tpMember['email']));
+                    header('Location: apply.php?tp=sent#already-tributed');
+                    exit;
+                } catch (RuntimeException $re) {
+                    $tpError = $re->getMessage();
+                }
+            }
+        }
+    } catch (Throwable $ex) {
+        error_log('tribute proof error: ' . $ex->getMessage());
+        $tpError = 'Something went wrong on our side. Please try again in a moment.';
+    }
+}
+$tpBadge = $tpMember ? tribute_badge((int)$tpMember['id']) : null;
+$tpPending = null; $tpRejected = null;
+try {
+    if ($tpMember) { $tpPending = tribute_pending((int)$tpMember['id']); if (!$tpPending && !$tpBadge) { $tpRejected = tribute_last_rejected((int)$tpMember['id']); } }
+} catch (Throwable $ex) { error_log('tribute status error: ' . $ex->getMessage()); }
+$tpDate = static fn(string $utc): string => (new DateTimeImmutable($utc, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Europe/London'))->format('j M Y');
+
 $fonts = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&amp;family=Fredoka:wght@500;600;700&amp;display=swap">'
-       . '<link rel="stylesheet" href="css/apply.css?v=3">';
+       . '<link rel="stylesheet" href="css/apply.css?v=4">';
 page_head('Apply to serve 👑', 'wide apply-main', $fonts, [
     'index' => true,
     'path' => '/apply.php',
@@ -47,6 +96,7 @@ $tips = [
         <p class="ap-lead">So you want to be my subby bitch? Cute. Everybody wants a spoilt Scouse princess to worship. Very few are willing to do the work, spend the money and shut up while they do it.</p>
         <p class="ap-lead big">This is where you find out whether you're one of them.</p>
         <a class="ap-btn gold" href="#apply-form">APPLY NOW ⬇</a>
+        <a class="ap-btn ap-btn-ghost" href="#already-tributed">ALREADY TRIBUTED? 👑</a>
         <a class="ap-handbook" href="api/handbook.php" download>
             <span class="ap-hb-ic" aria-hidden="true">📖</span>
             <span class="ap-hb-tx"><b>Read my FREE Paypig Handbook first</b><i>£40 before you talk, no exceptions 😈 · free PDF, no login</i></span>
@@ -74,6 +124,89 @@ $tips = [
         <div class="ap-tribute">
             <p><strong>A £40 initial tribute is mandatory with every application.</strong> No tribute, no application. It's final and non-refundable, and it doesn't guarantee you a place, it just earns you the privilege of being considered. Only send what you can comfortably afford.</p>
             <a class="ap-btn gold" href="<?= e(APPLY_THRONE_INITIAL) ?>" target="_blank" rel="noopener">🎁 SEND £40 INITIAL TRIBUTE</a>
+        </div>
+    </section>
+
+    <section class="ap-sec tp-sec" id="already-tributed" aria-labelledby="tpTitle">
+        <div class="tp-card">
+            <span class="tp-shine" aria-hidden="true"></span>
+            <p class="tp-kicker">✦ Official ✦ Verified ✦ Owned ✦</p>
+            <h2 id="tpTitle">Already tributed?<br><span>Claim your official Member Badge 👑</span></h2>
+            <p class="tp-lead">Sent me money already? Cute. Now make it official. Upload your proof, I check it myself, and if it’s real you get my <b>Verified Member Badge</b> and status stamped on your account. Fake screenshots get laughed at and blocked.</p>
+            <?php if ($tpNotice !== ''): ?><div class="tp-alert ok" role="status"><?= e($tpNotice) ?></div><?php endif; ?>
+            <?php if ($tpError !== ''): ?><div class="tp-alert" role="alert"><?= e($tpError) ?></div><?php endif; ?>
+
+<?php if (!$tpMember): ?>
+            <div class="tp-lock">
+                <p class="tp-lock-title">🔒 Log in first, so your badge attaches to <i>you</i></p>
+                <p>Badges and status live on your free worshipjorja.co.uk member account. Log in or make one in 30 seconds, and you’ll land right back here to upload your proof.</p>
+                <div class="tp-btns">
+                    <a class="ap-btn gold" href="login.php?next=apply">LOG IN 👑</a>
+                    <a class="ap-btn ap-btn-ghost" href="join.php?next=apply">CREATE FREE ACCOUNT</a>
+                </div>
+            </div>
+<?php else: ?>
+<?php if ($tpBadge): ?>
+            <div class="tp-badge" id="tpBadge" data-handle="<?= e((string)$tpBadge['handle']) ?>" data-tier="<?= e(strtoupper((string)$tpBadge['label'])) ?>" data-emoji="<?= e((string)$tpBadge['emoji']) ?>" data-date="<?= e($tpDate((string)$tpBadge['granted_at'])) ?>" data-serial="<?= e((string)$tpBadge['serial']) ?>">
+                <div class="tp-badge-top"><span class="tp-crest" aria-hidden="true">👑</span><span class="tp-badge-brand">WORSHIP JORJA</span><span class="tp-chip" aria-hidden="true"></span></div>
+                <p class="tp-badge-kind">VERIFIED TRIBUTED SUB</p>
+                <p class="tp-badge-handle"><?= e((string)$tpBadge['handle']) ?></p>
+                <p class="tp-badge-tier"><?= e((string)$tpBadge['emoji']) ?> <?= e(strtoupper((string)$tpBadge['label'])) ?></p>
+                <div class="tp-badge-foot"><span>VERIFIED <?= e(strtoupper($tpDate((string)$tpBadge['granted_at']))) ?></span><span><?= e((string)$tpBadge['serial']) ?></span></div>
+                <span class="tp-stamp" aria-hidden="true">APPROVED<br>BY JORJA</span>
+            </div>
+            <div class="tp-btns"><button type="button" class="ap-btn gold" id="tpDownload">DOWNLOAD MY BADGE ⬇</button></div>
+            <p class="tp-fine">Your badge shows on your account and in the menu. Owned, officially. Now act like it.</p>
+<?php endif; ?>
+<?php if ($tpPending): ?>
+            <div class="tp-pending" role="status">
+                <p class="tp-pending-title">⏳ PROOF RECEIVED — PENDING JORJA’S APPROVAL</p>
+                <div class="tp-pending-row"><span>Submitted</span><b><?= e($tpDate((string)$tpPending['created_at'])) ?></b></div>
+                <div class="tp-pending-row"><span>Amount</span><b><?= e(price_label((float)$tpPending['amount_gbp'])) ?> via <?= e(TP_PLATFORMS[(string)$tpPending['platform']] ?? 'Other') ?></b></div>
+                <div class="tp-pending-row"><span>Handle</span><b><?= e((string)$tpPending['handle']) ?></b></div>
+                <p class="tp-fine">I check every proof myself. Sit tight, don’t spam me, and maybe send a little extra while you wait.</p>
+            </div>
+<?php else: ?>
+<?php if ($tpBadge): ?>
+            <details class="tp-more"><summary>Tributed again? Submit new proof for a status upgrade 💸</summary>
+<?php endif; ?>
+<?php if ($tpRejected): ?><div class="tp-alert" role="status">Your last proof wasn’t approved. Send a clear, real screenshot of your own tribute.</div><?php endif; ?>
+            <form class="tp-form" id="tpForm" method="post" action="apply.php#already-tributed" enctype="multipart/form-data" novalidate>
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="tribute_proof">
+                <div class="ap-hp" aria-hidden="true"><label for="tpWeb">Leave empty</label><input id="tpWeb" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+                <p class="tp-form-title">Official Proof of Tribute 🧾</p>
+                <div class="tp-grid">
+                    <div><label class="ap-lab" for="tpHandle">X @handle / sub name *</label>
+                    <input class="ap-in" id="tpHandle" name="handle" type="text" maxlength="60" required placeholder="@yourhandle" value="<?= e($tpOld['handle'] !== '' ? $tpOld['handle'] : (string)($tpBadge['handle'] ?? $tpMember['display_name'] ?? '')) ?>"></div>
+                    <div><label class="ap-lab" for="tpPlatform">Tribute platform *</label>
+                    <select class="ap-in" id="tpPlatform" name="platform" required>
+                        <option value="">Choose one...</option>
+<?php foreach (TP_PLATFORMS as $k => $v): ?>
+                        <option value="<?= e($k) ?>"<?= $tpOld['platform'] === $k ? ' selected' : '' ?>><?= e($v) ?></option>
+<?php endforeach; ?>
+                    </select></div>
+                    <div><label class="ap-lab" for="tpAmount">Tribute amount (£) *</label>
+                    <input class="ap-in" id="tpAmount" name="amount" type="text" inputmode="decimal" maxlength="10" required placeholder="40" value="<?= e($tpOld['amount']) ?>"></div>
+                    <div><label class="ap-lab" for="tpNote">Note / reference <span class="ap-opt">(optional)</span></label>
+                    <input class="ap-in" id="tpNote" name="note" type="text" maxlength="200" placeholder="e.g. Throne order, date sent" value="<?= e($tpOld['note']) ?>"></div>
+                </div>
+                <label class="ap-lab" for="tpFile">Upload proof of tribute screenshot *</label>
+                <label class="tp-drop" id="tpDrop" for="tpFile">
+                    <input id="tpFile" name="proof" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" required>
+                    <span class="tp-drop-empty" id="tpDropEmpty"><span class="tp-drop-ic" aria-hidden="true">🧾</span><b>Drop your screenshot here</b><i>or tap to choose · JPG, PNG or WEBP · max 5MB</i></span>
+                    <span class="tp-drop-prev" id="tpDropPrev" hidden><img id="tpPrevImg" alt="Preview of your screenshot"><span id="tpPrevName"></span></span>
+                </label>
+                <label class="ap-check"><input type="checkbox" name="confirm" value="1" required><span>This is a real, unedited screenshot of a tribute I sent myself. *</span></label>
+                <p class="tp-fine">Only Jorja ever sees your screenshot. It’s stored privately, location data is stripped, and nothing is public. Uploading doesn’t get you a badge: Jorja approves every one by hand.</p>
+                <p class="ap-err" id="tpErr" role="alert" hidden></p>
+                <button type="submit" class="ap-btn gold tp-send" id="tpSend">SUBMIT PROOF &amp; CLAIM MY BADGE 👑</button>
+            </form>
+<?php if ($tpBadge): ?>
+            </details>
+<?php endif; ?>
+<?php endif; ?>
+<?php endif; ?>
         </div>
     </section>
 

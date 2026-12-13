@@ -41,6 +41,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 goon_delete_for_member((int)$m['id']);
                 confessions_delete_for_member((int)$m['id']);
                 kneeling_delete_for_member((int)$m['id']);
+                tribute_delete_for_member((int)$m['id']);
                 $pdo->prepare('DELETE FROM members WHERE id = ?')->execute([$m['id']]);
                 // Also stop marketing emails to this address (the address stays on file only as "unsubscribed").
                 $pdo->prepare('UPDATE subscribers SET unsubscribed_at = ? WHERE email = ? AND unsubscribed_at IS NULL')->execute([now_utc(), $m['email']]);
@@ -64,6 +65,17 @@ $joined = date('j M Y', strtotime((string)$m['created_at'] . ' UTC'));
         <?php if ($error !== '' && $errBox === ''): ?><div class="st-alert" role="alert"><?= e($error) ?></div><?php endif; ?>
         <div class="acct-row"><span>Email</span><span><?= e((string)$m['email']) ?></span></div>
         <div class="acct-row"><span>Member since</span><span><?= e($joined) ?></span></div>
+        <?php
+        $vb = tribute_badge((int)$m['id']);
+        $vp = $vb ? null : tribute_pending((int)$m['id']);
+        $ld = static fn(string $u): string => (new DateTimeImmutable($u, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Europe/London'))->format('j M Y');
+        ?>
+        <div class="acct-row"><span>Status</span><span>
+            <?php if ($vb): ?><span class="wj-vbadge">👑 VERIFIED · <?= e($vb['emoji']) ?> <?= e(strtoupper($vb['label'])) ?></span>
+            <?php elseif ($vp): ?><span class="wj-vpending">⏳ Pending verification</span>
+            <?php else: ?>Not verified · <a href="apply.php#already-tributed">Claim your badge 👑</a><?php endif; ?>
+        </span></div>
+        <?php if ($vb): ?><div class="acct-row"><span>Verified</span><span><?= e($ld((string)$vb['granted_at'])) ?> · <a href="apply.php#already-tributed">View badge</a></span></div><?php endif; ?>
         <a class="st-btn" href="freebies.php">GO TO FREEBIES 🎁</a>
         <a class="st-btn alt" href="my-stats.php">My goon stats &amp; badges</a>
         <a class="st-btn alt" href="confessions.php">Confession wall</a>

@@ -28,6 +28,7 @@ $admin = admin_boot(false);
   <a href="kneeling-wall.php">Kneeling Wall<?= kneeling_nav_badge() ?><span>Approve or remove the kneeling pics subs upload. Nothing shows on the wall until you approve it.</span></a>
   <a href="downloads.php">Downloads<span>How many times each freebie has been downloaded, in total and by different members.</span></a>
   <a href="advent.php">Advent<span>"I did it" messages from the Advent Tasks calendar, with counts per day.</span></a>
+  <a href="tribute-proofs.php">Tribute Proofs &amp; Member Badges<?= tribute_nav_badge() ?><span>Proof-of-tribute screenshots from the Apply page. View each proof, pick a tier and approve to grant the Verified Member Badge, or reject. Nobody is verified until you approve.</span></a>
   <a href="applications.php">Applications<span>Sub / slave applications from the Apply page: fetishes, monitoring opt-ins, accept or reject.</span></a>
   <a href="stats.php">Stats<span>Visitors and page views today, 7 days and all time, plus apply page views, applications and conversion.</span></a>
 </div>

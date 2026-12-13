@@ -205,3 +205,8 @@ details.acct-more summary { cursor: pointer; color: #ff9ed2; font-weight: 700; p
 @media (min-width: 1101px) and (max-width: 1230px) {
     nav.navbar .nav-links.store-nav .nav-link, nav.navbar .nav-links.store-nav .nav-logout button.nav-link { padding: 8px 4px; font-size: 0.68rem; }
 }
+
+/* Verified Member Badge (tribute proofs approved by the owner) */
+.wj-vbadge { display: inline-block; padding: 4px 12px; border-radius: 9999px; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.06em; color: #4a0030; background: linear-gradient(135deg,#fff2b8,#ffd86b 40%,#ff8fd0); border: 1px solid #fff; box-shadow: 0 0 14px rgba(255,47,179,0.6); white-space: nowrap; }
+.wj-vpending { display: inline-block; padding: 4px 12px; border-radius: 9999px; font-weight: 700; font-size: 0.8rem; color: #ffd86b; border: 1px dashed #ffd86b; }
+.wj-vdot { display: inline-block; margin-left: 2px; filter: drop-shadow(0 0 6px rgba(255,216,107,0.9)); }

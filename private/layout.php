@@ -63,7 +63,8 @@ function page_head(string $title, string $mainClass = '', string $extraHead = ''
         if (is_owner($m)) {
             $nav .= '<a href="admin/" class="nav-link">OWNER</a>';
         }
-        $nav .= '<a href="account.php" class="nav-link">MY ACCOUNT</a>'
+        $vb = tribute_badge((int)$m['id']);
+        $nav .= '<a href="account.php" class="nav-link">MY ACCOUNT' . ($vb ? ' <span class="wj-vdot" title="' . e($vb['label']) . ' (verified by Jorja)">' . e($vb['emoji']) . '</span>' : '') . '</a>'
               . '<form method="post" action="logout.php" class="nav-logout">' . csrf_field() . '<button type="submit" class="nav-link">LOG OUT</button></form>';
     } else {
         $nav .= '<a href="freebies.php" class="nav-link">🔒 FREEBIES</a>';
@@ -74,7 +75,7 @@ function page_head(string $title, string $mainClass = '', string $extraHead = ''
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
        . '<meta name="viewport" content="width=device-width, initial-scale=1.0">' . seo_tags($seo)
        . '<title>' . (isset($seo['title']) ? e((string)$seo['title']) : e($title) . ' • WORSHIP JORJA') . '</title>'
-       . '<link rel="stylesheet" href="css/shared.css?v=7"><link rel="stylesheet" href="css/store.css?v=12">' . $extraHead . '</head><body>'
+       . '<link rel="stylesheet" href="css/shared.css?v=7"><link rel="stylesheet" href="css/store.css?v=13">' . $extraHead . '</head><body>'
        . '<nav class="navbar"><div class="nav-container"><a href="index.html" class="logo"><span class="logo-text">WORSHIP JORJA</span></a>'
        . '<button type="button" class="store-hamburger" id="storeHamburger" aria-label="Menu">☰</button>'
        . '<div class="nav-links store-nav" id="storeNavLinks">' . $nav . '</div></div></nav><main class="store-main' . ($mainClass !== '' ? ' ' . e($mainClass) : '') . '">';
