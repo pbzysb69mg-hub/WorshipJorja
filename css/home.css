@@ -171,3 +171,11 @@ h2, h3, .members-title, .page-header h2 { font-family: var(--serif); letter-spac
 .hamburger { padding: 4px 8px; line-height: 1; }
 @media (max-width: 768px) { .navbar .logo-text { font-size: 1.25rem; } .quick-tribute-btn { padding: 8px 12px; font-size: .74rem; white-space: nowrap; } .nav-container { gap: 6px; } }
 @media (max-width: 370px) { .nav-container { padding: 0 .6rem; } .navbar .logo-text { font-size: 1.02rem; } .quick-tribute-btn { padding: 7px 9px; font-size: .68rem; } .hamburger { padding: 4px 4px; font-size: 1.3rem; } .wj-hero h1 { font-size: 3.1rem; } }
+
+/* Hero title: cute glossy pink script (Pacifico) */
+.wj-hero h1.wj-title, .wj-hero h1 { position: relative; display: inline-block; font-family: 'Pacifico', 'Playfair Display', cursive; font-weight: 400; font-size: clamp(3.4rem, 17.5vw, 5.2rem); line-height: 1.08; letter-spacing: 0; margin: .55rem 0 .35rem; padding: .02em .1em .1em; }
+.wj-hero h1, .wj-hero h1 span { background: linear-gradient(180deg, #fff4fb 0%, #ffc2e4 18%, #ff79c1 38%, #ff2f92 56%, #ff5aae 76%, #ffc4e6 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; text-shadow: none;
+  filter: drop-shadow(0 2px 1px rgba(110,0,55,.55)) drop-shadow(0 0 14px rgba(255,47,146,.7)) drop-shadow(0 0 30px rgba(255,47,146,.35)); }
+.wj-hero h1 span { display: block; font-style: normal; font-weight: 400; font-size: 1.12em; padding-right: .08em; margin-top: -.06em; }
+@media (min-width: 900px) { .wj-hero h1 { font-size: clamp(4.6rem, 7.2vw, 6.6rem); } }
+@media (max-width: 370px) { .wj-hero h1 { font-size: 3.15rem; } }

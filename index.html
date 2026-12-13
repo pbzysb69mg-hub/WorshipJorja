@@ -50,11 +50,10 @@
       ]
     }
     </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500;1,700&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Bagel+Fat+One&family=Pacifico&display=swap">
+    <link rel="stylesheet" href="css/logo.css?v=1"><link rel="stylesheet" href="css/goon-collages.css?v=4">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
-        @import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap');
-        @import url('css/logo.css?v=1');
-        @import url('css/goon-collages.css?v=4');
         
         :root {
             --hot-pink: #ff00aa;
@@ -474,6 +473,7 @@
             .navbar .nav-links.show > * { flex-shrink: 0; }
         }
 </style>
+    <link rel="stylesheet" href="css/home.css?v=2">
     <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#ff2f92"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="WorshipJorja"><link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
 </head>
 <body>
@@ -522,52 +522,170 @@
         </div>
     </nav>
 
-    <!-- HOME -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="wj-spark" viewBox="0 0 24 24"><path d="M12 0c.7 6.6 5.4 11.3 12 12-6.6.7-11.3 5.4-12 12-.7-6.6-5.4-11.3-12-12C6.6 11.3 11.3 6.6 12 0z"/></symbol>
+<symbol id="wj-bow" viewBox="0 0 64 40"><defs><linearGradient id="wjbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9ccd"/><stop offset=".5" stop-color="#ff2f92"/><stop offset="1" stop-color="#b3096a"/></linearGradient></defs><path d="M32 20C21 3 2 0 2 13c0 14 19 17 30 7z" fill="url(#wjbg)"/><path d="M32 20C43 3 62 0 62 13c0 14-19 17-30 7z" fill="url(#wjbg)"/><path d="M31 24l-11 14 9-3 4-8zM33 24l11 14-9-3-4-8z" fill="url(#wjbg)"/><path d="M10 9c6-3 13 0 17 8" stroke="#fff" stroke-opacity=".55" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="20" rx="6" ry="7.5" fill="#d10f6e"/><ellipse cx="30.5" cy="17.5" rx="2" ry="3" fill="#fff" fill-opacity=".45"/></symbol>
+</defs></svg>
+    <!-- HOME (revamp) -->
     <section id="home" class="section active">
-        <div class="hero">
-            <div class="hero-bg" aria-hidden="true"><div class="hero-bg-fill"></div><div class="hero-bg-photo"></div><div class="hero-bg-shade"></div></div>
-            <div class="hero-content">
-                <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.1); padding:6px 18px; border-radius:9999px; margin-bottom:1.5rem;">✦ LIVERPOOL'S #1 BNWO PRINCESS</div>
-                <h1>WORSHIP<br>JORJA</h1>
-                <p style="font-size:1.35rem; color:#ff9ed2; margin-bottom:2.5rem;">"Spoilt, scouse & paid to exist"</p>
-                <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
-                    <button type="button" onclick="enterGoonFromCta()" class="btn btn-pink">ENTER GOON CHAMBER →</button>
-                    <a href="https://throne.com/worshipjorja" target="_blank" class="btn btn-secondary">TRIBUTE NOW</a>
-                    <a href="advent.php" class="btn btn-secondary">🎄 ADVENT TASKS</a>
-                    <a href="apply.php" class="btn btn-secondary">👑 APPLY TO SERVE</a>
-                    <a href="api/handbook.php" class="btn hero-handbook-btn" download><span aria-hidden="true">📖</span><span>FREE PAYPIG HANDBOOK<small>£40 before you talk, no exceptions 😈</small></span></a>
-                    <a href="https://allmylinks.com/jorjalove98" target="_blank" rel="noopener" class="btn btn-secondary hero-links-btn">💸 ALL MY LINKS &amp; PAYMENT METHODS</a>
+        <div class="wj-hero">
+            <div class="wj-hero-photo"><picture><source srcset="images/hero-bg-pink.webp" type="image/webp"><img src="images/hero-bg-pink.jpg" width="1500" height="2663" alt="Worship Jorja" fetchpriority="high" decoding="async"></picture></div>
+            <div class="wj-bauble-hang l" aria-hidden="true"><span class="wj-bauble"></span></div>
+            <div class="wj-bauble-hang r" aria-hidden="true"><span class="wj-bauble"></span></div>
+            <svg class="wj-twinkle wj-spark" style="top:22%;left:12%" aria-hidden="true"><use href="#wj-spark"/></svg>
+            <svg class="wj-twinkle wj-spark" style="top:12%;right:22%;animation-delay:-1.2s;width:11px;height:11px" aria-hidden="true"><use href="#wj-spark"/></svg>
+            <svg class="wj-twinkle wj-spark" style="top:38%;right:9%;animation-delay:-2.2s;width:13px;height:13px" aria-hidden="true"><use href="#wj-spark"/></svg>
+            <div class="wj-hero-copy">
+                <span class="wj-chip-top">✦ Liverpool's #1 BNWO princess</span>
+                <h1>Worship <span>Jorja</span></h1>
+                <p class="wj-tagline">"Spoilt, scouse &amp; paid to exist"</p>
+                <p class="wj-sub">Kneel softly. Pay loudly. I'll do the rest, la.</p>
+                <div class="wj-hero-cta">
+                    <a href="https://throne.com/worshipjorja" target="_blank" rel="noopener" class="wj-btn wj-btn-pink">💸 Tribute now</a>
+                    <a href="apply.php" class="wj-btn wj-btn-ghost">👑 Apply to serve</a>
+                    <button type="button" onclick="enterGoonFromCta()" class="wj-btn wj-btn-link">Enter the Goon Chamber →</button>
                 </div>
-                <div class="msg-callout" id="msgCallout">
-                    <span class="msg-callout-kicker">💌 NEW · PRIVATE MESSAGES</span>
-                    <h3>Message me right here. No Twitter/X needed.</h3>
-                    <p>Can't be arsed with X? Good. Make a free account and slide into my private inbox on the site, tributes, confessions, grovelling, the lot. I read everything, I reply when I feel like it. Don't chase me, toy 💅</p>
-                    <div class="msg-callout-btns">
-                        <a href="join.php?next=messages" class="btn btn-pink" id="msgCalloutBtn">JOIN FREE &amp; MESSAGE ME 💌</a>
-                        <a href="login.php?next=messages" class="btn btn-secondary" id="msgCalloutLogin">I HAVE AN ACCOUNT · LOG IN</a>
+            </div>
+        </div>
+
+        <!-- SERVE ME -->
+        <div class="wj-sec" id="serve">
+            <div class="wj-wrap">
+                <div class="wj-head">
+                    <span class="wj-eyebrow">Tribute &amp; devotion</span>
+                    <h2 class="wj-h2">Serve <em>me.</em></h2>
+                    <p class="wj-lede">Devotion has a price, toy. Pay it prettily.</p>
+                </div>
+                <div class="wj-serve-grid">
+                    <div class="wj-card wj-card-top">
+                        <span class="wj-ico">💸</span>
+                        <h3>Send tribute</h3>
+                        <p>Straight to my Throne. Send it, smile, and wait to be noticed.</p>
+                        <a href="https://throne.com/worshipjorja" target="_blank" rel="noopener" class="wj-btn wj-btn-pink wj-btn-block">Tribute now</a>
+                    </div>
+                    <div class="wj-card">
+                        <span class="wj-ico">👑</span>
+                        <h3>Apply to serve</h3>
+                        <p>Think you're good enough? Cute. Prove it.</p>
+                        <a href="apply.php" class="wj-btn wj-btn-pink wj-btn-block">Apply to serve</a>
+                    </div>
+                    <div class="wj-card">
+                        <span class="wj-ico">📖</span>
+                        <h3>Paypig handbook</h3>
+                        <p>Free. Read it before you dare speak to me.</p>
+                        <a href="api/handbook.php" class="wj-btn wj-btn-ghost wj-btn-block wj-hb" download><span>Free paypig handbook<small>£40 before you talk, no exceptions 😈</small></span></a>
                     </div>
                 </div>
-                <div class="msg-callout" id="controlCallout" style="margin-top:1.2rem">
-                    <span class="msg-callout-kicker">🎀📱 NEW · CONTROL APP · ENROLMENT OPEN</span>
-                    <h3>Welcome to your ruin 🎀</h3>
-                    <p>Hand me your phone, toy. Tasks with deadlines, lockdowns with a countdown, check-ins on command, a ledger of everything you owe, and a buyout if you ever want out. £50 enrolment covers your first week, then £20 a week. 18+, consensual, and you can walk away any time (you won't).</p>
-                    <div class="msg-callout-btns">
-                        <a href="control.php" class="btn btn-pink">ENROL ME 🎀</a>
-                        <a href="login.php?next=control" class="btn btn-secondary">MEMBERS · LOG IN</a>
-                    </div>
+                <div class="wj-linksbar"><a href="https://allmylinks.com/jorjalove98" target="_blank" rel="noopener" class="wj-btn wj-btn-ghost hero-links-btn">💸 All my links &amp; payment methods</a></div>
+            </div>
+        </div>
+
+        <!-- FEATURES -->
+        <div class="wj-sec" id="features">
+            <div class="wj-wrap">
+                <div class="wj-orn" aria-hidden="true"><i></i><svg class="wj-spark" style="width:16px;height:16px"><use href="#wj-spark"/></svg><svg class="bow"><use href="#wj-bow"/></svg><svg class="wj-spark" style="width:16px;height:16px"><use href="#wj-spark"/></svg><i></i></div>
+                <div class="wj-head" style="margin-top:1.6rem">
+                    <span class="wj-eyebrow">The toy box</span>
+                    <h2 class="wj-h2">Pick your <em>poison.</em></h2>
+                    <p class="wj-lede">Everything here is mine. You're just visiting.</p>
                 </div>
-                <div class="msg-callout" id="appCallout" style="margin-top:1.2rem">
-                    <span class="msg-callout-kicker">📲 NEW · WORSHIPJORJA APP</span>
-                    <h3>Get the WorshipJorja app 🎀</h3>
-                    <p>Save me to your home screen, toy. I want to live on your phone. One tap on my pink WJ icon and you're straight back in front of me. Free, no app store needed.</p>
-                    <div class="msg-callout-btns">
-                        <a href="app.php" class="btn btn-pink">SHOW ME HOW 📲</a>
+                <div class="wj-feat-grid">
+                    <div class="wj-card wj-feature wj-feature-control" id="controlCallout">
+                        <span class="wj-kicker">🎀📱 New · Control App · Enrolment open</span>
+                        <h3>Welcome to your ruin 🎀</h3>
+                        <p>Hand me your phone, toy. Tasks with deadlines, lockdowns with a countdown, check-ins on command, a ledger of everything you owe and a buyout if you ever want out. £50 enrolment covers your first week, then £20 a week. 18+, consensual, and you can walk away any time (you won't).</p>
+                        <div class="wj-btns">
+                            <a href="control.php" class="wj-btn wj-btn-pink">Enrol me 🎀</a>
+                            <a href="login.php?next=control" class="wj-btn wj-btn-ghost">Members · log in</a>
+                        </div>
+                    </div>
+                    <div class="wj-card wj-feature" id="msgCallout">
+                        <span class="wj-kicker">💌 New · Private messages</span>
+                        <h3>Message me right here. No Twitter/X needed.</h3>
+                        <p>Make a free account and slide into my private inbox: tributes, confessions, grovelling, the lot. I read everything, I reply when I feel like it. Don't chase me, toy 💅</p>
+                        <div class="wj-btns">
+                            <a href="join.php?next=messages" class="wj-btn wj-btn-pink" id="msgCalloutBtn">Join free &amp; message me 💌</a>
+                            <a href="login.php?next=messages" class="wj-btn wj-btn-ghost" id="msgCalloutLogin">I have an account · log in</a>
+                        </div>
+                    </div>
+                    <a class="wj-tile" href="sub-id.php"><span class="wj-ico">💳</span><h3>Sub ID</h3><p>Your collar, on a card. Show it off.</p><span class="go">Get yours →</span></a>
+                    <a class="wj-tile" href="wheel.php"><span class="wj-ico">🎡</span><h3>Wheel of Ruin</h3><p>Spin it. Lose it. Pay for it.</p><span class="go">Spin →</span></a>
+                    <a class="wj-tile" href="advent.php"><span class="wj-ico">🎄</span><h3>Advent tasks</h3><p>A task a day till Christmas. Don't miss one.</p><span class="go">Open today →</span></a>
+                    <a class="wj-tile" href="freebies.php"><span class="wj-ico">🔒</span><h3>Freebies</h3><p>Wallpapers for the well-behaved. Members only.</p><span class="go">Unlock →</span></a>
+                </div>
+                <div class="wj-more">
+                    <span class="wj-eyebrow">More of me</span>
+                    <div class="wj-chips">
+                        <button type="button" class="wj-chip" onclick="navigateTo('goon')">🔥 Goon Chamber</button>
+                        <button type="button" class="wj-chip" onclick="navigateTo('goongallery')">📸 Goon Gallery</button>
+                        <button type="button" class="wj-chip" onclick="navigateTo('tribute')">🌸 Tribute Temple</button>
+                        <a class="wj-chip" href="kneeling-wall.php">🧎 Kneeling Wall</a>
+                        <a class="wj-chip" href="confessions.php">🗣️ Confessions</a>
+                        <a class="wj-chip" href="sissy.php">🎀 Sissy</a>
+                        <a class="wj-chip" href="locked.html">🔒 Get Locked</a>
+                        <button type="button" class="wj-chip" onclick="navigateTo('about')">✨ About me</button>
                     </div>
                 </div>
             </div>
         </div>
-    </section>
 
+        <!-- GET THE APP -->
+        <div class="wj-sec wj-app" id="getapp">
+            <div class="wj-wrap">
+                <div class="wj-app-card" id="appCallout">
+                    <div class="wj-app-phone" aria-hidden="true"><div class="bar"></div><div class="wj-app-icons"><i></i><i></i><i></i><i></i><img src="images/app/icon-192.png" width="192" height="192" alt=""><i></i><i></i><i></i><i></i></div></div>
+                    <div>
+                        <span class="wj-kicker">📲 New · WorshipJorja app</span>
+                        <h3>Get the WorshipJorja app 🎀</h3>
+                        <p>Save me to your home screen, toy. One tap on my pink WJ icon and you're straight back in front of me. Free, no app store needed.</p>
+                        <div class="wj-btns" style="justify-content:inherit"><a href="app.php" class="wj-btn wj-btn-pink">Show me how 📲</a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- JOIN FREE + NEWSLETTER -->
+        <div class="wj-sec" id="join">
+            <div class="wj-wrap">
+                <div class="wj-head">
+                    <span class="wj-eyebrow">Free to join</span>
+                    <h2 class="wj-h2">Join <em>free</em> 💖</h2>
+                    <p class="wj-lede">Make a <strong>free account</strong> to unlock the <strong>Freebies</strong>, save your Goon Chamber stats and badges, and post on the confession wall.</p>
+                </div>
+                <div class="wj-join-grid">
+                    <div class="members-card" id="memberCta">
+                        <h3>Free account</h3>
+                        <p class="wj-card-sub">Be a good toy and get rewarded.</p>
+                        <ul class="members-perks">
+                            <li>🖥️ Desktop wallpapers</li>
+                            <li>📱 iPhone wallpapers &amp; lock screens</li>
+                            <li>🎁 Extras &amp; surprises added regularly</li>
+                        </ul>
+                        <a class="ml-btn as-link" id="memberJoinBtn" href="join.php">Create free account 💅</a>
+                        <a class="ml-btn as-link alt" id="memberLoginBtn" href="login.php">Log in</a>
+                    </div>
+                    <form id="mailingForm" class="members-card" novalidate>
+                        <h3>Just want the emails? 💌</h3>
+                        <p class="wj-card-sub">No account needed. New videos, pics and sessions, straight to you.</p>
+                        <label class="sr-only" for="mlName">Name or username (optional)</label>
+                        <input type="text" id="mlName" name="name" class="ml-input" placeholder="Name or username (optional)" maxlength="60" autocomplete="nickname">
+                        <label class="sr-only" for="mlEmail">Your email</label>
+                        <input type="email" id="mlEmail" name="email" class="ml-input" placeholder="Your email" maxlength="254" autocomplete="email" inputmode="email" required>
+                        <div class="ml-hp" aria-hidden="true">
+                            <label for="mlWebsite">Leave this field empty</label>
+                            <input type="text" id="mlWebsite" name="website" tabindex="-1" autocomplete="off">
+                        </div>
+                        <label class="ml-consent" for="mlConsent">
+                            <input type="checkbox" id="mlConsent" name="consent" value="1" required>
+                            <span>Yes, email me about new videos, pics and sessions. I'm 18+. Unsubscribe anytime. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></span>
+                        </label>
+                        <button type="submit" id="mlSubmit" class="ml-btn">Join the email list 💌</button>
+                        <div id="mlStatus" class="ml-status" role="status" aria-live="polite"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
     <!-- GOON CHAMBER -->
     <section id="goon" class="section">
         <div class="container">
@@ -710,40 +828,6 @@
         </div>
     </section>
 
-    <!-- JOIN FREE (member accounts + free mailing list) -->
-    <section id="gallery" class="section">
-        <div class="members-wrap">
-            <h2 class="members-title">JOIN FREE 💖</h2>
-            <p class="members-sub">Make a <strong>free account</strong> to unlock the <strong>Freebies</strong> tab, save your Goon Chamber stats and badges, and post on the confession wall (anyone can read it).</p>
-            <div class="members-card" id="memberCta">
-                <ul class="members-perks">
-                    <li>🖥️ Desktop wallpapers</li>
-                    <li>📱 iPhone wallpapers &amp; lock screens</li>
-                    <li>🎁 Extras &amp; surprises added regularly</li>
-                </ul>
-                <a class="ml-btn as-link" id="memberJoinBtn" href="join.php">CREATE FREE ACCOUNT 💅</a>
-                <a class="ml-btn as-link alt" id="memberLoginBtn" href="login.php">LOG IN</a>
-            </div>
-            <p class="members-or">Just want the emails? No account needed 💌</p>
-            <form id="mailingForm" class="members-card" novalidate>
-                <label class="sr-only" for="mlName">Name or username (optional)</label>
-                <input type="text" id="mlName" name="name" class="ml-input" placeholder="Name or username (optional)" maxlength="60" autocomplete="nickname">
-                <label class="sr-only" for="mlEmail">Your email</label>
-                <input type="email" id="mlEmail" name="email" class="ml-input" placeholder="Your email" maxlength="254" autocomplete="email" inputmode="email" required>
-                <div class="ml-hp" aria-hidden="true">
-                    <label for="mlWebsite">Leave this field empty</label>
-                    <input type="text" id="mlWebsite" name="website" tabindex="-1" autocomplete="off">
-                </div>
-                <label class="ml-consent" for="mlConsent">
-                    <input type="checkbox" id="mlConsent" name="consent" value="1" required>
-                    <span>Yes, email me about new videos, pics and sessions. I'm 18+. Unsubscribe anytime. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></span>
-                </label>
-                <button type="submit" id="mlSubmit" class="ml-btn">JOIN THE EMAIL LIST 💌</button>
-                <div id="mlStatus" class="ml-status" role="status" aria-live="polite"></div>
-            </form>
-        </div>
-    </section>
-
     <!-- SHOP -->
     <section id="shop" class="section">
         <div style="max-width:860px; margin:5rem auto; padding:0 1.5rem 3rem;">
@@ -806,6 +890,13 @@
 
     <footer class="site-footer">
         <div class="footer-inner">
+            <div class="wj-foot-brand">WORSHIP JORJA</div>
+            <p class="wj-foot-tag">Spoilt, scouse &amp; paid to exist.</p>
+            <div class="wj-socials">
+                <a class="wj-chip" href="https://x.com/worshipjorja" target="_blank" rel="noopener">𝕏 @worshipjorja</a>
+                <a class="wj-chip" href="https://throne.com/worshipjorja" target="_blank" rel="noopener">🎁 Throne</a>
+                <a class="wj-chip" href="https://allmylinks.com/jorjalove98" target="_blank" rel="noopener">💸 All my links</a>
+            </div>
             <nav class="footer-links" aria-label="Legal">
                 <a href="terms.html">Terms</a>
                 <a href="privacy.html">Privacy</a>
@@ -916,14 +1007,23 @@
         }
 
         function navigateTo(section) {
+            // Anchors inside Home (#serve, #features, #join...) and the old #gallery (join) tab scroll within Home
+            let scrollId = null;
+            if (section === 'gallery') section = 'join';
+            const probe = document.getElementById(section);
+            if (probe && !probe.classList.contains('section')) {
+                scrollId = section;
+                const host = probe.closest('.section');
+                section = host ? host.id : 'home';
+            }
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             const target = document.getElementById(section);
             if (target) {
                 target.classList.add('active');
                 currentSection = section;
-                history.replaceState(null, null, '#' + section);
+                history.replaceState(null, null, '#' + (scrollId || section));
                 document.querySelectorAll('.nav-link').forEach(link => {
-                    link.classList.toggle('active', link.dataset.section === section);
+                    link.classList.toggle('active', link.dataset.section === section || (scrollId === 'join' && link.dataset.section === 'gallery'));
                 });
 
                 if (section === 'goongallery') {
@@ -939,6 +1039,11 @@
                 }
             }
             document.getElementById('navLinks').classList.remove('show');
+            if (scrollId) {
+                requestAnimationFrame(() => { const el = document.getElementById(scrollId); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+            } else {
+                window.scrollTo(0, 0);
+            }
         }
 
         function renderGoonPhotos() {
@@ -1611,7 +1716,7 @@
 
         window.addEventListener('hashchange', () => {
             const hash = window.location.hash.substring(1);
-            if (hash && document.getElementById(hash) && hash !== currentSection) {
+            if (hash && (document.getElementById(hash) || hash === 'gallery') && hash !== currentSection) {
                 navigateTo(hash);
             }
         });
@@ -1695,7 +1800,7 @@
         window.onload = () => {
             syncAgeGate();
             const hash = window.location.hash.substring(1);
-            if (hash && document.getElementById(hash)) navigateTo(hash);
+            if (hash && (document.getElementById(hash) || hash === 'gallery')) navigateTo(hash);
             else navigateTo('home');
         };
     </script>
