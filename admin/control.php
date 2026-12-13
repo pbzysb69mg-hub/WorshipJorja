@@ -68,6 +68,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 if (!push_enabled()) { echo json_encode(['ok' => false, 'error' => 'Push keys are not installed.']); exit; }
                 if (!push_endpoint_ok($ep) || strlen($pk) !== 65 || $pk[0] !== "\x04" || strlen($ak) < 8 || strlen($ak) > 32) { echo json_encode(['ok' => false, 'error' => 'Bad subscription.']); exit; }
                 push_save_subscription(push_owner_id(), $ep, $p256, $auth, (string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
+                if (($_POST['silent'] ?? '') === '1') { echo json_encode(['ok' => true, 'silent' => true]); exit; }   // app-open re-sync: save only, no test push
                 $res = push_send_to(push_owner_ids(), 'Mistress is in your phone 🔔', 'Test successful, toy. If you can read this, I can reach you whenever I want. 😈', '/admin/control.php', 'owner-test');
                 if ($res['ok'] < 1) { // brand-new subscriptions can 404 for a second or two on the push service: save again and retry once
                     sleep(3);
@@ -294,7 +295,7 @@ $tmToy = $tmId ? control_toy($tmId) : null; $tmAlerts = $tmId ? control_missed_t
 $v = push_vapid();
 $title = $toyId > 0 ? 'Toy file' : 'Control';
 ?><!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="rating" content="adult"><meta name="theme-color" content="#1c0512">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="rating" content="adult"><meta name="theme-color" content="#1c0512"><link rel="manifest" href="/jorja-admin.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Jorja Admin"><link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
 <title>Control App • WORSHIP JORJA</title><link rel="stylesheet" href="../css/shared.css?v=6">
 <style>
  :root { --pk: #ff2f92; --plum: #1c0512; --plum2: #2b0a1d; --rg: #e8b4a0; --rg2: #f6d3c4; --line: rgba(232,180,160,0.28); }
@@ -355,6 +356,7 @@ $title = $toyId > 0 ? 'Toy file' : 'Control';
  .adr { display: grid; grid-template-columns: 24px 1fr 90px; gap: 8px; align-items: center; margin-top: 8px; }
  .adm [hidden] { display: none !important; }
  .big { width: 100%; min-height: 58px; font-size: 1.1rem; margin: 0 0 6px; } .sendbar { margin: 0 0 12px; } .sendbar p { margin: 4px 4px 0; text-align: center; }
+ .js-own-ios { background: rgba(255,47,146,0.14); border: 1px dashed rgba(255,158,210,0.6); border-radius: 14px; padding: 10px 12px; margin: 8px 0; font-size: 0.86rem; line-height: 1.45; text-align: left; } .js-own-ios ol { margin: 6px 0 0 18px; padding: 0; } .js-own-ios li { margin: 4px 0; }
  .nb { font-size: 0.78rem; font-weight: 700; } .nb.on { color: #8ff0b8; } .nb.off { color: #ff9aae; }
  .sheet { position: fixed; inset: 0; z-index: 200; background: rgba(12,0,8,0.8); backdrop-filter: blur(5px); display: flex; align-items: flex-end; justify-content: center; }
  .sheet-in { width: 100%; max-width: 560px; max-height: 94vh; overflow-y: auto; background: linear-gradient(180deg, #2b0a1d, #1c0512); border: 1px solid var(--pk); border-bottom: 0; border-radius: 24px 24px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(255,47,146,0.35); }
@@ -531,7 +533,10 @@ else:
     $pm = (int)$pdo->query('SELECT COUNT(DISTINCT member_id) FROM push_subscriptions WHERE member_id NOT IN (SELECT id FROM members WHERE is_test = 1)')->fetchColumn();
 ?>
 <div class="sendbar"><button type="button" class="b pri big" data-send>📣 Send a notification</button>
-  <p class="dim">Your phone: <?= $ownerDevs ? '<span class="nb on">🔔 ON</span> (' . $ownerDevs . ' device' . ($ownerDevs === 1 ? '' : 's') . ')' : '<span class="nb off">🔕 OFF</span> · set it up in the Notify tab' ?></p></div>
+  <p class="dim">This phone: <span class="js-own-pill nb off">checking…</span> · saved devices: <?= (int)$ownerDevs ?></p>
+  <button type="button" class="b pri big js-own-btn" hidden style="margin-top:8px">Turn on notifications 🔔</button>
+  <div class="js-own-ios" hidden><b>iPhone: 3 quick steps</b><ol><li>In <b>Safari</b> on this page tap Share ⬆️ → <b>Add to Home Screen</b> → Add.</li><li>Open <b>Jorja Admin</b> from the new icon (not Safari) and log in again.</li><li>Tap the pink <b>Turn on notifications</b> button, then <b>Allow</b>. Once. After that it just works.</li></ol></div>
+  <p class="dim js-own-msg" aria-live="polite"></p></div>
 <div class="tabs" role="tablist">
   <button type="button" role="tab" data-tab="toys" aria-selected="true">🗂️ Toys <span class="n">(<?= count($toys) ?>)</span></button>
   <button type="button" role="tab" data-tab="push" aria-selected="false">🔔 Notify</button>
@@ -558,11 +563,13 @@ else:
 <div class="card"><h2>🔔 Notifications</h2>
   <div class="statrow"><span>Your phone</span><b><?= $ownerDevs ? '<span class="nb on">🔔 ON</span> · ' . $ownerDevs . ' device' . ($ownerDevs === 1 ? '' : 's') : '<span class="nb off">🔕 OFF</span>' ?></b></div>
   <div id="ownerPush" data-key="<?= $H($v['public'] ?? '') ?>" data-csrf="<?= $H($csrf) ?>" style="margin-top:8px">
-    <button type="button" class="b gold" id="ownerPushBtn" style="width:100%"<?= $v ? '' : ' disabled' ?>>Turn on notifications on this phone 🔔</button>
-    <p class="dim" id="ownerPushMsg" aria-live="polite" style="margin-top:8px"></p>
+    <p class="dim">This phone: <span class="js-own-pill nb off">checking…</span></p>
+    <button type="button" class="b gold js-own-btn" id="ownerPushBtn" style="width:100%" hidden>Turn on notifications on this phone 🔔</button>
+    <div class="js-own-ios" hidden><b>iPhone: 3 quick steps</b><ol><li>In <b>Safari</b> tap Share ⬆️ → <b>Add to Home Screen</b> → Add.</li><li>Open <b>Jorja Admin</b> from the new icon and log in again.</li><li>Tap <b>Turn on notifications</b>, then <b>Allow</b>. Once.</li></ol></div>
+    <p class="dim js-own-msg" aria-live="polite" style="margin-top:8px"></p>
   </div>
   <button type="button" class="b pri big" data-send data-aud="me" style="margin-top:6px">Send myself a test</button>
-  <p class="dim">iPhone: open this panel from your home-screen app first (Safari → Share → Add to Home Screen), then tap the button above.</p>
+  <p class="dim">iPhone: it only works from the home-screen icon (Safari → Share → Add to Home Screen), not from a Safari tab. Tap once, then you can send any time.</p>
   <?php if ($ownerDevs): ?><form method="post" onsubmit="return confirm('Forget all your saved devices? You will need to tap Turn on notifications again.')"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="owner_push_reset"><button class="b" style="width:100%;margin-top:6px">Forget all my devices (fixes “wrong device count”)</button></form><?php endif; ?>
 </div>
 <div class="card"><h3>Who has notifications on</h3>
@@ -671,34 +678,5 @@ if(sheet){
 document.querySelectorAll('.chips button').forEach(function(c){c.addEventListener('click',function(){document.getElementById('fineAmt').value=c.getAttribute('data-amt');});});
 })();</script>
 </main>
-<script>(function(){
-var box=document.getElementById('ownerPush'); if(!box) return;
-var btn=document.getElementById('ownerPushBtn'), msg=document.getElementById('ownerPushMsg'), key=box.getAttribute('data-key'), csrf=box.getAttribute('data-csrf');
-var ua=navigator.userAgent||'', ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
-function say(t,html){ if(html){msg.innerHTML=t;} else {msg.textContent=t;} }
-if(!key){ say('Push keys are not installed on the server.'); return; }
-if(ios&&!standalone){ say('Save me to your home screen first, then open the panel from that icon. <a href="/app.php" style="color:#ff9ed2">Show me how 📲</a>', true); btn.hidden=true; return; }
-if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){ say('This browser can\u2019t do notifications.'); btn.hidden=true; return; }
-function u8(b){var p='='.repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
-function b64(buf){var s='',a=new Uint8Array(buf);for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
-if(Notification.permission==='denied'){ say('Notifications are blocked for this site on this phone. Unblock them in Settings, then try again.'); }
-else if(Notification.permission==='granted'){ navigator.serviceWorker.getRegistration('/').then(function(r){return r&&r.pushManager.getSubscription();}).then(function(s){ if(s){ say('This phone is subscribed ✅'); btn.textContent='Re-send test to this phone 🔔'; } }).catch(function(){}); }
-btn.addEventListener('click',function(){
-  btn.disabled=true; say('Asking your phone\u2026 tap Allow.');
-  Notification.requestPermission().then(function(perm){
-    if(perm!=='granted'){ say('Notifications were not allowed. Allow them in settings and try again.'); btn.disabled=false; return; }
-    return navigator.serviceWorker.getRegistration('/').then(function(r){return r||navigator.serviceWorker.register('/sw.js',{scope:'/'});}).then(function(){return navigator.serviceWorker.ready;})
-    .then(function(reg){return reg.pushManager.getSubscription().then(function(s){return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});});})
-    .then(function(sub){ var j=sub.toJSON(), fd=new FormData();
-      fd.append('csrf',csrf); fd.append('action','owner_push_subscribe'); fd.append('endpoint',sub.endpoint);
-      fd.append('p256dh',(j.keys&&j.keys.p256dh)||b64(sub.getKey('p256dh'))); fd.append('auth',(j.keys&&j.keys.auth)||b64(sub.getKey('auth')));
-      return fetch('control.php',{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();});
-    }).then(function(j){ btn.disabled=false;
-      if(j&&j.ok){ say(j.sent>0?'Subscribed this phone as you and sent a test push 🔔 Check your notifications.':'Subscribed, but the test push did not go through ('+(j.failed||0)+' failed).'); }
-      else { say((j&&j.error)||'Could not subscribe. Reload and try again.'); }
-    });
-  }).catch(function(){ btn.disabled=false; say('Could not turn them on. Try again.'); });
-});
-})();</script>
+<script src="../js/owner-push.js?v=1" defer></script>
 </body></html>

@@ -322,7 +322,8 @@ function control_pending_proof(int $memberId, string $kind): ?array {
 function control_pending_count(): int {
     try { control_schema(); return (int)db()->query("SELECT COUNT(*) FROM control_proofs WHERE status = 'pending' AND member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchColumn()
         + (int)db()->query("SELECT COUNT(*) FROM control_tasks WHERE status = 'submitted' AND member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchColumn()
-        + (int)db()->query("SELECT COUNT(*) FROM control_toys WHERE withdraw_requested_at IS NOT NULL AND member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchColumn(); }
+        + (int)db()->query("SELECT COUNT(*) FROM control_toys WHERE withdraw_requested_at IS NOT NULL AND member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchColumn()
+        + rit_pending_count(); }
     catch (Throwable $ex) { return 0; }
 }
 
@@ -410,6 +411,7 @@ function control_missed(?int $onlyMember = null): array {
         $out[] = ['type' => 'lockdown', 'id' => (int)$r['id'], 'member_id' => (int)$r['member_id'], 'handle' => $r['handle'],
                   'label' => $broke ? 'Confessed to breaking lockdown' : 'Never confirmed obeying lockdown', 'overdue' => $now - ($broke ? ctl_ts($r['broke_at']) : ctl_ts($r['ends_at']) + $grace * 3600)];
     }
+    foreach (rit_missed($onlyMember ?: null) as $ra) { $out[] = $ra; }   // daily rituals, proof pings, receipts
     usort($out, static fn($a, $b) => $b['overdue'] <=> $a['overdue']);
     return $out;
 }
@@ -419,6 +421,7 @@ function control_dismiss_alert(string $type, int $id): void {
     elseif ($type === 'checkin') { $pdo->prepare('UPDATE control_checkins SET alert_dismissed = 1 WHERE id = ?')->execute([$id]); }
     elseif ($type === 'lockdown') { $pdo->prepare('UPDATE control_lockdowns SET alert_dismissed = 1 WHERE id = ?')->execute([$id]); }
     elseif ($type === 'fee') { $pdo->prepare('UPDATE control_toys SET fee_dismissed_for = paid_until WHERE member_id = ?')->execute([$id]); }
+    elseif ($type === 'rit_daily' || $type === 'rit_ping') { rit_dismiss($type, $id); }
 }
 /** Missed items for the test toy only (shown in the separate TEST box). */
 function control_missed_test(): array {
@@ -436,6 +439,7 @@ function control_missed_test(): array {
     $grace = (int)(ctl_cfg_file()['lock_grace_h'] ?? 2);
     $q = $pdo->prepare("SELECT l.id, l.ends_at, l.broke_at FROM control_lockdowns l JOIN control_toys t ON t.member_id = l.member_id WHERE l.member_id = ? AND t.status = 'active' AND l.alert_dismissed = 0 AND l.ended_early_at IS NULL AND l.obeyed_at IS NULL AND (l.broke_at IS NOT NULL OR l.ends_at < ($N - INTERVAL $grace HOUR))");
     $q->execute([$mid]); foreach ($q as $r) { $b = $r['broke_at'] !== null; $out[] = ['type' => 'lockdown', 'id' => (int)$r['id'], 'member_id' => $mid, 'handle' => 'TEST', 'label' => $b ? 'Confessed to breaking lockdown' : 'Never confirmed obeying lockdown', 'overdue' => $now - ($b ? ctl_ts($r['broke_at']) : ctl_ts($r['ends_at']) + $grace * 3600)]; }
+    foreach (rit_missed(null, true) as $ra) { $out[] = $ra; }
     return $out;
 }
 function control_missed_count(): int { try { return count(control_missed()); } catch (Throwable $ex) { return 0; } }
@@ -448,6 +452,7 @@ function control_delete_for_member(int $memberId): void {
     foreach (['control_media', 'control_proofs', 'control_tasks', 'control_checkins', 'control_locations', 'control_lockdowns', 'control_ledger', 'control_events', 'control_toys'] as $t) {
         $pdo->prepare("DELETE FROM $t WHERE member_id = ?")->execute([$memberId]);
     }
+    rit_delete_for_member($memberId);
     require_once __DIR__ . '/push_lib.php';
     push_delete_for_member($memberId);   // withdrawing / leaving also removes their notification subscriptions
 }
@@ -459,6 +464,9 @@ function control_release(int $memberId): void {
     foreach (['control_media', 'control_proofs', 'control_tasks', 'control_checkins', 'control_locations', 'control_lockdowns', 'control_ledger', 'control_events'] as $t) {
         $pdo->prepare("DELETE FROM $t WHERE member_id = ?")->execute([$memberId]);
     }
+    rit_delete_for_member($memberId);
     $pdo->prepare("UPDATE control_toys SET status = 'released', device_json = NULL, pin_hash = NULL, notes = NULL, paid_until = NULL, kidslox_until = NULL, updated_at = ? WHERE member_id = ?")->execute([now_utc(), $memberId]);
     control_event($memberId, 'released', 'Bought their freedom');
 }
+
+require_once __DIR__ . '/rituals_lib.php';   // sub rituals (daily kneel/lines/mantra, proof pings, lines punishment, receipts)

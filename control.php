@@ -121,6 +121,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if ($l) { $pdo->prepare('UPDATE control_lockdowns SET obeyed_at = ? WHERE id = ? AND member_id = ?')->execute([now_utc(), (int)$l['id'], $mid]); control_event($mid, 'lockdown_obeyed', ''); }
             ctl_flash('Good toy. Logged.');
         }
+        // ---- rituals (daily kneel / worship lines / mantra / weekly receipt / proof ping / punishment lines) ----
+        if ($act === 'rit_kneel') { ctl_flash(rit_submit_kneel($mid)); }
+        if ($act === 'rit_lines') { ctl_flash(rit_submit_lines($mid, (string)($_POST['text'] ?? ''))); }
+        if ($act === 'rit_mantra') { ctl_flash(rit_submit_mantra($mid, (string)($_POST['text'] ?? ''))); }
+        if ($act === 'rit_receipt') { ctl_flash(rit_submit_receipt($mid, (string)($_POST['amount'] ?? ''), (string)($_POST['note'] ?? ''))); }
+        if ($act === 'rit_ping') { ctl_flash(rit_submit_ping($mid, (int)($_POST['id'] ?? 0))); }
+        if ($act === 'rit_punish_lines') { ctl_flash(rit_submit_punish_lines($mid, (int)($_POST['id'] ?? 0), (string)($_POST['text'] ?? ''))); }
         if ($act === 'task') {
             $st = $pdo->prepare("SELECT * FROM control_tasks WHERE id = ? AND member_id = ? AND status IN ('open','rejected')");
             $st->execute([(int)($_POST['id'] ?? 0), $mid]);
@@ -217,6 +224,8 @@ if ($active) {
     $device = json_decode((string)($toy['device_json'] ?? ''), true) ?: [];
     $unconfirmed = control_unconfirmed_lockdown($mid);
 }
+$ritTop = $ritBlock = '';
+if ($active && $unlocked && !$lock) { try { [$ritTop, $ritBlock] = rit_member_html($mid, $csrf); } catch (Throwable $ex) { error_log('rituals: ' . $ex->getMessage()); $ritTop = $ritBlock = ''; } }
 $paidUntil = ctl_ts($toy['paid_until'] ?? null);
 $overdue = $active && $paidUntil < time();
 $buyDl = ctl_ts($toy['buyout_deadline'] ?? null);
@@ -224,16 +233,17 @@ $handle = (string)($toy['handle'] ?? ($m['display_name'] ?? ''));
 ?><!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow"><meta name="rating" content="adult">
-<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#ff2f92"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="WorshipJorja"><link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
+<link rel="manifest" href="/control.webmanifest"><meta name="theme-color" content="#ff2f92"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="WorshipJorja"><link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
 <title>Control App • WORSHIP JORJA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="css/control.css?v=1">
+<link rel="stylesheet" href="css/control.css?v=2">
 </head><body class="ctl<?= $lock ? ' is-locked' : '' ?>"><div id="top"></div>
 <?php if ($testAs) { echo control_test_bar_html(); } ?>
 <div class="ctl-bg" aria-hidden="true"></div>
 <header class="ctl-top"><a href="index.html" class="ctl-brand">WORSHIP JORJA</a><span class="ctl-tag">CONTROL&nbsp;APP</span><a href="account.php" class="ctl-acct">My account</a></header>
 <main class="ctl-phone">
+<?= $ritBlock ?>
 <?php if ($flash): ?><div class="ctl-flash <?= $flash[0] ? 'ok' : 'bad' ?>" role="status"><?= e((string)$flash[1]) ?></div><?php endif; ?>
 
 <?php if ($lock): /* ===================== FULL-SCREEN LOCKDOWN ===================== */ ?>
@@ -289,6 +299,8 @@ $handle = (string)($toy['handle'] ?? ($m['display_name'] ?? ''));
   <div class="ctl-row"><form method="post"><?= $csrf ?><input type="hidden" name="action" value="lock_obey"><button class="ctl-btn" type="submit">I obeyed 🎀</button></form>
   <form method="post"><?= $csrf ?><input type="hidden" name="action" value="lock_break"><button class="ctl-btn ghost" type="submit">I broke it</button></form></div></section>
 <?php endif; ?>
+
+<?= $ritTop ?>
 
 <?php if ($checkins): ?><section class="ctl-card glow"><h2>Check in. Now. ⏰</h2>
 <?php foreach ($checkins as $c): $late = ctl_ts($c['due_at']) < time(); ?>
@@ -447,5 +459,6 @@ $handle = (string)($toy['handle'] ?? ($m['display_name'] ?? ''));
 </footer>
 </main>
 <script src="js/control.js?v=1" defer></script>
+<script src="js/rituals.js?v=1" defer></script>
 <?php if ($lock || ($active && $unlocked)): ?><script src="js/inbox.js?v=1" defer data-csrf="<?= e(csrf_token()) ?>"></script><?php endif; ?>
 </body></html>

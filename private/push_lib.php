@@ -241,6 +241,20 @@ function push_send_row(array $sub, array $payload, string $urgency = 'normal'): 
         return ['ok' => true, 'status' => $code, 'removed' => false, 'note' => 'delivered'];
     }
     if ($code === 404 || $code === 410) {
+        // Only forget a subscription if the push service says "gone" twice (brand-new ones can 404 for a moment).
+        usleep(1500000);
+        [$code2] = push_http_post((string)$sub['endpoint'], [
+            'Content-Encoding' => 'aes128gcm', 'Content-Type' => 'application/octet-stream', 'Content-Length' => (string)strlen($body),
+            'TTL' => '86400', 'Urgency' => $urgency, 'Authorization' => push_vapid_header((string)$sub['endpoint']),
+        ], $body);
+        if ($code2 >= 200 && $code2 < 300) {
+            $pdo->prepare('UPDATE push_subscriptions SET last_success_at = ?, last_error = NULL WHERE id = ?')->execute([now_utc(), (int)$sub['id']]);
+            return ['ok' => true, 'status' => $code2, 'removed' => false, 'note' => 'delivered'];
+        }
+        if ($code2 !== 404 && $code2 !== 410) {
+            $pdo->prepare('UPDATE push_subscriptions SET last_error = ? WHERE id = ?')->execute([mb_substr('push service said ' . $code2 . ' ' . gmdate('c'), 0, 200), (int)$sub['id']]);
+            return ['ok' => false, 'status' => $code2, 'removed' => false, 'note' => 'push service said ' . $code2];
+        }
         $pdo->prepare('DELETE FROM push_subscriptions WHERE id = ?')->execute([(int)$sub['id']]);
         return ['ok' => false, 'status' => $code, 'removed' => true, 'note' => 'device gone, subscription removed'];
     }
@@ -329,10 +343,10 @@ function push_optin_html(string $ctx = 'default', bool $prompt = false): string 
          . '<p class="wj-push-copy">' . e($copy) . '</p>'
          . '<div class="wj-push-actions"><button type="button" class="wj-push-btn" data-act="on" hidden>Turn on notifications 🔔</button>'
          . '<button type="button" class="wj-push-off" data-act="off" hidden>Turn off</button></div>'
-         . '<div class="wj-push-ios" hidden><p><b>iPhone? Do this first:</b></p><ol><li>Open this page in <b>Safari</b> and tap the <b>Share</b> button ⬆️</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b></li><li>Open <b>Worship Jorja</b> from your home screen, enter your PIN and tap <b>Turn on notifications</b></li></ol></div>'
+         . '<div class="wj-push-ios" hidden><p><b>iPhone? Do this first:</b></p><ol><li>Open this page in <b>Safari</b> and tap the <b>Share</b> button ⬆️</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b></li><li>Open <b>Worship Jorja</b> from the new home-screen icon (not Safari), log in again, enter your PIN and tap <b>Turn on notifications</b>, then <b>Allow</b>. Once is enough.</li></ol></div>'
          . '<p class="wj-push-status" aria-live="polite"></p>'
          . '<p class="wj-push-fine">Only I can send them, and you can switch them off any time.</p></div>'
-         . '<script src="/js/push.js?v=2" defer></script><script src="/js/inbox.js?v=1" defer data-csrf="' . $csrf . '"></script></div>';
+         . '<script src="/js/push.js?v=3" defer></script><script src="/js/inbox.js?v=1" defer data-csrf="' . $csrf . '"></script></div>';
 }
 
 /** Owner notification target: the owner member account id, or 0 if the owner has no member account (subscriptions made from the admin panel). */
