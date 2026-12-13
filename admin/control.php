@@ -206,11 +206,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     $ids = array_map('intval', $pdo->query("SELECT member_id FROM control_toys WHERE status = 'active' AND member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchAll(PDO::FETCH_COLUMN));
                     if (!$ids) { ca_back('No enrolled toys to ping yet.', false, 0); }
                     [$n, $code] = rit_make_ping($ids, $mins);
-                    ca_back('📸 Proof ping sent to ' . $n . ' toy' . ($n === 1 ? '' : 's') . ' (each has their own code). ' . $mins . ' minutes on the clock.', true, 0);
+                    ca_back('📸 Proof ping sent to ' . $n . ' toy' . ($n === 1 ? '' : 's') . ' (each has their own code). ' . $mins . ($mins === 1 ? ' minute' : ' minutes') . ' on the clock.', true, 0);
                 }
                 $need();
                 [$n, $code] = rit_make_ping([$mid], $mins);
-                ca_back('📸 Proof ping sent. Code ' . $code . ', ' . $mins . ' minutes on the clock.', true, $mid);
+                ca_back('📸 Proof ping sent. Code ' . $code . ', ' . $mins . ($mins === 1 ? ' minute' : ' minutes') . ' on the clock.', true, $mid);
             case 'rit_lines':
                 $need();
                 $ln = trim((string)($_POST['line'] ?? ''));
