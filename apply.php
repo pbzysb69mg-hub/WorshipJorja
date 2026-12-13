@@ -13,6 +13,9 @@ $tpMember = member_current();
 $tpError = '';
 $tpNotice = (($_GET['tp'] ?? '') === 'sent' && $tpMember) ? 'Proof received. It’s pending Jorja’s approval. ⏳' : '';
 $tpOld = ['handle' => '', 'platform' => '', 'amount' => '', 'note' => ''];
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !$_POST && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+    $tpError = 'That screenshot is too big. Max 5MB please.';   // whole request was over post_max_size, PHP dropped it
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && (string)($_POST['action'] ?? '') === 'tribute_proof') {
     try {
         foreach ($tpOld as $k => $_) { $tpOld[$k] = clean_text((string)($_POST[$k] ?? ''), $k === 'note' ? 200 : 60); }
