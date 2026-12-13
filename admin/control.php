@@ -213,76 +213,139 @@ $map = static function ($lat, $lng, bool $embed): string {
 };
 $statusPill = static fn(string $s) => '<span class="pill s-' . e($s) . '">' . e(strtoupper($s)) . '</span>';
 
+
+// ===================== presentation helpers (display only; no data changes) =====================
+$sel = 'SELECT p.*, t.handle FROM control_proofs p JOIN control_toys t ON t.member_id = p.member_id';
+$pending = $pdo->query($sel . " WHERE p.status = 'pending' ORDER BY p.created_at ASC LIMIT 200")->fetchAll();
+$subTasks = $pdo->query("SELECT k.*, t.handle FROM control_tasks k JOIN control_toys t ON t.member_id = k.member_id WHERE k.status = 'submitted' ORDER BY k.submitted_at LIMIT 100")->fetchAll();
+$withdraws = $pdo->query('SELECT member_id, handle, withdraw_requested_at FROM control_toys WHERE withdraw_requested_at IS NOT NULL ORDER BY withdraw_requested_at')->fetchAll();
+$tmem = control_test_member(); $tmId = $tmem ? (int)$tmem['id'] : 0;
+$testPill = static fn(int $mid) => ($tmId && $mid === $tmId) ? ' <span class="pill test">🧪 TEST</span>' : '';
+$js = static fn(string $s) => htmlspecialchars(json_encode($s, JSON_UNESCAPED_UNICODE), ENT_QUOTES);
+/** One-button POST form. $stay keeps her on the toy page afterwards. */
+$act = static function (string $action, int $mid, string $label, string $cls = '', array $extra = [], string $confirm = '', bool $stay = true) use ($hid, $js): string {
+    $h = '<form method="post"' . ($confirm !== '' ? ' onsubmit="return confirm(' . $js($confirm) . ')"' : '') . '>' . $hid($mid, $stay) . '<input type="hidden" name="action" value="' . e($action) . '">';
+    foreach ($extra as $k => $val) { $h .= '<input type="hidden" name="' . e((string)$k) . '" value="' . e((string)$val) . '">'; }
+    return $h . '<button class="b ' . e($cls) . '">' . $label . '</button></form>';
+};
+$fmtDue = static function (?string $utc): string { return $utc ? ctl_uk($utc, 'D j M, H:i') : '—'; };
+
+/** "Needs you now" strip. $only = limit to one toy (toy page), 0 = everything. Returns '' when nothing is waiting. */
+$needs = static function (int $only) use ($alerts, $pending, $subTasks, $withdraws, $H, $hid, $thumb, $testPill, $act, $S, $csrf): string {
+    $A = array_values(array_filter($alerts, static fn($a) => !$only || (int)$a['member_id'] === $only));
+    $P = array_values(array_filter($pending, static fn($a) => !$only || (int)$a['member_id'] === $only));
+    $K = array_values(array_filter($subTasks, static fn($a) => !$only || (int)$a['member_id'] === $only));
+    $W = array_values(array_filter($withdraws, static fn($a) => !$only || (int)$a['member_id'] === $only));
+    $n = count($A) + count($P) + count($K) + count($W);
+    if ($n === 0) { return ''; }
+    $stay = $only > 0;
+    $h = '<section class="need" id="need"><h2>🚨 Needs you now <span class="cnt">' . $n . '</span></h2>';
+    foreach ($A as $a) {
+        $mid = (int)$a['member_id'];
+        $f = '<input type="hidden" name="csrf" value="' . e($csrf) . '"><input type="hidden" name="member" value="' . $mid . '"><input type="hidden" name="atype" value="' . e($a['type']) . '"><input type="hidden" name="aid" value="' . (int)$a['id'] . '">' . ($stay ? '<input type="hidden" name="stay" value="1">' : '');
+        $h .= '<div class="nitem miss"><div class="nh"><a class="who" href="?toy=' . $mid . '">' . $H($a['handle']) . ' ›</a><span class="late">' . $H(ctl_ago((int)$a['overdue'])) . ' late</span></div>'
+            . '<div class="nl">' . $H($a['label']) . '</div>'
+            . '<form method="post" class="pun">' . $f . '<input type="hidden" name="action" value="punish"><select name="punish" aria-label="Punishment">'
+            . '<option value="lock:12">🔒 Lockdown 12h</option><option value="lock:24">🔒 Lockdown 24h</option><option value="lock:48">🔒 Lockdown 48h</option>'
+            . '<option value="fee:10">💸 Fine £10</option><option value="fee:20" selected>💸 Fine £20</option><option value="fee:50">💸 Fine £50</option></select><button class="b pri" type="submit">Punish</button></form>'
+            . '<div class="two-b"><form method="post">' . $f . '<input type="hidden" name="action" value="alert_checkin"><button class="b gold" type="submit" title="Sends: Explain yourself. Now. (60 min deadline)">⏰ New check-in</button></form>'
+            . '<form method="post">' . $f . '<input type="hidden" name="action" value="dismiss"><button class="b ghost" type="submit">Dismiss</button></form></div></div>';
+    }
+    foreach ($P as $p) {
+        $mid = (int)$p['member_id'];
+        $h .= '<div class="nitem"><div class="nh"><a class="who" href="?toy=' . $mid . '">' . $H($p['handle']) . ' ›</a>' . $testPill($mid) . '<span class="dim">' . $H(ctl_uk($p['created_at'], 'j M H:i')) . '</span></div>'
+            . '<div class="pf">' . $thumb($p['media_id'] ? (int)$p['media_id'] : null, 'Proof') . '<div><div class="amt">' . $H(price_label((float)$p['amount_gbp'])) . '</div><div class="nl">🧾 ' . $H(CTL_PROOF_KINDS[$p['kind']] ?? $p['kind']) . ($p['addon_key'] ? ' · ' . $H($S['addons'][$p['addon_key']]['label'] ?? $p['addon_key']) : '') . '</div>' . ($p['note'] !== '' ? '<div class="dim">“' . $H($p['note']) . '”</div>' : '') . '</div></div>'
+            . '<div class="two-b">' . $act('approve_proof', $mid, 'Approve ✓', 'pri', ['id' => (int)$p['id']], '', $stay) . $act('reject_proof', $mid, 'Reject', 'del', ['id' => (int)$p['id']], 'Reject this proof?', $stay) . '</div></div>';
+    }
+    foreach ($K as $k) {
+        $mid = (int)$k['member_id'];
+        $h .= '<div class="nitem"><div class="nh"><a class="who" href="?toy=' . $mid . '">' . $H($k['handle']) . ' ›</a>' . $testPill($mid) . '<span class="dim">' . $H(ctl_uk($k['submitted_at'], 'j M H:i')) . (ctl_ts($k['submitted_at']) > ctl_ts($k['due_at']) ? ' · <b class="hot">late</b>' : '') . '</span></div>'
+            . '<div class="pf">' . $thumb($k['media_id'] ? (int)$k['media_id'] : null, 'Task proof') . '<div><div class="nl">📋 <b>' . $H($k['title']) . '</b></div><div class="dim">' . $H($k['response']) . '</div></div></div>'
+            . '<div class="two-b">' . $act('task_review', $mid, 'Approve ✓', 'pri', ['id' => (int)$k['id'], 'verdict' => 'approve'], '', $stay) . $act('task_review', $mid, 'Reject', 'del', ['id' => (int)$k['id'], 'verdict' => 'reject'], '', $stay) . '</div></div>';
+    }
+    foreach ($W as $w) {
+        $mid = (int)$w['member_id'];
+        $h .= '<div class="nitem"><div class="nh"><a class="who" href="?toy=' . $mid . '">' . $H($w['handle']) . ' ›</a>' . $testPill($mid) . '</div><div class="nl">🚪 Ended control on ' . $H(ctl_uk($w['withdraw_requested_at'])) . '. No consequences. Auto-deletes in ' . (int)ctl_cfg_file()['withdraw_auto_days'] . ' days.</div>'
+            . '<div class="two-b">' . $act('process_withdraw', $mid, 'Process &amp; delete', 'del', [], 'Delete all their Control data now?', false) . '</div></div>';
+    }
+    return $h . '</section>';
+};
+$tmToy = $tmId ? control_toy($tmId) : null; $tmAlerts = $tmId ? control_missed_test() : [];
+$v = push_vapid();
+$title = $toyId > 0 ? 'Toy file' : 'Control';
 ?><!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow"><meta name="rating" content="adult">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><meta name="robots" content="noindex, nofollow"><meta name="rating" content="adult"><meta name="theme-color" content="#1c0512">
 <title>Control App • WORSHIP JORJA</title><link rel="stylesheet" href="../css/shared.css?v=6">
 <style>
- .adm { max-width: 1150px; margin: 0 auto; padding: 2rem 1.2rem 4rem; } .adm h1 { font-family: 'Space Grotesk', sans-serif; margin-bottom: 0.6rem; }
- .adm h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; color: #ff9ed2; margin: 1.6rem 0 0.7rem; } .adm h3 { font-family: 'Space Grotesk', sans-serif; color: #ffd86b; font-size: 1rem; margin: 0 0 8px; }
- .msg { padding: 12px 16px; border-radius: 12px; margin: 0 0 1rem; } .msg.err { background: rgba(255,60,90,0.15); border: 1px solid #ff3c5a; } .msg.ok { background: rgba(80,220,140,0.12); border: 1px solid #50dc8c; }
- .dim { color: #aaa; font-size: 0.82rem; word-break: break-word; } .nav2 { margin-bottom: 1rem; } .nav2 a { color: #ff9ed2; margin-right: 1rem; }
- .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
- .box { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; padding: 14px; overflow: hidden; }
- .box img { width: 100%; max-height: 300px; object-fit: contain; background: #000; border-radius: 10px; display: block; }
- .amt { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; color: #ffd86b; font-weight: 700; }
- .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; } .row form { margin: 0; }
- .mini { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 9999px; padding: 6px 12px; cursor: pointer; font-size: 0.8rem; }
- .mini.ok { border-color: #ffd86b; color: #4a0030; background: linear-gradient(135deg,#fff2b8,#ffd86b); font-weight: 700; } .mini.del { border-color: #ff3c5a; color: #ff8aa0; } .mini.pink { border-color: #ff9ed2; color: #ff9ed2; }
- .pill { border-radius: 9999px; padding: 2px 9px; font-size: 0.72rem; font-weight: 700; background: rgba(255,255,255,0.1); } .s-active { background: rgba(80,220,140,0.18); color: #8ff0b8; } .s-pending { background: rgba(255,216,107,0.18); color: #ffd86b; } .s-withdrawn, .s-overdue { background: rgba(255,60,90,0.2); color: #ff8aa0; } .s-released { background: rgba(160,160,255,0.18); color: #c8c8ff; }
- table { width: 100%; border-collapse: collapse; font-size: 0.86rem; } th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,0.1); vertical-align: top; word-break: break-word; } th { color: #ff9ed2; }
- td a { color: #ff9ed2; }
- input, select, textarea { background: #1a0012; color: #fff; border: 1px solid rgba(255,158,210,0.5); border-radius: 10px; padding: 7px 10px; font: inherit; font-size: 0.86rem; }
- textarea { width: 100%; } .f input[type=text], .f input:not([type]) { width: 100%; } .f label { display: block; font-size: 0.8rem; color: #ccc; margin-top: 6px; }
- .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
- .kv { display: grid; grid-template-columns: 130px 1fr; gap: 4px 10px; font-size: 0.88rem; } .kv span:nth-child(odd) { color: #aaa; }
- .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; } .photos img { max-height: 160px; }
- .locs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
- .loc { background: rgba(0,0,0,0.25); border: 1px solid rgba(255,158,210,0.25); border-radius: 14px; padding: 10px; } .loc .t { color: #ffd86b; font-weight: 700; font-size: 0.9rem; }
- .map { width: 100%; height: 180px; border: 0; border-radius: 10px; margin: 6px 0; filter: saturate(1.1) hue-rotate(-12deg); background: #222; } .maplink { color: #ff9ed2; font-size: 0.82rem; margin-right: 8px; }
- .hot { color: #ff8aa0; font-weight: 700; } .gold { color: #ffd86b; }
- .feed { max-height: 360px; overflow: auto; font-size: 0.82rem; } .feed div { padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); } .feed b { color: #ff9ed2; font-weight: 600; }
- details summary { cursor: pointer; color: #ff9ed2; }
- <?= CTL_ADMIN_CSS ?>
+ :root { --pk: #ff2f92; --plum: #1c0512; --plum2: #2b0a1d; --rg: #e8b4a0; --rg2: #f6d3c4; --line: rgba(232,180,160,0.28); }
+ body { background: var(--plum) radial-gradient(ellipse at 50% -10%, #4a0f31 0%, var(--plum) 60%) fixed; }
+ .adm { max-width: 760px; margin: 0 auto; padding: 14px 14px calc(60px + env(safe-area-inset-bottom)); font-size: 16px; }
+ .adm * { box-sizing: border-box; }
+ .adm h1 { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; margin: 4px 0 2px; background: linear-gradient(90deg, #fff, var(--rg2) 50%, var(--pk)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+ .adm h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; margin: 0 0 10px; color: var(--rg2); } .adm h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; margin: 0 0 8px; color: var(--rg); }
+ .adm p { margin: 0 0 8px; } .adm a { color: #ff9ed2; }
+ .dim { color: #b9a3ae; font-size: 0.82rem; word-break: break-word; } .hot { color: #ff8aa0; font-weight: 700; } .gold { color: var(--rg2); }
+ .topnav { display: flex; gap: 8px 14px; flex-wrap: wrap; margin: 4px 0 12px; font-size: 0.9rem; } .topnav a { text-decoration: none; color: var(--rg); }
+ .msg { padding: 12px 14px; border-radius: 14px; margin: 0 0 12px; font-size: 0.92rem; } .msg.err { background: rgba(255,60,90,0.15); border: 1px solid #ff3c5a; } .msg.ok { background: rgba(80,220,140,0.12); border: 1px solid #50dc8c; }
+ /* buttons + fields */
+ .b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 16px; border-radius: 9999px; border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: #fff; font: 600 0.95rem 'Inter', sans-serif; cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+ .b:active { transform: scale(0.98); }
+ .b.pri { background: linear-gradient(135deg, #ff2f92, #ff5fae); border-color: transparent; box-shadow: 0 4px 16px rgba(255,47,146,0.35); }
+ .b.gold { background: linear-gradient(135deg, #f6d3c4, #e8b4a0); border-color: transparent; color: #3a0a22; }
+ .b.del { border-color: #ff3c5a; color: #ff9aae; } .b.ghost { color: var(--rg); } .b.sm { min-height: 36px; padding: 0 12px; font-size: 0.82rem; }
+ .adm form { margin: 0; } .two-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .two-b form, .two-b .b { width: 100%; } .two-b form .b { width: 100%; }
+ .adm input, .adm select, .adm textarea { width: 100%; background: #14000d; color: #fff; border: 1px solid rgba(255,158,210,0.45); border-radius: 12px; padding: 11px 12px; font: inherit; font-size: 16px; min-height: 46px; }
+ .adm input[type=checkbox] { width: 20px; height: 20px; min-height: 0; accent-color: var(--pk); flex: none; } .adm textarea { min-height: 80px; resize: vertical; }
+ .f label { display: block; font-size: 0.82rem; color: #d8c4cd; margin: 10px 0 4px; } .f label.chk { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; margin: 10px 0; }
+ .f .b { width: 100%; margin-top: 10px; } .f .inl { display: flex; gap: 8px; align-items: center; } .f .inl input { width: 90px; } .f .inl span { font-size: 0.85rem; color: #d8c4cd; }
+ .card { background: rgba(255,255,255,0.045); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin: 0 0 12px; overflow: hidden; }
+ .pill { display: inline-block; border-radius: 9999px; padding: 2px 10px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.03em; background: rgba(255,255,255,0.1); vertical-align: middle; }
+ .s-active { background: rgba(80,220,140,0.18); color: #8ff0b8; } .s-pending { background: rgba(255,216,107,0.18); color: #ffd86b; } .s-withdrawn, .s-overdue { background: rgba(255,60,90,0.2); color: #ff8aa0; } .s-released { background: rgba(160,160,255,0.18); color: #c8c8ff; } .pill.test { background: var(--pk); color: #fff; }
+ img { max-width: 100%; } .adm img { width: 100%; max-height: 260px; object-fit: contain; background: #000; border-radius: 12px; display: block; }
+ /* needs-you strip */
+ .need { border-radius: 20px; padding: 14px; margin: 0 0 14px; background: linear-gradient(135deg, rgba(255,40,100,0.25), rgba(255,47,146,0.12)); border: 1px solid #ff3c78; box-shadow: 0 0 24px rgba(255,40,110,0.25); }
+ .need .cnt { background: #ff2f6d; color: #fff; border-radius: 9999px; padding: 1px 10px; font-size: 0.85rem; margin-left: 4px; }
+ .nitem { background: rgba(28,5,18,0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 12px; margin-top: 10px; } .nitem.miss { border-color: rgba(255,60,90,0.6); }
+ .nh { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; justify-content: space-between; } .who { font-weight: 700; font-size: 1.02rem; text-decoration: none; } .late { color: #ff8aa0; font-weight: 700; font-size: 0.85rem; }
+ .nl { font-size: 0.92rem; margin: 6px 0; word-break: break-word; } .pun { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px; } .pf { display: grid; grid-template-columns: 96px 1fr; gap: 12px; margin-top: 8px; align-items: start; } .pf img { max-height: 120px; } .amt { font: 700 1.4rem 'Space Grotesk', sans-serif; color: var(--rg2); }
+ /* tabs */
+ .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 14px; position: sticky; top: 0; z-index: 20; padding: 8px 0; background: linear-gradient(var(--plum) 75%, transparent); }
+ .tabs button { min-height: 46px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,0.04); color: var(--rg); font: 600 0.82rem 'Inter', sans-serif; padding: 0 4px; cursor: pointer; }
+ .tabs button[aria-selected=true] { background: linear-gradient(135deg, #ff2f92, #ff5fae); color: #fff; border-color: transparent; } .tabs .n { opacity: 0.8; font-weight: 500; }
+ .panel[hidden] { display: none; }
+ /* toy cards */
+ .toy { display: block; text-decoration: none; color: #fff !important; position: relative; padding-right: 34px; } .toy:active { background: rgba(255,47,146,0.12); }
+ .toy .tn { font-weight: 700; font-size: 1.05rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .toy .tm { color: #cdb6c2; font-size: 0.85rem; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+ .toy .chev { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 1.6rem; color: var(--rg); } .toy.dimmed { opacity: 0.65; } .toy .miss-b { background: #ff2f6d; color: #fff; border-radius: 9999px; padding: 0 9px; font-size: 0.75rem; font-weight: 700; }
+ /* toy page */
+ .back { display: inline-block; margin: 2px 0 8px; text-decoration: none; font-weight: 600; }
+ .tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; } .tile { background: rgba(255,255,255,0.05); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; } .tile span { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #b9a3ae; } .tile b { display: block; font-size: 1.02rem; margin-top: 2px; word-break: break-word; } .tile.bad { border-color: #ff3c5a; background: rgba(255,60,90,0.12); } .tile.bad b { color: #ff8aa0; }
+ .qa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; } .qa .b { flex-direction: column; min-height: 62px; font-size: 0.85rem; padding: 6px; gap: 2px; border-radius: 16px; } .qa .b .em { font-size: 1.3rem; } .qa .b.on { background: linear-gradient(135deg, #ff2f92, #ff5fae); border-color: transparent; } .qa form { display: contents; }
+ .qpanel { border: 1px solid var(--pk); background: rgba(255,47,146,0.07); } .chips { display: flex; gap: 8px; margin-top: 8px; } .chips button { flex: 1; min-height: 40px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,0.05); color: #fff; font: 600 0.9rem 'Inter'; }
+ details.sec { background: rgba(255,255,255,0.045); border: 1px solid var(--line); border-radius: 16px; margin: 0 0 10px; } details.sec > summary { list-style: none; cursor: pointer; padding: 14px; min-height: 50px; display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--rg2); -webkit-tap-highlight-color: transparent; } details.sec > summary::-webkit-details-marker { display: none; }
+ details.sec > summary::after { content: '＋'; margin-left: auto; color: var(--pk); font-size: 1.2rem; } details.sec[open] > summary::after { content: '－'; } details.sec .cnt2 { background: rgba(255,255,255,0.12); border-radius: 9999px; padding: 0 9px; font-size: 0.78rem; font-weight: 600; color: #fff; } details.sec .cnt2.hotc { background: #ff2f6d; }
+ details.sec > .inner { padding: 0 14px 14px; }
+ .it { border-top: 1px solid rgba(255,255,255,0.08); padding: 10px 0; } .it:first-child { border-top: 0; } .it-h { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; } .it-h b { word-break: break-word; } .st { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--rg); white-space: nowrap; }
+ .kv { display: grid; grid-template-columns: 108px 1fr; gap: 6px 10px; font-size: 0.88rem; } .kv span:nth-child(odd) { color: #b9a3ae; } .kv span { word-break: break-word; }
+ .locs { display: grid; gap: 10px; } .loc { background: rgba(0,0,0,0.25); border: 1px solid var(--line); border-radius: 14px; padding: 10px; } .loc .t { color: var(--rg2); font-weight: 700; font-size: 0.9rem; }
+ .map { width: 100%; height: 190px; border: 0; border-radius: 10px; margin: 6px 0; background: #222; } .maplink { font-size: 0.85rem; margin-right: 12px; display: inline-block; padding: 6px 0; }
+ .photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; } .photos .ph { background: rgba(0,0,0,0.25); border-radius: 12px; padding: 6px; } .photos img { max-height: 160px; }
+ .feed { max-height: 360px; overflow: auto; font-size: 0.82rem; } .feed div { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.06); } .feed b { color: #ff9ed2; font-weight: 600; }
+ .mgmt { display: grid; gap: 8px; margin-top: 6px; } .tmbox { border-style: dashed; border-color: #ff7cc0; } .row2 { display: flex; flex-wrap: wrap; gap: 8px; } .row2 form { flex: 1 1 140px; } .row2 .b { width: 100%; }
+ .adr { display: grid; grid-template-columns: 24px 1fr 90px; gap: 8px; align-items: center; margin-top: 8px; }
+ @media (min-width: 700px) { .tabs button { font-size: 0.95rem; } .tile-grid { grid-template-columns: repeat(3, 1fr); } .qa { grid-template-columns: repeat(6, 1fr); } .photos { grid-template-columns: repeat(3, 1fr); } .pun { max-width: 420px; } }
 </style></head><body><main class="adm">
-<h1>Control App 🎀📱</h1>
-<div class="nav2"><a href="index.php">Owner home</a> <a href="control.php"><strong>Control</strong></a> <a href="tribute-proofs.php">Tribute Proofs<?= tribute_nav_badge() ?></a> <a href="messages.php">Messages<?= messages_nav_badge() ?></a> <a href="applications.php">Applications</a> <a href="../control.php" target="_blank" rel="noopener">Member view ↗</a></div>
-<?php if ($flash): ?><div class="msg <?= $flash[0] ? 'ok' : 'err' ?>"><?= $H($flash[1]) ?>
+<h1>Control App 🎀</h1>
+<nav class="topnav"><a href="index.php">Owner home</a><a href="tribute-proofs.php">Tribute proofs<?= tribute_nav_badge() ?></a><a href="messages.php">Messages<?= messages_nav_badge() ?></a><a href="applications.php">Applications</a><a href="../control.php" target="_blank" rel="noopener">Member view ↗</a></nav>
+<?php if ($flash): ?><div class="msg <?= $flash[0] ? 'ok' : 'err' ?>" role="status"><?= $H($flash[1]) ?>
 <?php if ($pushRes && $pushRes['rows']): ?><ul style="margin:8px 0 0 18px;font-size:0.85rem"><?php foreach ($pushRes['rows'] as $row): ?><li><?= $row[2] ? '✅' : '❌' ?> <?= $H($row[0]) ?> — <?= $H($row[1]) ?></li><?php endforeach; ?></ul><?php elseif ($pushRes): ?><div class="dim">No subscribed devices to send to.</div><?php endif; ?></div><?php endif; ?>
-<?= control_alert_card($alerts, $csrf) ?>
-<?php
-$tm = control_test_member(); $tmToy = $tm ? control_toy((int)$tm['id']) : null; $tmAlerts = $tm ? control_missed_test() : [];
-$v = push_vapid();
-?>
-<section class="box" id="testmode" style="border:1px dashed #ff7cc0;margin:0 0 1.4rem">
-<h2 style="margin-top:0">🧪 Test mode</h2>
-<p class="dim">Try the whole Control App yourself as a fake toy, without signing up. The test toy is hidden from member lists, stats and alerts, and never gets emails or broadcasts.</p>
-<?php if (!$tm): ?>
-  <form method="post" class="row"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_create"><button class="mini ok">Create test toy 🧪</button></form>
-<?php else: $tst = $tmToy['status'] ?? 'not enrolled'; ?>
-  <p>Test Toy 🧪 · <b><?= $H(strtoupper((string)$tst)) ?></b><?= $tmToy ? ' · <a href="?toy=' . (int)$tm['id'] . '" style="color:#ff9ed2">open its toy file →</a>' : '' ?><?= $tm ? ' · ' . push_count_for_member((int)$tm['id']) . ' device(s) subscribed' : '' ?></p>
-  <div class="row">
-    <form method="post" target="_blank"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_view"><button class="mini ok">View as test toy ↗</button></form>
-    <form method="post"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_skip"><button class="mini pink">Skip to approved</button></form>
-    <form method="post" onsubmit="return confirm('Reset the test toy? Its Control data and notification subscriptions are wiped.');"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_reset"><button class="mini">Reset test toy</button></form>
-    <form method="post" onsubmit="return confirm('Delete the test toy completely?');"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_delete"><button class="mini del">Delete test toy</button></form>
-  </div>
-  <p class="dim">"View as test toy" opens in a new tab. You stay logged in here. To approve its enrolment, come back to this page: its proofs show below tagged TEST.</p>
-<?php endif; ?>
-  <div class="row" id="ownerPush" data-key="<?= $H($v['public'] ?? '') ?>" data-csrf="<?= $H($csrf) ?>" style="margin-top:12px">
-    <button type="button" class="mini pink" id="ownerPushBtn"<?= $v ? '' : ' disabled' ?>>Test notifications on this phone 🔔</button>
-    <span class="dim" id="ownerPushMsg" aria-live="polite"></span>
-  </div>
-<?php if ($tmAlerts): ?>
-  <div style="margin-top:12px"><b class="hot">🧪 TEST alerts (<?= count($tmAlerts) ?>)</b>
-  <?php foreach ($tmAlerts as $a): ?><div class="dim">· <?= $H($a['label']) ?> · <?= $H(ctl_ago((int)$a['overdue'])) ?> late</div><?php endforeach; ?></div>
-<?php endif; ?>
-</section>
+<?= $needs($toyId > 0 ? $toyId : 0) ?>
 <?php
 if ($toyId > 0):
     /* ============================== ONE TOY'S FILE ============================== */
     $t = control_toy($toyId);
     $st = $pdo->prepare('SELECT id, email, display_name, created_at, last_login_at FROM members WHERE id = ?'); $st->execute([$toyId]); $mem = $st->fetch();
-    if (!$t): ?><p class="dim">No Control file for that member. <a href="control.php">Back</a></p><?php else:
+    if (!$t): ?><p class="dim">No Control file for that member.</p><a class="back" href="control.php">‹ All toys</a><?php else:
     $q = static function (string $sql) use ($pdo, $toyId) { $s = $pdo->prepare($sql); $s->execute([$toyId]); return $s->fetchAll(); };
     $media = $q('SELECT id, kind, created_at FROM control_media WHERE member_id = ? ORDER BY id DESC');
     $selfies = array_values(array_filter($media, static fn($r) => $r['kind'] === 'selfie'));
@@ -299,170 +362,222 @@ if ($toyId > 0):
     $paid = ctl_ts($t['paid_until']);
     $active = control_active_lockdown($toyId);
     $myAlerts = control_missed($toyId);
+    $pc = push_count_for_member($toyId);
+    $nextDue = 0; $nextLbl = '';
+    foreach ($tasks as $k) { if (in_array($k['status'], ['open', 'rejected'], true)) { $d = ctl_ts($k['due_at']); if (!$nextDue || $d < $nextDue) { $nextDue = $d; $nextLbl = 'Task: ' . $k['title']; } } }
+    foreach ($checks as $c) { if (!$c['answered_at']) { $d = ctl_ts($c['due_at']); if (!$nextDue || $d < $nextDue) { $nextDue = $d; $nextLbl = 'Check-in'; } } }
+    $feeBad = $t['status'] === 'active' && $paid && $paid < time();
 ?>
-<p><a href="control.php" style="color:#ff9ed2">← All toys</a></p>
-<h2 style="margin-top:0">🗂️ <?= $H($t['handle']) ?> <?= $statusPill((string)$t['status']) ?> <?= control_is_test($toyId) ? '<span class="pill" style="background:#ff2f92;color:#fff">🧪 TEST</span>' : '' ?> <span class="dim">WJ-<?= str_pad((string)$toyId, 5, '0', STR_PAD_LEFT) ?><?= $myAlerts ? ' · <span class="hot">' . count($myAlerts) . ' missed</span>' : '' ?></span></h2>
-<?php if ($t['withdraw_requested_at']): ?><div class="msg err">⚠️ They ended control on <?= $H(ctl_uk($t['withdraw_requested_at'])) ?> (UK). Process it to delete their data (auto-deleted after <?= (int)ctl_cfg_file()['withdraw_auto_days'] ?> days anyway).
-  <form method="post" style="display:inline" onsubmit="return confirm('Delete all their Control data now?');"><?= $hid($toyId, false) ?><input type="hidden" name="action" value="process_withdraw"><button class="mini del">Process &amp; delete</button></form></div><?php endif; ?>
+<a class="back" href="control.php">‹ All toys</a>
+<h2 style="font-size:1.3rem;margin-bottom:4px"><?= $H($t['handle']) ?> <?= $statusPill((string)$t['status']) ?><?= $testPill($toyId) ?></h2>
+<p class="dim">WJ-<?= str_pad((string)$toyId, 5, '0', STR_PAD_LEFT) ?><?= $mem && !empty($mem['email']) ? ' · ' . $H($mem['email']) : '' ?></p>
+<?php if ($t['withdraw_requested_at']): ?><div class="msg err">⚠️ They ended control on <?= $H(ctl_uk($t['withdraw_requested_at'])) ?> (UK). Process it to delete their data (auto-deleted after <?= (int)ctl_cfg_file()['withdraw_auto_days'] ?> days anyway).</div><?php endif; ?>
 
-<div class="two">
-  <div class="box"><h3>Profile</h3><div class="kv">
-    <span>Member</span><span><?= $H($mem['email'] ?? '(deleted)') ?><?= !empty($mem['display_name']) ? ' · ' . $H($mem['display_name']) : '' ?></span>
-    <span>Enrolled</span><span><?= $H(ctl_uk($t['enrolled_at'])) ?></span>
-    <span>Consented</span><span><?= $H(ctl_uk($t['consent_at'])) ?></span>
-    <span>Weekly fee</span><span class="<?= $paid && $paid < time() ? 'hot' : '' ?>"><?= $paid ? ($paid < time() ? 'OVERDUE ' . $H(ctl_ago(time() - $paid)) : 'Paid until ' . $H(ctl_uk($t['paid_until']))) : '—' ?></span>
-    <span>Tribute owed</span><span class="<?= $owed > 0 ? 'hot' : '' ?>"><?= $H(price_label(max(0, $owed))) ?></span>
-    <span>Buyout</span><span class="gold"><?= $H(price_label((float)($t['buyout_amount'] ?? ctl_price('buyout')))) ?><?= $t['buyout_deadline'] ? ' · window ends ' . $H(ctl_uk($t['buyout_deadline'])) : '' ?></span>
-    <span>Kidslox tier</span><span><?= ctl_ts($t['kidslox_until']) > time() ? 'Until ' . $H(ctl_uk($t['kidslox_until'])) : 'No' ?></span>
-    <span>Lockdown</span><span><?= $active ? '<span class="hot">LOCKED until ' . $H(ctl_uk($active['ends_at'])) . '</span>' : 'No' ?></span>
-    <span>PIN</span><span><?= $t['pin_hash'] ? 'Set' : 'Not set' ?></span>
-    <span>Last login</span><span><?= $H(ctl_uk($mem['last_login_at'] ?? null)) ?></span>
-  </div>
-  <div class="row">
-    <?php if ($t['status'] === 'pending'): ?><form method="post"><?= $hid($toyId) ?><input type="hidden" name="action" value="activate"><button class="mini ok">Activate manually</button></form><?php endif; ?>
-    <form method="post"><?= $hid($toyId) ?><input type="hidden" name="action" value="fee_paid"><button class="mini ok">Mark week paid (+7d)</button></form>
-    <form method="post"><?= $hid($toyId) ?><input type="hidden" name="action" value="reset_pin"><button class="mini">Reset PIN</button></form>
-    <form method="post" onsubmit="return confirm('Release them? This wipes their file (photos, locations, history). They bought their freedom.');"><?= $hid($toyId, false) ?><input type="hidden" name="action" value="release"><button class="mini pink">Release buyout 🗝️</button></form>
-    <form method="post" onsubmit="return confirm('Delete this whole toy file for good?');"><?= $hid($toyId, false) ?><input type="hidden" name="action" value="delete_toy"><button class="mini del">Delete file</button></form>
-  </div></div>
-  <div class="box"><h3>Selfie</h3><?= $selfies ? $thumb((int)$selfies[0]['id'], 'Selfie') . '<p class="dim">' . $H(ctl_uk($selfies[0]['created_at'])) . ' · ' . count($selfies) . ' on file</p>' : '<p class="dim">No selfie yet.</p>' ?>
-    <h3 style="margin-top:12px">Device</h3><?php if ($dev): ?><div class="kv"><?php foreach (['model' => 'Model', 'os' => 'OS', 'network' => 'Network', 'screen_time' => 'Screen time', 'apps' => 'Apps', 'notes' => 'Notes', 'user_agent' => 'Browser'] as $k => $l): if (($dev[$k] ?? '') === '') { continue; } ?><span><?= $l ?></span><span><?= $H($dev[$k]) ?></span><?php endforeach; ?><span>Updated</span><span><?= $H(ctl_uk($dev['updated'] ?? null)) ?></span></div><?php else: ?><p class="dim">No device details yet.</p><?php endif; ?></div>
+<div class="tile-grid">
+  <div class="tile<?= $feeBad ? ' bad' : '' ?>"><span>Weekly fee</span><b><?= $paid ? ($paid < time() ? 'OVERDUE ' . $H(ctl_ago(time() - $paid)) : 'Paid to ' . $H(ctl_uk($t['paid_until'], 'D j M'))) : '—' ?></b></div>
+  <div class="tile<?= $owed > 0 ? ' bad' : '' ?>"><span>Owes</span><b><?= $H(price_label(max(0, $owed))) ?></b></div>
+  <div class="tile<?= $active ? ' bad' : '' ?>"><span>Lockdown</span><b><?= $active ? 'Until ' . $H(ctl_uk($active['ends_at'], 'D j, H:i')) : 'No' ?></b></div>
+  <div class="tile<?= $myAlerts ? ' bad' : '' ?>"><span>Missed</span><b><?= count($myAlerts) ?></b></div>
+  <div class="tile"><span>Next due</span><b><?= $nextDue ? $H(ctl_uk(gmdate('Y-m-d H:i:s', $nextDue), 'D j, H:i')) . '<small class="dim" style="display:block;font-weight:400">' . $H($nextLbl) . '</small>' : '—' ?></b></div>
+  <div class="tile"><span>PIN</span><b><?= $t['pin_hash'] ? 'Set' : 'Not set' ?></b></div>
 </div>
 
-<h2>Private notes 🔐</h2>
-<form method="post" class="box"><?= $hid($toyId) ?><input type="hidden" name="action" value="notes"><textarea name="notes" rows="4" maxlength="5000" placeholder="Only you see this."><?= $H($t['notes'] ?? '') ?></textarea><div class="row"><button class="mini ok">Save notes</button></div></form>
-
-<h2>Do something to them 😈</h2>
-<div class="grid">
-  <form method="post" class="box f"><?= $hid($toyId) ?><input type="hidden" name="action" value="task"><h3>📋 Assign task</h3>
-    <input name="title" maxlength="120" placeholder="Title" required><textarea name="details" rows="2" maxlength="1000" placeholder="Details"></textarea>
-    <label>Deadline in <input type="number" name="hours" value="24" min="1" max="720" style="width:80px"> hours</label><label><input type="checkbox" name="needs_photo" value="1" checked> Photo proof required</label><div class="row"><button class="mini ok">Assign</button></div></form>
-  <form method="post" class="box f"><?= $hid($toyId) ?><input type="hidden" name="action" value="checkin"><h3>⏰ Send check-in</h3>
-    <input name="prompt" maxlength="300" placeholder="e.g. Where are you and what are you wearing?" required>
-    <label>Deadline in <input type="number" name="minutes" value="60" min="5" max="10080" style="width:90px"> minutes</label><label><input type="checkbox" name="needs_location" value="1"> Location required</label><div class="row"><button class="mini ok">Send</button></div></form>
-  <form method="post" class="box f"><?= $hid($toyId) ?><input type="hidden" name="action" value="lockdown"><h3>🔒 Lockdown</h3>
-    <input name="reason" maxlength="300" placeholder="Reason (they see it)">
-    <label>For <input type="number" name="hours" value="12" min="1" max="336" style="width:80px"> hours, starting in <input type="number" name="start_in" value="0" min="0" max="168" style="width:70px"> h</label><div class="row"><button class="mini ok">Lock them</button></div></form>
-  <form method="post" class="box f"><?= $hid($toyId) ?><input type="hidden" name="action" value="push_send"><input type="hidden" name="audience" value="toy"><h3>🔔 Send notification</h3>
-    <?php $pc = push_count_for_member($toyId); ?><p class="dim"><?= $pc ? $pc . ' device' . ($pc === 1 ? '' : 's') . ' subscribed' : 'Not subscribed to notifications yet' ?></p>
-    <select class="js-tpl"><option value="">Pick a template…</option></select>
-    <input name="title" maxlength="80" placeholder="Title" required><textarea name="message" rows="2" maxlength="200" placeholder="Message" required></textarea><input name="url" maxlength="300" value="/control.php" placeholder="Opens (path, default /control.php)">
-    <div class="row"><button class="mini ok"<?= $pc ? '' : ' title="No devices yet"' ?>>Send 🔔</button></div></form>
-  <form method="post" class="box f"><?= $hid($toyId) ?><input type="hidden" name="action" value="ledger"><h3>💸 Tribute owed</h3>
-    <input name="amount" placeholder="+20 fine, or -20 paid off" required><input name="note" maxlength="200" placeholder="Note"><div class="row"><button class="mini ok">Add to ledger</button></div></form>
-  <form method="post" class="box f"><?= $hid($toyId) ?><input type="hidden" name="action" value="buyout"><h3>🗝️ Buyout</h3>
-    <label>Price £ <input name="amount" value="<?= $H(number_format((float)($t['buyout_amount'] ?? ctl_price('buyout')), 2, '.', '')) ?>" style="width:100px"></label>
-    <label>Window: <input type="number" name="days" value="30" min="0" max="365" style="width:70px"> days from now (0 = no countdown)</label><div class="row"><button class="mini ok">Update buyout</button></div></form>
+<div class="qa" id="qa">
+  <button type="button" class="b" data-qa="task"><span class="em">📋</span>Task</button>
+  <button type="button" class="b" data-qa="checkin"><span class="em">⏰</span>Check-in</button>
+  <button type="button" class="b" data-qa="lockdown"><span class="em">🔒</span>Lockdown</button>
+  <button type="button" class="b" data-qa="fine"><span class="em">💸</span>Fine</button>
+  <button type="button" class="b" data-qa="notify"><span class="em">🔔</span>Notify</button>
+  <?= $act('fee_paid', $toyId, '<span class="em">✅</span>Week paid') ?>
 </div>
 
-<h2>📍 Location check-ins (<?= count($locs) ?>)</h2>
-<p class="dim">Only locations they sent themselves by tapping Check in. Times are UK time.</p>
+<form method="post" class="card f qpanel" data-qp="task" hidden><?= $hid($toyId) ?><input type="hidden" name="action" value="task"><h3>📋 New task</h3>
+  <input name="title" maxlength="120" placeholder="What must they do?" required><textarea name="details" rows="2" maxlength="1000" placeholder="Details (optional)" style="margin-top:8px"></textarea>
+  <label>Deadline</label><div class="inl"><input type="number" name="hours" value="24" min="1" max="720" inputmode="numeric"><span>hours</span></div>
+  <label class="chk"><input type="checkbox" name="needs_photo" value="1" checked> Photo proof required</label><button class="b pri">Assign task</button></form>
+<form method="post" class="card f qpanel" data-qp="checkin" hidden><?= $hid($toyId) ?><input type="hidden" name="action" value="checkin"><h3>⏰ New check-in</h3>
+  <input name="prompt" maxlength="300" placeholder="e.g. Where are you and what are you wearing?" required>
+  <label>Deadline</label><div class="inl"><input type="number" name="minutes" value="60" min="5" max="10080" inputmode="numeric"><span>minutes</span></div>
+  <label class="chk"><input type="checkbox" name="needs_location" value="1"> Location required</label><button class="b pri">Send check-in</button></form>
+<form method="post" class="card f qpanel" data-qp="lockdown" hidden><?= $hid($toyId) ?><input type="hidden" name="action" value="lockdown"><h3>🔒 Lockdown</h3>
+  <input name="reason" maxlength="300" placeholder="Reason (they see it)">
+  <label>Length</label><div class="inl"><input type="number" name="hours" value="12" min="1" max="336" inputmode="numeric"><span>hours</span></div>
+  <label>Starts in</label><div class="inl"><input type="number" name="start_in" value="0" min="0" max="168" inputmode="numeric"><span>hours (0 = now)</span></div><button class="b pri">Lock them</button></form>
+<form method="post" class="card f qpanel" data-qp="fine" hidden><?= $hid($toyId) ?><input type="hidden" name="action" value="ledger"><h3>💸 Fine</h3>
+  <input name="amount" id="fineAmt" value="20" inputmode="decimal" placeholder="20" required>
+  <div class="chips"><button type="button" data-amt="10">£10</button><button type="button" data-amt="20">£20</button><button type="button" data-amt="50">£50</button></div>
+  <input name="note" maxlength="200" placeholder="Why? (optional)" style="margin-top:8px"><p class="dim" style="margin-top:6px">Adds to what they owe. Use a minus (e.g. -20) if they paid some off.</p><button class="b pri">Add fine</button></form>
+<form method="post" class="card f qpanel" data-qp="notify" hidden><?= $hid($toyId) ?><input type="hidden" name="action" value="push_send"><input type="hidden" name="audience" value="toy"><h3>🔔 Notify</h3>
+  <p class="dim"><?= $pc ? $pc . ' device' . ($pc === 1 ? '' : 's') . ' subscribed' : 'Not subscribed to notifications yet' ?></p>
+  <select class="js-tpl"><option value="">Pick a preset…</option></select>
+  <input name="title" maxlength="80" placeholder="Title" required style="margin-top:8px"><textarea name="message" rows="2" maxlength="200" placeholder="Message" required style="margin-top:8px"></textarea><input name="url" maxlength="300" value="/control.php" placeholder="Opens (default /control.php)" style="margin-top:8px"><button class="b pri">Send 🔔</button></form>
+
+<details class="sec"><summary>📍 Locations <span class="cnt2"><?= count($locs) ?></span></summary><div class="inner">
+<p class="dim">Only locations they sent themselves. UK time.</p>
 <?php if (!$locs): ?><p class="dim">None yet.</p><?php else: ?><div class="locs"><?php foreach ($locs as $i => $l): ?>
   <div class="loc"><div class="t"><?= $H(ctl_uk($l['created_at'], 'D j M Y, H:i')) ?></div><div class="dim"><?= $H($l['source'] === 'checkin' ? 'Check-in reply' : 'Self check-in') ?><?= $l['accuracy_m'] ? ' · ±' . (int)$l['accuracy_m'] . 'm' : '' ?><?= $l['note'] !== '' ? ' · “' . $H($l['note']) . '”' : '' ?></div>
   <?= $map($l['lat'], $l['lng'], $i < 8) ?><div class="dim"><?= $H($l['lat']) ?>, <?= $H($l['lng']) ?></div></div>
-<?php endforeach; ?></div><?php endif; ?>
+<?php endforeach; ?></div><?php endif; ?></div></details>
 
-<h2>📸 Photos (<?= count($photos) ?>)</h2>
-<?php if (!$photos): ?><p class="dim">None yet.</p><?php else: ?><div class="photos"><?php foreach ($photos as $ph): ?><div class="box" style="padding:6px"><?= $thumb((int)$ph['id'], $ph['kind']) ?><div class="dim"><?= $H($ph['kind']) ?> · <?= $H(ctl_uk($ph['created_at'], 'j M H:i')) ?></div>
-  <form method="post" onsubmit="return confirm('Delete this photo?');"><?= $hid($toyId) ?><input type="hidden" name="action" value="delete_media"><input type="hidden" name="id" value="<?= (int)$ph['id'] ?>"><button class="mini del" style="padding:2px 8px">delete</button></form></div><?php endforeach; ?></div><?php endif; ?>
+<details class="sec"><summary>📋 Tasks <span class="cnt2"><?= count($tasks) ?></span></summary><div class="inner">
+<?php if (!$tasks): ?><p class="dim">None yet.</p><?php endif; ?>
+<?php foreach ($tasks as $k): $late = $k['status'] === 'open' && ctl_ts($k['due_at']) < time(); ?>
+  <div class="it"><div class="it-h"><b><?= $H($k['title']) ?></b><span class="st"><?= $H($k['status']) ?></span></div>
+  <?php if ((string)$k['details'] !== ''): ?><div class="dim"><?= $H($k['details']) ?></div><?php endif; ?>
+  <div class="dim <?= $late ? 'hot' : '' ?>">Due <?= $H(ctl_uk($k['due_at'])) ?><?= $late ? ' · MISSED ' . $H(ctl_ago(time() - ctl_ts($k['due_at']))) : '' ?><?= $k['submitted_at'] ? ' · sent ' . $H(ctl_uk($k['submitted_at'])) : '' ?></div>
+  <?= $thumb($k['media_id'] ? (int)$k['media_id'] : null, 'Task proof') ?><?php if ((string)$k['response'] !== ''): ?><div class="dim">“<?= $H($k['response']) ?>”</div><?php endif; ?>
+  <?php if ($k['status'] === 'submitted'): ?><div class="two-b"><?= $act('task_review', $toyId, 'Approve ✓', 'pri', ['id' => (int)$k['id'], 'verdict' => 'approve']) ?><?= $act('task_review', $toyId, 'Reject', 'del', ['id' => (int)$k['id'], 'verdict' => 'reject']) ?></div><?php endif; ?></div>
+<?php endforeach; ?></div></details>
 
-<h2>📋 Tasks</h2>
-<?php if (!$tasks): ?><p class="dim">None yet.</p><?php else: ?><table><tr><th>Task</th><th>Deadline</th><th>Status</th><th>Proof</th><th></th></tr>
-<?php foreach ($tasks as $k): $late = $k['status'] === 'open' && ctl_ts($k['due_at']) < time(); ?><tr>
-  <td><b><?= $H($k['title']) ?></b><div class="dim"><?= $H($k['details']) ?></div></td><td class="<?= $late ? 'hot' : '' ?>"><?= $H(ctl_uk($k['due_at'])) ?><?= $late ? '<br>MISSED ' . $H(ctl_ago(time() - ctl_ts($k['due_at']))) : '' ?></td>
-  <td><?= $H($k['status']) ?><?= $k['submitted_at'] ? '<div class="dim">sent ' . $H(ctl_uk($k['submitted_at'])) . '</div>' : '' ?></td>
-  <td style="max-width:180px"><?= $thumb($k['media_id'] ? (int)$k['media_id'] : null, 'Task proof') ?><div class="dim"><?= $H($k['response']) ?></div></td>
-  <td><?php if ($k['status'] === 'submitted'): ?><div class="row"><form method="post"><?= $hid($toyId) ?><input type="hidden" name="action" value="task_review"><input type="hidden" name="id" value="<?= (int)$k['id'] ?>"><input type="hidden" name="verdict" value="approve"><button class="mini ok">Approve</button></form><form method="post"><?= $hid($toyId) ?><input type="hidden" name="action" value="task_review"><input type="hidden" name="id" value="<?= (int)$k['id'] ?>"><input type="hidden" name="verdict" value="reject"><button class="mini del">Reject</button></form></div><?php endif; ?></td></tr>
-<?php endforeach; ?></table><?php endif; ?>
+<details class="sec"><summary>⏰ Check-ins <span class="cnt2"><?= count($checks) ?></span></summary><div class="inner">
+<?php if (!$checks): ?><p class="dim">None yet.</p><?php endif; ?>
+<?php foreach ($checks as $c): $miss = !$c['answered_at'] && ctl_ts($c['due_at']) < time(); ?>
+  <div class="it"><div class="it-h"><b><?= $H($c['prompt']) ?></b><span class="st"><?= $c['answered_at'] ? 'answered' : ($miss ? 'missed' : 'open') ?></span></div>
+  <div class="dim <?= $miss ? 'hot' : '' ?>">Due <?= $H(ctl_uk($c['due_at'])) ?><?= $c['needs_location'] ? ' · 📍 required' : '' ?><?= $miss ? ' · MISSED ' . $H(ctl_ago(time() - ctl_ts($c['due_at']))) : '' ?></div>
+  <?php if ($c['answered_at']): ?><div>“<?= $H($c['response'] ?? '') ?>” <span class="dim"><?= $H(ctl_uk($c['answered_at'])) ?><?= ctl_ts($c['answered_at']) > ctl_ts($c['due_at']) ? ' · <b class="hot">late</b>' : '' ?></span></div><?php endif; ?>
+  <?= $thumb($c['media_id'] ? (int)$c['media_id'] : null, 'Check-in photo') ?><?= $c['lat'] !== null ? '<div>' . $map($c['lat'], $c['lng'], false) . '</div>' : '' ?></div>
+<?php endforeach; ?></div></details>
 
-<h2>⏰ Check-in history</h2>
-<?php if (!$checks): ?><p class="dim">None yet.</p><?php else: ?><table><tr><th>Prompt</th><th>Deadline</th><th>Answer</th><th>Location</th></tr>
-<?php foreach ($checks as $c): $miss = !$c['answered_at'] && ctl_ts($c['due_at']) < time(); ?><tr>
-  <td><?= $H($c['prompt']) ?><?= $c['needs_location'] ? ' <span class="dim">📍 required</span>' : '' ?></td>
-  <td class="<?= $miss ? 'hot' : '' ?>"><?= $H(ctl_uk($c['due_at'])) ?><?= $miss ? '<br>MISSED ' . $H(ctl_ago(time() - ctl_ts($c['due_at']))) : '' ?></td>
-  <td><?= $c['answered_at'] ? $H($c['response'] ?? '') . '<div class="dim">' . $H(ctl_uk($c['answered_at'])) . (ctl_ts($c['answered_at']) > ctl_ts($c['due_at']) ? ' · <span class="hot">late</span>' : '') . '</div>' : '<span class="dim">no answer</span>' ?><?= $thumb($c['media_id'] ? (int)$c['media_id'] : null, 'Check-in photo') ?></td>
-  <td><?= $c['lat'] !== null ? $map($c['lat'], $c['lng'], false) : '—' ?></td></tr>
-<?php endforeach; ?></table><?php endif; ?>
+<details class="sec"><summary>🔒 Lockdowns <span class="cnt2"><?= count($locks) ?></span></summary><div class="inner">
+<?php if (!$locks): ?><p class="dim">None yet.</p><?php endif; ?>
+<?php foreach ($locks as $l): $now = time(); $live = !$l['ended_early_at'] && ctl_ts($l['starts_at']) <= $now && ctl_ts($l['ends_at']) > $now; ?>
+  <div class="it"><div class="it-h"><b><?= $H(ctl_uk($l['starts_at'])) ?> → <?= $H(ctl_uk($l['ends_at'])) ?></b></div>
+  <?php if ((string)$l['reason'] !== ''): ?><div class="dim"><?= $H($l['reason']) ?></div><?php endif; ?>
+  <div><?= $live ? '<span class="hot">LOCKED NOW</span>' : ($l['ended_early_at'] ? 'Ended early' : ($l['broke_at'] ? '<span class="hot">Broke it (' . $H(ctl_uk($l['broke_at'])) . ')</span>' : ($l['obeyed_at'] ? 'Obeyed ✓' : (ctl_ts($l['starts_at']) > $now ? 'Scheduled' : '<span class="hot">Not confirmed</span>')))) ?></div>
+  <?php if ($live || ctl_ts($l['starts_at']) > $now && !$l['ended_early_at']): ?><div style="margin-top:8px"><?= $act('end_lockdown', $toyId, 'End now', 'sm', ['id' => (int)$l['id']]) ?></div><?php endif; ?></div>
+<?php endforeach; ?></div></details>
 
-<h2>🔒 Lockdown history</h2>
-<?php if (!$locks): ?><p class="dim">None yet.</p><?php else: ?><table><tr><th>When</th><th>Reason</th><th>Outcome</th><th></th></tr>
-<?php foreach ($locks as $l): $now = time(); $live = !$l['ended_early_at'] && ctl_ts($l['starts_at']) <= $now && ctl_ts($l['ends_at']) > $now; ?><tr>
-  <td><?= $H(ctl_uk($l['starts_at'])) ?> → <?= $H(ctl_uk($l['ends_at'])) ?></td><td><?= $H($l['reason']) ?></td>
-  <td><?= $live ? '<span class="hot">LOCKED NOW</span>' : ($l['ended_early_at'] ? 'Ended early' : ($l['broke_at'] ? '<span class="hot">Broke it (' . $H(ctl_uk($l['broke_at'])) . ')</span>' : ($l['obeyed_at'] ? 'Obeyed ✓' : (ctl_ts($l['starts_at']) > $now ? 'Scheduled' : '<span class="hot">Not confirmed</span>')))) ?></td>
-  <td><?php if ($live || ctl_ts($l['starts_at']) > $now && !$l['ended_early_at']): ?><form method="post"><?= $hid($toyId) ?><input type="hidden" name="action" value="end_lockdown"><input type="hidden" name="id" value="<?= (int)$l['id'] ?>"><button class="mini">End now</button></form><?php endif; ?></td></tr>
-<?php endforeach; ?></table><?php endif; ?>
+<details class="sec"><summary>💸 Money <span class="cnt2<?= $owed > 0 ? ' hotc' : '' ?>"><?= $H(price_label(max(0, $owed))) ?> owed</span></summary><div class="inner">
+<h3>Ledger</h3>
+<?php if (!$ledger): ?><p class="dim">Clean slate.</p><?php endif; ?>
+<?php foreach ($ledger as $l): ?><div class="it"><div class="it-h"><span><?= $H($l['note']) ?><span class="dim"> · <?= $H(ctl_uk($l['created_at'], 'j M H:i')) ?></span></span><b class="<?= (float)$l['amount_gbp'] > 0 ? 'hot' : 'gold' ?>"><?= (float)$l['amount_gbp'] > 0 ? '+' : '−' ?><?= $H(price_label(abs((float)$l['amount_gbp']))) ?></b></div></div><?php endforeach; ?>
+<h3 style="margin-top:14px">Payments &amp; proofs</h3>
+<?php if (!$proofs): ?><p class="dim">None yet.</p><?php endif; ?>
+<?php foreach ($proofs as $p): ?><div class="it"><div class="it-h"><b><?= $H(CTL_PROOF_KINDS[$p['kind']] ?? $p['kind']) ?><?= $p['addon_key'] ? ' · ' . $H($p['addon_key']) : '' ?> <span class="gold"><?= $H(price_label((float)$p['amount_gbp'])) ?></span></b><span class="st"><?= $H($p['status']) ?></span></div>
+  <div class="dim"><?= $H(ctl_uk($p['created_at'])) ?><?= $p['note'] !== '' ? ' · ' . $H($p['note']) : '' ?></div><?= $thumb($p['media_id'] ? (int)$p['media_id'] : null, 'Proof') ?>
+  <?php if ($p['status'] === 'pending'): ?><div class="two-b"><?= $act('approve_proof', $toyId, 'Approve ✓', 'pri', ['id' => (int)$p['id']]) ?><?= $act('reject_proof', $toyId, 'Reject', 'del', ['id' => (int)$p['id']]) ?></div><?php endif; ?></div><?php endforeach; ?>
+<form method="post" class="f" style="margin-top:14px"><?= $hid($toyId) ?><input type="hidden" name="action" value="buyout"><h3>🗝️ Buyout</h3>
+  <p class="dim">Now <?= $H(price_label((float)($t['buyout_amount'] ?? ctl_price('buyout')))) ?><?= $t['buyout_deadline'] ? ' · window ends ' . $H(ctl_uk($t['buyout_deadline'])) : '' ?></p>
+  <label>Price £</label><input name="amount" value="<?= $H(number_format((float)($t['buyout_amount'] ?? ctl_price('buyout')), 2, '.', '')) ?>" inputmode="decimal">
+  <label>Window (days from now, 0 = no countdown)</label><input type="number" name="days" value="30" min="0" max="365" inputmode="numeric"><button class="b">Update buyout</button></form>
+</div></details>
 
-<h2>🧾 Payments &amp; proofs</h2>
-<?php if (!$proofs): ?><p class="dim">None yet.</p><?php else: ?><table><tr><th>Type</th><th>Amount</th><th>Sent</th><th>Status</th><th>Screenshot</th><th></th></tr>
-<?php foreach ($proofs as $p): ?><tr><td><?= $H(CTL_PROOF_KINDS[$p['kind']] ?? $p['kind']) ?><?= $p['addon_key'] ? ' · ' . $H($p['addon_key']) : '' ?><div class="dim"><?= $H($p['note']) ?></div></td><td class="gold"><?= $H(price_label((float)$p['amount_gbp'])) ?></td><td><?= $H(ctl_uk($p['created_at'])) ?></td><td><?= $H($p['status']) ?></td><td style="max-width:140px"><?= $thumb($p['media_id'] ? (int)$p['media_id'] : null, 'Proof') ?></td>
-  <td><?php if ($p['status'] === 'pending'): ?><div class="row"><form method="post"><?= $hid($toyId) ?><input type="hidden" name="action" value="approve_proof"><input type="hidden" name="id" value="<?= (int)$p['id'] ?>"><button class="mini ok">Approve</button></form><form method="post"><?= $hid($toyId) ?><input type="hidden" name="action" value="reject_proof"><input type="hidden" name="id" value="<?= (int)$p['id'] ?>"><button class="mini del">Reject</button></form></div><?php endif; ?></td></tr><?php endforeach; ?></table><?php endif; ?>
+<details class="sec"><summary>📸 Photos <span class="cnt2"><?= count($photos) ?></span></summary><div class="inner">
+<?php if (!$photos): ?><p class="dim">None yet.</p><?php else: ?><div class="photos"><?php foreach ($photos as $ph): ?><div class="ph"><?= $thumb((int)$ph['id'], $ph['kind']) ?><div class="dim"><?= $H($ph['kind']) ?> · <?= $H(ctl_uk($ph['created_at'], 'j M H:i')) ?></div>
+  <?= $act('delete_media', $toyId, 'Delete', 'del sm', ['id' => (int)$ph['id']], 'Delete this photo?') ?></div><?php endforeach; ?></div><?php endif; ?></div></details>
 
-<div class="two">
-  <div><h2>💸 Ledger · owed <?= $H(price_label(max(0, $owed))) ?></h2><?php if (!$ledger): ?><p class="dim">Clean slate.</p><?php else: ?><table><?php foreach ($ledger as $l): ?><tr><td><?= $H(ctl_uk($l['created_at'], 'j M H:i')) ?></td><td><?= $H($l['note']) ?></td><td class="<?= (float)$l['amount_gbp'] > 0 ? 'hot' : 'gold' ?>"><?= (float)$l['amount_gbp'] > 0 ? '+' : '−' ?><?= $H(price_label(abs((float)$l['amount_gbp']))) ?></td></tr><?php endforeach; ?></table><?php endif; ?></div>
-  <div><h2>📜 History</h2><div class="feed box"><?php foreach ($events as $ev): ?><div><span class="dim"><?= $H(ctl_uk($ev['created_at'], 'j M H:i')) ?></span> <b><?= $H(str_replace('_', ' ', $ev['event'])) ?></b> <?= $H($ev['detail']) ?></div><?php endforeach; ?></div></div>
-</div>
+<details class="sec"><summary>🗂️ Profile &amp; device</summary><div class="inner">
+  <div class="kv">
+    <span>Member</span><span><?= $H($mem['email'] ?? '(deleted)') ?><?= !empty($mem['display_name']) ? ' · ' . $H($mem['display_name']) : '' ?></span>
+    <span>Enrolled</span><span><?= $H(ctl_uk($t['enrolled_at'])) ?></span>
+    <span>Consented</span><span><?= $H(ctl_uk($t['consent_at'])) ?></span>
+    <span>Buyout</span><span class="gold"><?= $H(price_label((float)($t['buyout_amount'] ?? ctl_price('buyout')))) ?><?= $t['buyout_deadline'] ? ' · ends ' . $H(ctl_uk($t['buyout_deadline'])) : '' ?></span>
+    <span>Kidslox tier</span><span><?= ctl_ts($t['kidslox_until']) > time() ? 'Until ' . $H(ctl_uk($t['kidslox_until'])) : 'No' ?></span>
+    <span>Last login</span><span><?= $H(ctl_uk($mem['last_login_at'] ?? null)) ?></span>
+  </div>
+  <h3 style="margin-top:14px">Selfie</h3><?= $selfies ? $thumb((int)$selfies[0]['id'], 'Selfie') . '<p class="dim">' . $H(ctl_uk($selfies[0]['created_at'])) . ' · ' . count($selfies) . ' on file</p>' : '<p class="dim">No selfie yet.</p>' ?>
+  <h3 style="margin-top:14px">Device</h3><?php if ($dev): ?><div class="kv"><?php foreach (['model' => 'Model', 'os' => 'OS', 'network' => 'Network', 'screen_time' => 'Screen time', 'apps' => 'Apps', 'notes' => 'Notes', 'user_agent' => 'Browser'] as $k => $l): if (($dev[$k] ?? '') === '') { continue; } ?><span><?= $l ?></span><span><?= $H($dev[$k]) ?></span><?php endforeach; ?><span>Updated</span><span><?= $H(ctl_uk($dev['updated'] ?? null)) ?></span></div><?php else: ?><p class="dim">No device details yet.</p><?php endif; ?>
+</div></details>
+
+<details class="sec"><summary>🔐 Private notes</summary><div class="inner"><form method="post" class="f"><?= $hid($toyId) ?><input type="hidden" name="action" value="notes"><textarea name="notes" rows="4" maxlength="5000" placeholder="Only you see this."><?= $H($t['notes'] ?? '') ?></textarea><button class="b pri">Save notes</button></form></div></details>
+
+<details class="sec"><summary>📜 History <span class="cnt2"><?= count($events) ?></span></summary><div class="inner"><div class="feed"><?php foreach ($events as $ev): ?><div><span class="dim"><?= $H(ctl_uk($ev['created_at'], 'j M H:i')) ?></span> <b><?= $H(str_replace('_', ' ', $ev['event'])) ?></b> <?= $H($ev['detail']) ?></div><?php endforeach; ?></div></div></details>
+
+<details class="sec"><summary>⚙️ Manage</summary><div class="inner"><div class="mgmt">
+  <?php if ($t['status'] === 'pending'): ?><?= $act('activate', $toyId, 'Activate manually', 'gold') ?><?php endif; ?>
+  <?= $act('reset_pin', $toyId, 'Reset PIN') ?>
+  <?= $act('release', $toyId, 'Release (they bought freedom) 🗝️', '', [], 'Release them? This wipes their file (photos, locations, history). They bought their freedom.', false) ?>
+  <?php if ($t['withdraw_requested_at']): ?><?= $act('process_withdraw', $toyId, 'Process withdrawal &amp; delete', 'del', [], 'Delete all their Control data now?', false) ?><?php endif; ?>
+  <?= $act('delete_toy', $toyId, 'Delete file for good', 'del', [], 'Delete this whole toy file for good?', false) ?>
+</div></div></details>
 <?php endif;
 
 else:
     /* ============================== OVERVIEW ============================== */
-    $sel = 'SELECT p.*, t.handle FROM control_proofs p JOIN control_toys t ON t.member_id = p.member_id';
-    $pending = $pdo->query($sel . " WHERE p.status = 'pending' ORDER BY p.created_at ASC LIMIT 200")->fetchAll();
-    $subTasks = $pdo->query("SELECT k.*, t.handle FROM control_tasks k JOIN control_toys t ON t.member_id = k.member_id WHERE k.status = 'submitted' ORDER BY k.submitted_at LIMIT 100")->fetchAll();
-    $withdraws = $pdo->query('SELECT member_id, handle, withdraw_requested_at FROM control_toys WHERE withdraw_requested_at IS NOT NULL ORDER BY withdraw_requested_at')->fetchAll();
     $toys = $pdo->query("SELECT t.*, (SELECT COALESCE(SUM(amount_gbp),0) FROM control_ledger l WHERE l.member_id = t.member_id) AS owed,
         (SELECT MAX(created_at) FROM control_locations c WHERE c.member_id = t.member_id) AS last_loc
         FROM control_toys t ORDER BY FIELD(t.status,'active','pending','withdrawn','released'), t.updated_at DESC LIMIT 500")->fetchAll();
     $missedBy = [];
     foreach ($alerts as $al) { $missedBy[$al['member_id']] = ($missedBy[$al['member_id']] ?? 0) + 1; }
+    $nextOf = [];
+    foreach ($pdo->query("SELECT member_id, MIN(due_at) d FROM control_tasks WHERE status IN ('open','rejected') GROUP BY member_id")->fetchAll() as $r) { $nextOf[(int)$r['member_id']] = ['t' => ctl_ts($r['d']), 'l' => 'task']; }
+    foreach ($pdo->query('SELECT member_id, MIN(due_at) d FROM control_checkins WHERE answered_at IS NULL GROUP BY member_id')->fetchAll() as $r) { $mm = (int)$r['member_id']; $d = ctl_ts($r['d']); if (!isset($nextOf[$mm]) || $d < $nextOf[$mm]['t']) { $nextOf[$mm] = ['t' => $d, 'l' => 'check-in']; } }
+    $pa = (int)$pdo->query("SELECT COUNT(DISTINCT s.member_id) FROM push_subscriptions s JOIN control_toys t ON t.member_id = s.member_id AND t.status = 'active' WHERE s.member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchColumn();
+    $pm = (int)$pdo->query('SELECT COUNT(DISTINCT member_id) FROM push_subscriptions WHERE member_id NOT IN (SELECT id FROM members WHERE is_test = 1)')->fetchColumn();
 ?>
-<h2>🧾 Pending payment proofs (<?= count($pending) ?>)</h2>
-<p class="dim">Check each one against your real Throne records before approving. Approving enrolment activates the toy with the first week covered; weekly adds 7 days; add-ons apply automatically (lockdown add-on starts a 24h lockdown, location ping sends a 30-min check-in, Kidslox adds a week).</p>
-<?php if (!$pending): ?><p class="dim">Nothing waiting.</p><?php else: ?><div class="grid"><?php foreach ($pending as $p): $isT = control_is_test((int)$p['member_id']); ?>
-  <div class="box"><?= $thumb($p['media_id'] ? (int)$p['media_id'] : null, 'Proof') ?><div class="amt"><?= $H(price_label((float)$p['amount_gbp'])) ?> <span class="dim"><?= $H(CTL_PROOF_KINDS[$p['kind']] ?? $p['kind']) ?><?= $p['addon_key'] ? ' · ' . $H($S['addons'][$p['addon_key']]['label'] ?? $p['addon_key']) : '' ?></span></div>
-  <div><a href="?toy=<?= (int)$p['member_id'] ?>" style="color:#ff9ed2;font-weight:700"><?= $H($p['handle']) ?></a><?= $isT ? ' <span class="pill" style="background:#ff2f92;color:#fff">🧪 TEST</span>' : '' ?></div><div class="dim">Sent <?= $H(ctl_uk($p['created_at'])) ?> (UK)<?= $p['note'] !== '' ? ' · “' . $H($p['note']) . '”' : '' ?></div>
-  <div class="row"><form method="post"><?= $hid((int)$p['member_id'], false) ?><input type="hidden" name="action" value="approve_proof"><input type="hidden" name="id" value="<?= (int)$p['id'] ?>"><button class="mini ok">Approve</button></form>
-  <form method="post" onsubmit="return confirm('Reject this proof?');"><?= $hid((int)$p['member_id'], false) ?><input type="hidden" name="action" value="reject_proof"><input type="hidden" name="id" value="<?= (int)$p['id'] ?>"><button class="mini del">Reject</button></form></div></div>
-<?php endforeach; ?></div><?php endif; ?>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" data-tab="toys" aria-selected="true">🗂️ Toys <span class="n">(<?= count($toys) ?>)</span></button>
+  <button type="button" role="tab" data-tab="push" aria-selected="false">🔔 Notify</button>
+  <button type="button" role="tab" data-tab="settings" aria-selected="false">⚙️ Settings</button>
+  <button type="button" role="tab" data-tab="testmode" aria-selected="false">🧪 Test</button>
+</div>
 
-<?php if ($subTasks): ?><h2>📋 Task proofs to review (<?= count($subTasks) ?>)</h2><div class="grid"><?php foreach ($subTasks as $k): ?>
-  <div class="box"><?= $thumb($k['media_id'] ? (int)$k['media_id'] : null, 'Task proof') ?><b><?= $H($k['title']) ?></b><div><a href="?toy=<?= (int)$k['member_id'] ?>" style="color:#ff9ed2"><?= $H($k['handle']) ?></a><?= control_is_test((int)$k['member_id']) ? ' <span class="pill" style="background:#ff2f92;color:#fff">🧪 TEST</span>' : '' ?> <span class="dim">· <?= $H(ctl_uk($k['submitted_at'])) ?><?= ctl_ts($k['submitted_at']) > ctl_ts($k['due_at']) ? ' · <span class="hot">late</span>' : '' ?></span></div><div class="dim"><?= $H($k['response']) ?></div>
-  <div class="row"><form method="post"><?= $hid((int)$k['member_id'], false) ?><input type="hidden" name="action" value="task_review"><input type="hidden" name="id" value="<?= (int)$k['id'] ?>"><input type="hidden" name="verdict" value="approve"><button class="mini ok">Approve</button></form><form method="post"><?= $hid((int)$k['member_id'], false) ?><input type="hidden" name="action" value="task_review"><input type="hidden" name="id" value="<?= (int)$k['id'] ?>"><input type="hidden" name="verdict" value="reject"><button class="mini del">Reject</button></form></div></div>
-<?php endforeach; ?></div><?php endif; ?>
+<section class="panel" id="p-toys" data-panel="toys">
+<?php if (!$toys): ?><p class="dim">No toys yet. Enrolment is at worshipjorja.co.uk/control.php.</p><?php endif; ?>
+<?php foreach ($toys as $t): $paid = ctl_ts($t['paid_until']); $od = $t['status'] === 'active' && $paid < time(); $mid = (int)$t['member_id']; $mc = (int)($missedBy[$mid] ?? 0); $nx = $nextOf[$mid] ?? null; ?>
+  <a class="card toy<?= in_array($t['status'], ['withdrawn', 'released'], true) ? ' dimmed' : '' ?>" href="?toy=<?= $mid ?>">
+    <div class="tn"><?= $H($t['handle']) ?> <?= $statusPill((string)$t['status']) ?><?= $testPill($mid) ?><?= $mc ? ' <span class="miss-b">' . $mc . ' missed</span>' : '' ?></div>
+    <div class="tm">
+      <?php if ($t['status'] === 'active'): ?><span class="<?= $od ? 'hot' : '' ?>"><?= $od ? 'Fee OVERDUE ' . $H(ctl_ago(time() - $paid)) : 'Paid to ' . $H(ctl_uk($t['paid_until'], 'j M')) ?></span><?php endif; ?>
+      <?php if ((float)$t['owed'] > 0): ?><span class="hot">Owes <?= $H(price_label((float)$t['owed'])) ?></span><?php endif; ?>
+      <?php if ($nx): ?><span>Next: <?= $H($nx['l']) ?> <?= $H(ctl_uk(gmdate('Y-m-d H:i:s', $nx['t']), 'D j, H:i')) ?></span><?php endif; ?>
+      <?php if ($t['last_loc']): ?><span>📍 <?= $H(ctl_uk($t['last_loc'], 'j M H:i')) ?></span><?php endif; ?>
+    </div><span class="chev">›</span></a>
+<?php endforeach; ?>
+</section>
 
-<?php if ($withdraws): ?><h2>🚪 Withdrawal requests (<?= count($withdraws) ?>)</h2><table><?php foreach ($withdraws as $w): ?><tr><td><?= $H($w['handle']) ?><?= control_is_test((int)$w['member_id']) ? ' 🧪 TEST' : '' ?></td><td><?= $H(ctl_uk($w['withdraw_requested_at'])) ?> (UK)</td><td><form method="post" onsubmit="return confirm('Delete all their Control data now?');"><?= $hid((int)$w['member_id'], false) ?><input type="hidden" name="action" value="process_withdraw"><button class="mini del">Process &amp; delete</button></form></td></tr><?php endforeach; ?></table>
-<p class="dim">They chose to leave, so no consequences. Unprocessed requests are deleted automatically after <?= (int)ctl_cfg_file()['withdraw_auto_days'] ?> days.</p><?php endif; ?>
+<section class="panel" id="p-push" data-panel="push" hidden>
+<form method="post" class="card f"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="push_send"><h2>🔔 Send a notification</h2>
+  <p class="dim"><?= $pa ?> enrolled toy<?= $pa === 1 ? '' : 's' ?> · <?= $pm ?> member<?= $pm === 1 ? '' : 's' ?> in total have them on. iPhone: only from the home-screen app (iOS 16.4+). For one toy, use Notify on their page.</p>
+  <label>Preset</label><select class="js-tpl"><option value="">Pick a preset…</option></select>
+  <label>Title</label><input name="title" maxlength="80" placeholder="Title" required>
+  <label>Message</label><textarea name="message" rows="2" maxlength="200" placeholder="Message" required></textarea>
+  <label>Opens (default /control.php)</label><input name="url" maxlength="300" value="/control.php">
+  <label>Send to</label><select name="audience"><option value="active">All enrolled toys (<?= $pa ?>)</option><option value="members">ALL subscribed members (<?= $pm ?>)</option><option value="me">Just me (test on my phone)</option></select>
+  <label class="chk"><input type="checkbox" name="confirm_all" value="1"> I mean it: send to everyone if "ALL subscribed members" is picked</label>
+  <button class="b pri">Send 🔔</button></form>
+<?php $plog = $pdo->query('SELECT * FROM push_log ORDER BY id DESC LIMIT 8')->fetchAll(); if ($plog): ?>
+<details class="sec"><summary>Recent sends <span class="cnt2"><?= count($plog) ?></span></summary><div class="inner"><?php foreach ($plog as $pl): ?><div class="it"><div class="it-h"><b><?= $H($pl['title']) ?></b><span><?= (int)$pl['ok_count'] ?> ✅ <?= (int)$pl['fail_count'] ? (int)$pl['fail_count'] . ' ❌' : '' ?></span></div><div class="dim"><?= $H(ctl_uk($pl['created_at'], 'j M H:i')) ?> · <?= $H($pl['audience']) ?><?= $pl['member_id'] ? ' #' . (int)$pl['member_id'] : '' ?><?= (int)$pl['removed_count'] ? ' · ' . (int)$pl['removed_count'] . ' removed' : '' ?></div></div><?php endforeach; ?></div></details>
+<?php endif; ?>
+</section>
 
-<h2>🗂️ Toy files (<?= count($toys) ?>)</h2>
-<?php if (!$toys): ?><p class="dim">No toys yet. Enrolment is at worshipjorja.co.uk/control.php.</p><?php else: ?><table><tr><th>Toy</th><th>Status</th><th>Weekly fee</th><th>Owed</th><th>Last location</th><th>Missed</th></tr>
-<?php foreach ($toys as $t): $paid = ctl_ts($t['paid_until']); $od = $t['status'] === 'active' && $paid < time(); ?><tr>
-  <td><a href="?toy=<?= (int)$t['member_id'] ?>"><b>📁 <?= $H($t['handle']) ?></b></a><?= control_is_test((int)$t['member_id']) ? ' <span class="pill" style="background:#ff2f92;color:#fff">🧪 TEST</span>' : '' ?></td><td><?= $statusPill((string)$t['status']) ?></td>
-  <td class="<?= $od ? 'hot' : '' ?>"><?= $t['status'] === 'active' ? ($od ? 'OVERDUE ' . $H(ctl_ago(time() - $paid)) : 'until ' . $H(ctl_uk($t['paid_until'], 'j M'))) : '—' ?></td>
-  <td class="<?= (float)$t['owed'] > 0 ? 'hot' : '' ?>"><?= $H(price_label(max(0, (float)$t['owed']))) ?></td><td><?= $H(ctl_uk($t['last_loc'])) ?></td><td class="<?= !empty($missedBy[$t['member_id']]) ? 'hot' : '' ?>"><?= (int)($missedBy[$t['member_id']] ?? 0) ?></td></tr>
-<?php endforeach; ?></table><?php endif; ?>
+<section class="panel" id="p-settings" data-panel="settings" hidden>
+<form method="post" class="card f"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="settings"><h2>⚙️ Prices &amp; links</h2>
+  <?php foreach (['enrol' => 'Enrolment (covers week 1)', 'weekly' => 'Weekly control', 'buyout' => 'Buyout'] as $k => $l): ?><label><?= $l ?> £</label><input name="price_<?= $k ?>" value="<?= $H($S['prices'][$k]) ?>" inputmode="decimal"><?php endforeach; ?>
+  <h3 style="margin-top:16px">Throne links</h3>
+  <?php foreach (['enrol' => 'Enrolment', 'weekly' => 'Weekly fee', 'buyout' => 'Buyout', 'addons' => 'Add-ons / owed'] as $k => $l): ?><label><?= $l ?></label><input name="link_<?= $k ?>" value="<?= $H($S['links'][$k]) ?>" placeholder="https://throne.com/worshipjorja/item/..." inputmode="url" autocapitalize="off"><?php endforeach; ?>
+  <p class="dim" style="margin-top:8px">Blank = default from config. Invalid links fall back to https://throne.com/worshipjorja</p>
+  <h3 style="margin-top:16px">Add-ons</h3>
+  <?php foreach ($S['addons'] as $k => $ad): ?><div class="adr"><input type="checkbox" name="addon_on_<?= $k ?>" value="1"<?= ($ad['enabled'] ?? true) ? ' checked' : '' ?> aria-label="On"><div><span class="dim"><?= $H($ad['emoji']) ?></span><input name="addon_label_<?= $k ?>" value="<?= $H($ad['label']) ?>"></div><div><span class="dim">£</span><input name="addon_price_<?= $k ?>" value="<?= $H($ad['price']) ?>" inputmode="decimal"></div></div><?php endforeach; ?>
+  <button class="b pri">Save</button></form>
+</section>
 
-<h2>🔔 Send notifications</h2>
-<?php $pa = (int)$pdo->query("SELECT COUNT(DISTINCT s.member_id) FROM push_subscriptions s JOIN control_toys t ON t.member_id = s.member_id AND t.status = 'active' WHERE s.member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchColumn(); $pm = (int)$pdo->query('SELECT COUNT(DISTINCT member_id) FROM push_subscriptions WHERE member_id NOT IN (SELECT id FROM members WHERE is_test = 1)')->fetchColumn(); ?>
-<form method="post" class="box f"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="push_send">
-  <p class="dim"><?= $pa ?> enrolled toy<?= $pa === 1 ? '' : 's' ?> and <?= $pm ?> member<?= $pm === 1 ? '' : 's' ?> in total have notifications on (iPhone: only from the home-screen app, iOS 16.4+). One toy? Use the box in their file.</p>
-  <select class="js-tpl"><option value="">Pick a template…</option></select>
-  <input name="title" maxlength="80" placeholder="Title" required><textarea name="message" rows="2" maxlength="200" placeholder="Message" required></textarea><input name="url" maxlength="300" value="/control.php" placeholder="Opens (path, default /control.php)">
-  <label>Send to <select name="audience"><option value="active">All enrolled toys (<?= $pa ?>)</option><option value="members">ALL subscribed members (<?= $pm ?>)</option><option value="me">Just me (test on my own phone)</option></select></label>
-  <label><input type="checkbox" name="confirm_all" value="1"> I mean it: send to everyone if "ALL subscribed members" is picked</label>
-  <div class="row"><button class="mini ok">Send 🔔</button></div>
-  <?php $plog = $pdo->query('SELECT * FROM push_log ORDER BY id DESC LIMIT 8')->fetchAll(); if ($plog): ?><table style="margin-top:10px"><tr><th>When (UK)</th><th>To</th><th>Title</th><th>Result</th></tr><?php foreach ($plog as $pl): ?><tr><td><?= $H(ctl_uk($pl['created_at'], 'j M H:i')) ?></td><td><?= $H($pl['audience']) ?><?= $pl['member_id'] ? ' #' . (int)$pl['member_id'] : '' ?></td><td><?= $H($pl['title']) ?></td><td><?= (int)$pl['ok_count'] ?> ✅ <?= (int)$pl['fail_count'] ? (int)$pl['fail_count'] . ' ❌' : '' ?><?= (int)$pl['removed_count'] ? ' · ' . (int)$pl['removed_count'] . ' removed' : '' ?></td></tr><?php endforeach; ?></table><?php endif; ?>
-</form>
-
-<h2>⚙️ Prices &amp; Throne links</h2>
-<form method="post" class="box f"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="settings">
-  <div class="grid">
-    <?php foreach (['enrol' => 'Enrolment (covers week 1)', 'weekly' => 'Weekly control', 'buyout' => 'Buyout'] as $k => $l): ?><div><label><?= $l ?> £</label><input name="price_<?= $k ?>" value="<?= $H($S['prices'][$k]) ?>"></div><?php endforeach; ?>
+<section class="panel" id="p-testmode" data-panel="testmode" hidden>
+<div class="card tmbox"><h2>🧪 Test mode</h2>
+<p class="dim">Try the whole Control App as a fake toy. It's hidden from member lists, stats and alerts, and never gets emails or broadcasts.</p>
+<?php if (!$tmId): ?>
+  <?= $act('test_create', 0, 'Create test toy 🧪', 'pri', [], '', false) ?>
+<?php else: $tst = $tmToy['status'] ?? 'not enrolled'; ?>
+  <p>Test Toy 🧪 · <b><?= $H(strtoupper((string)$tst)) ?></b> · <?= push_count_for_member($tmId) ?> device(s) subscribed<?= $tmToy ? ' · <a href="?toy=' . $tmId . '">open its toy file ›</a>' : '' ?></p>
+  <div class="row2">
+    <form method="post" target="_blank"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_view"><button class="b pri">View as test toy ↗</button></form>
+    <form method="post"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_skip"><button class="b gold">Skip to approved</button></form>
+  </div><div class="row2" style="margin-top:8px">
+    <form method="post" onsubmit="return confirm('Reset the test toy? Its Control data and notification subscriptions are wiped.');"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_reset"><button class="b">Reset test toy</button></form>
+    <form method="post" onsubmit="return confirm('Delete the test toy completely?');"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="test_delete"><button class="b del">Delete test toy</button></form>
   </div>
-  <?php foreach (['enrol' => 'Enrolment Throne link', 'weekly' => 'Weekly fee Throne link', 'buyout' => 'Buyout Throne link', 'addons' => 'Add-ons / owed Throne link'] as $k => $l): ?><label><?= $l ?></label><input name="link_<?= $k ?>" value="<?= $H($S['links'][$k]) ?>" placeholder="https://throne.com/worshipjorja/item/..."><?php endforeach; ?>
-  <p class="dim">Blank = default from private/control_config.php. Fallback if a link is invalid: https://throne.com/worshipjorja</p>
-  <h3 style="margin-top:12px">Add-ons</h3>
-  <table><tr><th>On</th><th>Label</th><th>Price £</th></tr><?php foreach ($S['addons'] as $k => $ad): ?><tr><td><input type="checkbox" name="addon_on_<?= $k ?>" value="1"<?= ($ad['enabled'] ?? true) ? ' checked' : '' ?>></td><td><?= $H($ad['emoji']) ?> <input name="addon_label_<?= $k ?>" value="<?= $H($ad['label']) ?>" style="width:80%"></td><td><input name="addon_price_<?= $k ?>" value="<?= $H($ad['price']) ?>" style="width:80px"></td></tr><?php endforeach; ?></table>
-  <div class="row"><button class="mini ok">Save prices &amp; links</button></div>
-</form>
+  <p class="dim" style="margin-top:10px">"View as" opens a new tab and you stay logged in here. Its proofs show up in "Needs you now", tagged TEST.</p>
+<?php endif; ?>
+  <div id="ownerPush" data-key="<?= $H($v['public'] ?? '') ?>" data-csrf="<?= $H($csrf) ?>" style="margin-top:14px">
+    <button type="button" class="b" id="ownerPushBtn" style="width:100%"<?= $v ? '' : ' disabled' ?>>Test notifications on this phone 🔔</button>
+    <p class="dim" id="ownerPushMsg" aria-live="polite" style="margin-top:8px"></p>
+  </div>
+<?php if ($tmAlerts): ?>
+  <div style="margin-top:12px"><b class="hot">🧪 TEST alerts (<?= count($tmAlerts) ?>)</b>
+  <?php foreach ($tmAlerts as $a): ?><div class="dim">· <?= $H($a['label']) ?> · <?= $H(ctl_ago((int)$a['overdue'])) ?> late</div><?php endforeach; ?></div>
+<?php endif; ?>
+</div>
+</section>
 <?php endif; ?>
 <script>(function(){var T=[
 ['Check in NOW 📍','Phone out. Check in. Now. Don’t make me ask twice.','/control.php'],
@@ -472,7 +587,27 @@ else:
 ['Good toy 🎀','Proud of you. Don’t let it go to your head.','/control.php'],
 ['I’m watching 👀','I can feel you not obeying. Open your file.','/control.php'],
 ['New post 🎀','I’ve just dropped something. Go and worship it.','/']
-];document.querySelectorAll('.js-tpl').forEach(function(sel){T.forEach(function(t,i){var o=document.createElement('option');o.value=i;o.textContent=t[0];sel.appendChild(o)});sel.addEventListener('change',function(){var f=sel.form,t=T[sel.value];if(!t)return;f.title.value=t[0];f.message.value=t[1];f.url.value=t[2]})});})();</script>
+];document.querySelectorAll('.js-tpl').forEach(function(sel){T.forEach(function(t,i){var o=document.createElement('option');o.value=i;o.textContent=t[0];sel.appendChild(o)});sel.addEventListener('change',function(){var f=sel.form,t=T[sel.value];if(!t)return;f.title.value=t[0];f.message.value=t[1];f.url.value=t[2]})});})();<\/script>
+<script>(function(){
+// Tabs (overview): remembers the last tab; #testmode from "Exit test" opens Test.
+var tabs=[].slice.call(document.querySelectorAll('[data-tab]')), panels=[].slice.call(document.querySelectorAll('[data-panel]'));
+if(tabs.length){
+  function show(n){ if(!panels.some(function(p){return p.getAttribute('data-panel')===n;})) n='toys';
+    tabs.forEach(function(b){b.setAttribute('aria-selected',b.getAttribute('data-tab')===n?'true':'false');});
+    panels.forEach(function(p){p.hidden=p.getAttribute('data-panel')!==n;});
+    try{sessionStorage.setItem('wjCtlTab',n);}catch(e){} }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-tab'));});});
+  var h=(location.hash||'').replace('#',''), s=''; try{s=sessionStorage.getItem('wjCtlTab')||'';}catch(e){}
+  show(h||s||'toys');
+}
+// Toy page: quick-action buttons open one form at a time
+var qb=[].slice.call(document.querySelectorAll('[data-qa]')), qp=[].slice.call(document.querySelectorAll('[data-qp]'));
+qb.forEach(function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-qa'), was=!qp.filter(function(p){return p.getAttribute('data-qp')===n;})[0].hidden;
+  qp.forEach(function(p){p.hidden=true;}); qb.forEach(function(x){x.classList.remove('on');});
+  if(!was){var p=qp.filter(function(p){return p.getAttribute('data-qp')===n;})[0]; p.hidden=false; b.classList.add('on'); var i=p.querySelector('input:not([type=hidden]),textarea'); p.scrollIntoView({behavior:'smooth',block:'nearest'});}
+});});
+document.querySelectorAll('.chips button').forEach(function(c){c.addEventListener('click',function(){document.getElementById('fineAmt').value=c.getAttribute('data-amt');});});
+})();<\/script>
 </main>
 <script>(function(){
 var box=document.getElementById('ownerPush'); if(!box) return;
