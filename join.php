@@ -71,6 +71,7 @@ page_head('Join free', '', '', [
     <h1>Join free 💖</h1>
     <p class="store-sub">Make a free account to unlock the <strong>Freebies</strong> tab: wallpapers, lock screens &amp; more.</p>
     <div class="store-card">
+        <?php if ($nextKey === 'messages' && $error === ''): ?><div class="st-alert lock">💌 Make a free account and you can message Jorja privately right here on the site. No Twitter/X needed.</div><?php endif; ?>
         <?php if ($error !== ''): ?><div class="st-alert" role="alert"><?= e($error) ?></div><?php endif; ?>
         <form method="post" action="join.php" novalidate autocomplete="on">
             <?= csrf_field() ?>

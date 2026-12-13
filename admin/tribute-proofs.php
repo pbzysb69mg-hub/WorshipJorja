@@ -88,7 +88,7 @@ function tp_card(array $r, string $csrf): string {
  .nav2 { margin-bottom: 1rem; } .nav2 a { color: #ff9ed2; margin-right: 1rem; }
 </style></head><body><main class="adm">
 <h1>Tribute Proofs &amp; Member Badges 👑</h1>
-<div class="nav2"><a href="index.php">Owner home</a> <a href="members.php">Members</a> <a href="tribute-proofs.php"><strong>Tribute Proofs</strong><?= tribute_nav_badge() ?></a> <a href="applications.php">Applications</a> <a href="kneeling-wall.php">Kneeling Wall<?= kneeling_nav_badge() ?></a>
+<div class="nav2"><a href="index.php">Owner home</a> <a href="members.php">Members</a> <a href="messages.php">Messages<?= messages_nav_badge() ?></a> <a href="tribute-proofs.php"><strong>Tribute Proofs</strong><?= tribute_nav_badge() ?></a> <a href="applications.php">Applications</a> <a href="kneeling-wall.php">Kneeling Wall<?= kneeling_nav_badge() ?></a>
 <?php if (($admin['via'] ?? '') === 'owner'): ?><a href="../account.php">Back to site</a><?php else: ?><a href="subscribers.php?logout=1">Log out</a><?php endif; ?></div>
 <?php if ($error): ?><div class="msg err"><?= e($error) ?></div><?php endif; ?>
 <?php if ($notice): ?><div class="msg ok"><?= e($notice) ?></div><?php endif; ?>

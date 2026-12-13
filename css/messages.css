@@ -1,0 +1,16 @@
+/* Member <-> Jorja private messages (member page + owner panel) */
+.msg-thread { display: flex; flex-direction: column; gap: 12px; margin: 0 0 1.2rem; }
+.msg-row { display: flex; flex-direction: column; max-width: 86%; }
+.msg-row.from-owner { align-self: flex-start; align-items: flex-start; }
+.msg-row.from-member { align-self: flex-end; align-items: flex-end; }
+.msg-who { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; margin: 0 6px 3px; color: #ff9ed2; }
+.msg-row.from-owner .msg-who { color: #ffd86b; }
+.msg-bubble { padding: 11px 15px; border-radius: 18px; line-height: 1.5; color: #fff; white-space: pre-wrap; word-break: break-word; text-align: left; }
+.from-member .msg-bubble { background: linear-gradient(135deg, #ff00aa, #c4007f); border-bottom-right-radius: 5px; box-shadow: 0 4px 16px rgba(255,0,170,0.28); }
+.from-owner .msg-bubble { background: rgba(20,0,14,0.78); border: 1px solid #ffd86b; border-bottom-left-radius: 5px; box-shadow: 0 0 18px rgba(255,216,107,0.15); }
+.msg-time { font-size: 0.72rem; color: #b9a; margin: 3px 8px 0; color: #c9a0b8; }
+.msg-new { display: inline-block; background: #ffd86b; color: #4a0030; border-radius: 9999px; padding: 0 7px; font-size: 0.68rem; font-weight: 800; margin-left: 6px; }
+.msg-empty { text-align: center; color: #ddd; padding: 1rem 0; }
+.msg-compose textarea { min-height: 6.5rem; resize: vertical; }
+.msg-count { text-align: right; font-size: 0.78rem; color: #c9a0b8; margin: 0; }
+.msg-flash { text-align: center; margin-bottom: 1rem; }

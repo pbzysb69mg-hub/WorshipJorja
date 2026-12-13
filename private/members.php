@@ -6,11 +6,12 @@ require_once __DIR__ . '/goon_stats.php';
 require_once __DIR__ . '/confessions_lib.php';
 require_once __DIR__ . '/kneeling_lib.php';
 require_once __DIR__ . '/tribute_lib.php';
+require_once __DIR__ . '/messages_lib.php';
 
 const MEMBER_COOKIE = 'wj_member';
 const SESSION_DAYS = 30;
 const MARKETING_CONSENT_TEXT = CONSENT_TEXT; // same wording as the mailing-list box
-const FREEBIE_PAGES = ['freebies' => 'freebies.php', 'account' => 'account.php', 'stats' => 'my-stats.php', 'confessions' => 'confessions.php', 'kneeling' => 'kneeling-wall.php', 'apply' => 'apply.php#already-tributed'];
+const FREEBIE_PAGES = ['freebies' => 'freebies.php', 'account' => 'account.php', 'stats' => 'my-stats.php', 'confessions' => 'confessions.php', 'kneeling' => 'kneeling-wall.php', 'apply' => 'apply.php#already-tributed', 'messages' => 'messages.php'];
 const OWNER_EMAIL = 'jorjahill45@gmail.com';
 
 

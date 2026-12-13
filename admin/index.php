@@ -4,6 +4,12 @@ declare(strict_types=1);
 require __DIR__ . '/../private/admin_auth.php';
 
 $admin = admin_boot(false);
+tribute_schema();
+messages_schema();
+$pdo = db();
+$vbHolders = (int)$pdo->query('SELECT COUNT(*) FROM member_badges b JOIN members m ON m.id = b.member_id')->fetchColumn();
+$pendProofs = tribute_pending_count();
+$unreadMsgs = messages_unread_for_owner();
 ?><!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow"><meta name="rating" content="adult">
 <title>Owner • WORSHIP JORJA</title><link rel="stylesheet" href="../css/shared.css?v=6">
@@ -15,13 +21,21 @@ $admin = admin_boot(false);
  .hub a { display: block; padding: 16px 20px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-border); color: #fff; text-decoration: none; font-family: 'Space Grotesk', sans-serif; }
  .hub a:hover { border-color: var(--pink); color: var(--pink); }
  .hub span { display: block; font-family: 'Inter', sans-serif; font-size: 0.9rem; color: #bbb; font-weight: 400; margin-top: 4px; }
+ .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 1.4rem; }
+ .cards a { text-align: center; padding: 14px 10px; } .cards b { display: block; font-size: 2rem; color: var(--pink); line-height: 1.1; } .cards a.hot { border-color: #ffd86b; box-shadow: 0 0 16px rgba(255,216,107,0.25); } .cards a.hot b { color: #ffd86b; } .cards small { display: block; font-family: 'Inter', sans-serif; font-size: 0.8rem; color: #bbb; margin-top: 4px; }
  .dim { color: #999; margin-top: 1.6rem; }
  .dim a { color: #ff9ed2; }
 </style></head><body><main class="adm">
 <h1>Owner tools</h1>
 <p class="sub"><?= ($admin['via'] ?? '') === 'owner' ? "You're signed in as the owner." : 'Signed in with the admin password.' ?></p>
+<div class="hub cards">
+  <a href="members.php?f=badges"><b><?= $vbHolders ?></b>👑 Verified Badge Holders<small>See who has a badge →</small></a>
+  <a href="tribute-proofs.php" class="<?= $pendProofs > 0 ? 'hot' : '' ?>"><b><?= $pendProofs ?></b>⏳ Pending Proofs<small>Waiting for your approval →</small></a>
+  <a href="messages.php" class="<?= $unreadMsgs > 0 ? 'hot' : '' ?>"><b><?= $unreadMsgs ?></b>💌 Unread Messages<small>Reply to members →</small></a>
+</div>
 <div class="hub">
-  <a href="members.php">Members<span>Member accounts, roles, and sign-up dates.</span></a>
+  <a href="messages.php">Member Messages 💌<?= messages_nav_badge() ?><span>Private messages from members (great for subs without X). Unread first. Open a thread to read it and reply.</span></a>
+  <a href="members.php">Members<span>Member accounts, roles, sign-up dates, and who holds a Verified Badge (use the Verified Badges tab).</span></a>
   <a href="subscribers.php">Subscribers<span>Mailing list, unsubscribes, and CSV export.</span></a>
   <a href="unlocks.php">Video sales<span>Paid unlocks, revoke or restore access.</span></a>
   <a href="confessions.php">Confessions<span>Approve, reject, delete, and review reported posts.</span></a>

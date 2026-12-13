@@ -42,6 +42,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 confessions_delete_for_member((int)$m['id']);
                 kneeling_delete_for_member((int)$m['id']);
                 tribute_delete_for_member((int)$m['id']);
+                messages_delete_for_member((int)$m['id']);
                 $pdo->prepare('DELETE FROM members WHERE id = ?')->execute([$m['id']]);
                 // Also stop marketing emails to this address (the address stays on file only as "unsubscribed").
                 $pdo->prepare('UPDATE subscribers SET unsubscribed_at = ? WHERE email = ? AND unsubscribed_at IS NULL')->execute([now_utc(), $m['email']]);
@@ -79,6 +80,8 @@ $joined = date('j M Y', strtotime((string)$m['created_at'] . ' UTC'));
         <a class="st-btn" href="freebies.php">GO TO FREEBIES 🎁</a>
         <a class="st-btn alt" href="my-stats.php">My goon stats &amp; badges</a>
         <a class="st-btn alt" href="confessions.php">Confession wall</a>
+        <?php $mu = is_owner($m) ? 0 : messages_unread_for_member((int)$m['id']); ?>
+        <?php if (is_owner($m)): ?><a class="st-btn alt" href="admin/messages.php">Member messages 💌</a><?php else: ?><a class="st-btn alt" href="messages.php">Messages 💌<?= $mu > 0 ? ' (' . $mu . ' new ' . ($mu === 1 ? 'reply' : 'replies') . ')' : '' ?></a><?php endif; ?>
         <a class="st-btn alt" href="kneeling-wall.php">The Kneeling Wall 🧎</a>
         <a class="st-btn alt" href="my-videos.php">My unlocked videos</a>
         <?php if (is_owner($m)): ?><a class="st-btn alt" href="admin/">Owner tools</a><?php endif; ?>

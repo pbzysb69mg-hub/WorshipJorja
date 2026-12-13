@@ -145,6 +145,11 @@
         .hero-handbook-btn small { font-size: 0.72rem; font-weight: 600; color: #ffe6f6; margin-top: 3px; }
         .hero-links-btn { border-color: #ff69b4; background: rgba(255,0,170,0.14); box-shadow: 0 0 18px rgba(255,0,170,0.35); justify-content: center; text-align: center; }
         .hero-links-btn:hover { background: rgba(255,0,170,0.28); }
+        .msg-callout { max-width: 640px; margin: 2rem auto 0; padding: 1.3rem 1.4rem; border-radius: 24px; background: linear-gradient(145deg, rgba(60,0,40,0.82), rgba(20,0,14,0.88)); border: 1px solid #ffd86b; box-shadow: 0 0 34px rgba(255,0,170,0.28), inset 0 0 0 1px rgba(255,105,180,0.25); text-align: center; }
+        .msg-callout-kicker { display: inline-block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; color: #4a0030; background: linear-gradient(135deg,#fff2b8,#ffd86b); border-radius: 9999px; padding: 3px 14px; margin-bottom: 0.7rem; }
+        .msg-callout h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.45rem; color: #ff7ad0; margin: 0 0 0.5rem; text-shadow: 0 0 14px rgba(255,47,179,.45); }
+        .msg-callout p { color: #f3dcec; margin: 0 0 1rem; line-height: 1.5; }
+        .msg-callout-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
         @media (max-width: 600px) { .hero-links-btn { width: 100%; max-width: 360px; } }
         
         .nav-logout { display: inline; margin: 0; }
@@ -531,6 +536,15 @@
                     <a href="apply.php" class="btn btn-secondary">👑 APPLY TO SERVE</a>
                     <a href="api/handbook.php" class="btn hero-handbook-btn" download><span aria-hidden="true">📖</span><span>FREE PAYPIG HANDBOOK<small>£40 before you talk, no exceptions 😈</small></span></a>
                     <a href="https://allmylinks.com/jorjalove98" target="_blank" rel="noopener" class="btn btn-secondary hero-links-btn">💸 ALL MY LINKS &amp; PAYMENT METHODS</a>
+                </div>
+                <div class="msg-callout" id="msgCallout">
+                    <span class="msg-callout-kicker">💌 NEW · PRIVATE MESSAGES</span>
+                    <h3>Message me right here. No Twitter/X needed.</h3>
+                    <p>Can't be arsed with X? Good. Make a free account and slide into my private inbox on the site, tributes, confessions, grovelling, the lot. I read everything, I reply when I feel like it. Don't chase me, toy 💅</p>
+                    <div class="msg-callout-btns">
+                        <a href="join.php?next=messages" class="btn btn-pink" id="msgCalloutBtn">JOIN FREE &amp; MESSAGE ME 💌</a>
+                        <a href="login.php?next=messages" class="btn btn-secondary" id="msgCalloutLogin">I HAVE AN ACCOUNT · LOG IN</a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1645,6 +1659,8 @@
                     }
                     loadGoonStats();
                     var lf = document.getElementById('navLogoutForm'); if (lf) { document.getElementById('navCsrf').value = me.csrf || ''; lf.hidden = false; }
+                    var mc = document.getElementById('msgCalloutBtn'); if (mc) { mc.textContent = 'MESSAGE JORJA 💌'; mc.setAttribute('href', 'messages.php'); }
+                    var ml = document.getElementById('msgCalloutLogin'); if (ml) { ml.hidden = true; ml.style.display = 'none'; }
                     var j = document.getElementById('memberJoinBtn'); if (j) { j.textContent = 'GO TO FREEBIES 🎁'; j.setAttribute('href', 'freebies.php'); }
                     var l = document.getElementById('memberLoginBtn'); if (l) { l.textContent = 'MY ACCOUNT'; l.setAttribute('href', 'account.php'); }
                 }).catch(function () {});

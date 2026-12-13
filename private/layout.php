@@ -64,7 +64,8 @@ function page_head(string $title, string $mainClass = '', string $extraHead = ''
             $nav .= '<a href="admin/" class="nav-link">OWNER</a>';
         }
         $vb = tribute_badge((int)$m['id']);
-        $nav .= '<a href="account.php" class="nav-link">MY ACCOUNT' . ($vb ? ' <span class="wj-vdot" title="' . e($vb['label']) . ' (verified by Jorja)">' . e($vb['emoji']) . '</span>' : '') . '</a>'
+        $mu = is_owner($m) ? 0 : messages_unread_for_member((int)$m['id']);
+        $nav .= '<a href="account.php" class="nav-link">MY ACCOUNT' . ($mu > 0 ? ' <span class="wj-vdot" title="' . $mu . ' new message' . ($mu === 1 ? '' : 's') . ' from Jorja">💌' . $mu . '</span>' : '') . ($vb ? ' <span class="wj-vdot" title="' . e($vb['label']) . ' (verified by Jorja)">' . e($vb['emoji']) . '</span>' : '') . '</a>'
               . '<form method="post" action="logout.php" class="nav-logout">' . csrf_field() . '<button type="submit" class="nav-link">LOG OUT</button></form>';
     } else {
         $nav .= '<a href="freebies.php" class="nav-link">🔒 FREEBIES</a>';
