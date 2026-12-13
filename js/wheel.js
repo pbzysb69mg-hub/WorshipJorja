@@ -6,7 +6,7 @@
   var card = document.getElementById('worCard');
   var cctx = card.getContext('2d');
   var MODES = JSON.parse(document.getElementById('worData').textContent);
-  var SITE = 'https://worshipjorja.co.uk/wheel.php', THRONE = 'https://throne.com/worshipjorja';
+  var SITE = 'https://worshipjorja.co.uk/wheel.php', THRONE = 'https://throne.com/worshipjorja/item/EA5E5353-6C4C-4023-8BE4-E9D401A2A579';
   var BOLD = '"Bagel Fat One", "Space Grotesk", Impact, sans-serif';
   var SANS = '"Inter", "Helvetica Neue", Arial, sans-serif';
   var WS = 900, CX = 450, CY = 450, R = 408, TAU = Math.PI * 2;
@@ -201,7 +201,7 @@
   function refresh() {
     var r = state.result;
     shareEl.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText()) + '&url=' + encodeURIComponent(SITE);
-    payEl.textContent = r ? 'Pay Bailout Tribute (£' + r.bail + ') on Throne 💸' : 'Pay Bailout Tribute on Throne 💸';
+    payEl.textContent = 'Pay £10 Bailout on Throne 💸';
     payEl.href = THRONE;
     dlEl.disabled = !r;
   }

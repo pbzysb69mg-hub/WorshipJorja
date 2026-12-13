@@ -4,59 +4,59 @@ declare(strict_types=1);
 require __DIR__ . '/private/lib.php';
 require __DIR__ . '/private/layout.php';
 
-const WOR_THRONE = 'https://throne.com/worshipjorja';
+const WOR_THRONE = 'https://throne.com/worshipjorja/item/EA5E5353-6C4C-4023-8BE4-E9D401A2A579';
 
 // [title, instruction, bailout £]
 $modes = [
     ['id' => 'cuck', 'label' => 'Cuck / CEI', 'slices' => [
-        ['CEI Clean-Up Duty', 'Eat every drop off your own fingers while staring at my pic.', 45],
-        ['Ruined & Pathetic', 'Ruin your orgasm on the edge, zero touch for 2 mins, then send £25.', 50],
-        ['BBC Reality Check', "Write 'NOT ENOUGH' on your chest & send £30 tribute.", 55],
-        ['Cuck Hold & Beg', 'Kneel for 10 mins staring at my page without touching.', 35],
-        ['Double Tribute Cuck', 'Send £40 right now and thank me for taking your money.', 65],
-        ['CEI + Confession', "Cum-eating clean-up + post 'I am Worship Jorja's pathetic cuck'.", 60],
-        ['Locked & Denied', 'No release for 48 hours + £25 denial tax.', 50],
-        ['Clear a Throne Gift', 'Go clear any £35+ item off my Throne right now.', 60],
+        ['Brutal CEI Clean-Up', 'Eat every last drop off your fingers while staring at my photo and thanking me for keeping you pathetic.', 10],
+        ['Ruined Orgasm & Cry', 'Edge for 15 mins, ruin it with zero pleasure, lick up the mess and send £10.', 10],
+        ['BBC Cuck Confession', "Write 'TOO SMALL FOR JORJA' across your chest, stare in the mirror and admit you'll never satisfy a real woman.", 10],
+        ['Denied & Begging', 'Kneel naked staring at my page for 20 mins without touching once.', 10],
+        ['Cuck Voice Note', "Record yourself admitting you love funding a girl who'd never touch you.", 10],
+        ['Public Cuck Shame', "Post 'I am Worship Jorja's pathetic little cuck' tagging @WorshipJorja.", 10],
+        ['72hr Denial Lock', 'Zero release for 72 hours: beg for permission + £10.', 10],
+        ['Instant £10 Cuck Tax', 'Send £10 right now just for breathing the same air as me.', 10],
     ]],
     ['id' => 'hard', 'label' => 'Hardcore Humiliation', 'slices' => [
-        ['Toilet Brush Dare', 'Grab a spare toothbrush & scrub the toilet rim for 10 secs, like the filthy little cleaner you are. Wash your hands after, and never put it in your mouth.', 50],
-        ['Dirty Sole Lick', "Kiss & lick the sole of your own (clean!) trainer, pretending it's my heel.", 40],
-        ['Forehead Branding', "Write 'JORJA'S TOY' on your forehead in washable marker for 1 hour.", 45],
-        ['Dog Bowl Kneel', 'Kneel on the floor for 15 mins & bark on a voice note.', 35],
-        ['Slap & Thank Me', "5 firm slaps to your own face (never hard enough to hurt), say 'Thank you Worship Jorja'.", 40],
-        ['Floor Worship', 'Kiss the floor 20 times & send £25 humiliation tax.', 45],
-        ['Public Loser Post', "Post 'I just got ruined by @WorshipJorja's Wheel of Ruin'.", 35],
-        ['Emptied Pockets', "Send £50 right now for even thinking you're worth my time.", 75],
+        ['Toilet Kneel & Beg', "Get on your knees next to the toilet for 10 mins, stare into the bowl where you belong, and chant 'I am Worship Jorja's worthless toy'.", 10],
+        ['Scrub & Grovel', 'Grab a spare brush, scrub the toilet rim on your knees like the little cleaner you are. Wash your hands after, and never put it in your mouth.', 10],
+        ['Sole Worship', "Get face-down on the floor and lick your own (clean!) shoe sole, pretending it's my dirty heel.", 10],
+        ['Forehead Ownership', "Write 'JORJA'S BITCH' across your forehead in washable marker for the next 2 hours.", 10],
+        ['Dog Mode', 'On all fours for 15 mins: bark every time you think about touching yourself.', 10],
+        ['Humiliation Lines', "Write 'I am a pathetic loser who exists to fund Worship Jorja' 30 times by hand.", 10],
+        ['Public Shame Post', 'Post your Fate Card tagging @WorshipJorja and call yourself a worthless mug.', 10],
+        ['Instant £10 Loser Tax', "Send £10 right now for even thinking you're worth my time.", 10],
     ]],
     ['id' => 'sissy', 'label' => 'Sissy / Chastity', 'slices' => [
-        ['Panties & Lipstick', 'Put on panties/lipstick & kneel for 15 mins.', 40],
-        ['48hr Cage Lock', 'Stay locked 48 hours + send £25 key fee.', 55],
-        ['Ruined Sissy Edge', 'Edge 15 mins, ruin it, clean up every drop.', 50],
-        ['Sissy Lines x25', "Write 'I am Jorja's pretty little sissy toy' 25 times.", 30],
-        ['Sissy Tax £35', 'Send £35 pink wardrobe tax right now.', 55],
-        ['High-Pitched Beg', 'Record a 15-sec begging voice note in a sissy voice.', 40],
-        ['Denied Until Sunday', 'Zero touch until Sunday night + £20 fee.', 45],
-        ['Throne Pink Tribute', 'Clear a cute pink item off my Throne.', 50],
+        ['Full Sissy Shame', "Put on panties and lipstick, kneel in front of the mirror and call yourself Jorja's pretty little sissy slut for 10 mins.", 10],
+        ['72hr Cage Lock', 'Lock up for 72 hours straight + send £10 key tax.', 10],
+        ['Ruined Sissy Clean-Up', 'Edge 15 mins, ruin it pathetically, and eat every drop like a good sissy.', 10],
+        ['Sissy Begging Voice Note', 'Record a 20-second high-pitched begging voice note thanking me for ruining your manhood.', 10],
+        ['Sissy Mantra x30', "Write 'I am Jorja's dumb little sissy toy' 30 times.", 10],
+        ['Panty Kneel', 'Kneel in panties staring at my photos for 15 mins, hands behind your back.', 10],
+        ['Denied Until Next Week', 'Zero release for 5 days + £10 obedience fee.', 10],
+        ['Instant £10 Pink Tax', 'Send £10 to fund my pink wardrobe right now.', 10],
     ]],
     ['id' => 'foot', 'label' => 'Foot Boy', 'slices' => [
-        ['10-Min Foot Worship', 'Kneel in front of my feet pics for 10 mins straight.', 30],
-        ['Pedicure Tax £35', 'Pay for my fresh French tips right now.', 55],
-        ['Shoe Worship', "Kiss & lick your own (clean!) shoe, pretending it's my heel.", 40],
-        ['Barefoot Begging', "Send £25 + reply 'Please let me worship your soles'.", 45],
-        ['Heel Tribute £40', 'Fund my next pair of heels: £40, send now.', 65],
-        ['Foot Boy Oath', "Post 'I belong under @WorshipJorja's heels'.", 35],
-        ['Edge to My Toes', 'Edge for 10 mins to my feet pics, zero release.', 40],
-        ['Throne Shoe Fund', 'Clear a £30+ item off my Throne.', 55],
+        ['15-Min Floor Worship', 'On your knees worshipping my feet pics for 15 mins straight, no touching.', 10],
+        ['Clean My Heels Fantasy', "Kiss and lick your own (clean!) shoe for 2 mins, pretending you're licking dust off my heels.", 10],
+        ['Pedicure Tax £10', 'Send £10 towards my fresh French tips right now.', 10],
+        ['Beg Under My Soles', 'Reply to my latest post begging to be stepped on + £10 send.', 10],
+        ['Edge To My Toes', 'Edge for 15 mins staring at my feet, ruin it, no satisfaction.', 10],
+        ['Foot Boy Oath', "Post 'I belong face-down under @WorshipJorja's heels' tagging me.", 10],
+        ['Floor Kisses x30', "Kiss the floor 30 times saying 'Thank you Worship Jorja' every time.", 10],
+        ['Heel Fund £10', 'Send £10 right now to fund my next pair of heels.', 10],
     ]],
     ['id' => 'pay', 'label' => 'Paypig Drain', 'slices' => [
-        ['Coffee Tax £20', 'Send £20 right now before I get bored.', 35],
-        ['Lunch Reimburse £35', 'Cover my lunch today, mug.', 55],
-        ['Double Your Last Send', 'Match your last tribute x2 right now.', 75],
-        ['Throne Clearout £40+', 'Go clear a £40+ item off my Throne.', 65],
-        ['Pretty Privilege £50', 'Send £50 just because I exist.', 80],
-        ['Random Number Drain', 'Send your age in £ right now.', 60],
-        ['Midnight Tax £30', "Send £30 & say 'Thank you for draining me'.", 50],
-        ['VIP Loser Tax £75', 'Big boy drain: £75 on Throne or LoyalFans.', 100],
+        ['Instant £10 Drain', 'Send £10 right now before I lose interest.', 10],
+        ['£10 Coffee Tax', 'Fund my iced coffee, mug: £10 now.', 10],
+        ['£10 Pretty Privilege', "Send £10 just because I'm out of your league.", 10],
+        ['£10 + Public Thank You', 'Send £10 and post thanking @WorshipJorja for emptying your wallet.', 10],
+        ['Double £10 Drain', "Hit my £10 Throne item TWICE right now, don't hesitate.", 10],
+        ['£10 Lunch Tax', 'Cover my lunch, loser: £10 on Throne now.', 10],
+        ['£10 Midnight Drain', "Send £10 right now and admit you're addicted to being broke.", 10],
+        ['£10 Good Lil Toy Tax', 'Be a good lil toy and click pay: £10 now.', 10],
     ]],
 ];
 
@@ -103,7 +103,7 @@ page_head('Wheel of Ruin 🎡', 'wide wor-main', '<link rel="stylesheet" href="c
                 <div class="wor-canvaswrap"><canvas id="worCard" width="1200" height="750" role="img" aria-label="Your Wheel of Ruin Fate Card preview"></canvas></div>
             </div>
             <div class="wor-actions">
-                <a class="wor-go wor-pay" id="worPay" href="<?= e(WOR_THRONE) ?>" target="_blank" rel="noopener noreferrer">Pay Bailout Tribute on Throne 💸</a>
+                <a class="wor-go wor-pay" id="worPay" href="<?= e(WOR_THRONE) ?>" target="_blank" rel="noopener noreferrer">Pay £10 Bailout on Throne 💸</a>
                 <button type="button" class="wor-go" id="worDownload" disabled>⬇ Download My Fate Card (PNG)</button>
                 <a class="wor-go alt" id="worShare" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer">🐦 Post My Fate &amp; Tag @WorshipJorja</a>
             </div>
@@ -113,5 +113,5 @@ page_head('Wheel of Ruin 🎡', 'wide wor-main', '<link rel="stylesheet" href="c
 
     <script type="application/json" id="worData"><?= json_encode($modes, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
     <p class="wor-fine">18+ only. Consensual adult fantasy roleplay and findom play, always within your limits. Nobody is ever forced to do anything: skip any slice you don't fancy, stop whenever you like, and only ever spend what you can comfortably afford. Bailout tributes are optional and never owed. 💋 <a href="sub-id.php">Sub ID Card Generator →</a></p>
-    <script src="js/wheel.js?v=2" defer></script>
+    <script src="js/wheel.js?v=3" defer></script>
 <?php page_foot();
