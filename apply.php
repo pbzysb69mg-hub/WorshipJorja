@@ -326,4 +326,5 @@ $tips = [
 
     <p class="ap-fine">18+ only. The £40 initial tribute is mandatory with every application, tributes are final, and everything here is consensual fantasy play; stop anytime. See the <a href="refund.html">refund policy</a>.</p>
     <script src="js/apply.js?v=2" defer></script>
+    <script src="js/tribute.js?v=1" defer></script>
 <?php page_foot();
