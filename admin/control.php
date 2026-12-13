@@ -104,6 +104,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $val = (int)$val;
                 if ($kind === 'lock' && $val >= 1 && $val <= 336) { control_add_lockdown($mid, $val, 'Punishment: ' . clean_text((string)($_POST['why'] ?? 'you missed something'), 200)); $msg = $val . 'h lockdown started.' . ca_push($mid, 'punish', 'You missed something. Punishment: ' . $val . 'h lockdown. Phone down.'); }
                 elseif ($kind === 'fee' && $val >= 1 && $val <= 5000) { control_ledger_add($mid, $val, 'Fine: missed ' . ($_POST['atype'] ?? 'rule')); control_event($mid, 'fined', price_label($val)); $msg = price_label($val) . ' added to what they owe.' . ca_push($mid, 'punish', 'You missed something. Fine: ' . price_label($val) . ' added to what you owe.'); }
+                elseif ($kind === 'lines' && $val >= 1 && $val <= 500) { rit_give_lines($mid, (string)rit_cfg()['punish_line'], $val, 'Punishment: you missed something'); $msg = '✍️ ' . $val . ' lines set (“' . rit_cfg()['punish_line'] . '”).'; }
                 else { ca_back('Pick a punishment.', false, $stay, $ret); }
                 if (!empty($_POST['atype'])) { control_dismiss_alert((string)$_POST['atype'], (int)($_POST['aid'] ?? 0)); }
                 ca_back($msg . ' Alert cleared.', true, $stay, $ret);
@@ -186,6 +187,39 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 else { $msg = 'Could not deliver to ' . ($n === 1 ? 'their phone' : 'any of the ' . $n . ' phones') . ' (' . $res['fail'] . ' failed)' . ($res['removed'] ? ', ' . $res['removed'] . ' expired subscription removed. They need to turn notifications on again in the app' : '') . '.'; $good = false; }
                 if ($res['inapp'] > 0) { $msg .= ' Also saved as a pink in-app pop-up for ' . $res['inapp'] . ($res['inapp'] === 1 ? ' person' : ' people') . ' (shows when they open the app).'; }
                 ca_back($msg, $good, $back);
+            case 'rit_settings':
+                rit_cfg_save(['kneel_deadline' => (string)($_POST['kneel_deadline'] ?? ''), 'lines_min' => (int)($_POST['lines_min'] ?? 100), 'ping_minutes' => (int)($_POST['ping_minutes'] ?? 10), 'punish_line' => (string)($_POST['punish_line'] ?? '')]);
+                ca_back('Rituals saved. Kneel deadline is ' . rit_cfg()['kneel_deadline'] . ' UK time.', true, 0);
+            case 'rit_mantra_set':
+                ca_back(rit_mantra_set((string)($_POST['day'] ?? ''), (string)($_POST['text'] ?? '')) ? 'Mantra set for ' . rit_dlabel((string)$_POST['day']) . '.' : 'Pick a day and type the mantra.', true, 0);
+            case 'rit_mantra_del':
+                rit_mantra_del((string)($_POST['day'] ?? ''));
+                ca_back('Back to an auto mantra for that day.', true, 0);
+            case 'rit_review':
+                $okv = ($_POST['verdict'] ?? '') === 'approve';
+                $res = rit_review(($_POST['kind'] ?? '') === 'ping' ? 'ping' : 'daily', (int)($_POST['id'] ?? 0), $okv);
+                if (!$res) { ca_back('Already reviewed.', true, $stay, $ret); }
+                ca_back(($okv ? 'Approved ' : 'Rejected ') . $res[1] . '.' . ca_push($res[0], $okv ? 'approved' : 'rejected', 'Your ' . $res[1] . ($okv ? ' is approved. Good toy.' : ' was rejected. Do it again, properly.')), true, $stay, $ret);
+            case 'rit_ping':
+                $mins = max(1, min(120, (int)($_POST['minutes'] ?? rit_cfg()['ping_minutes'])));
+                if (($_POST['audience'] ?? '') === 'all') {
+                    $ids = array_map('intval', $pdo->query("SELECT member_id FROM control_toys WHERE status = 'active' AND member_id NOT IN (SELECT id FROM members WHERE is_test = 1)")->fetchAll(PDO::FETCH_COLUMN));
+                    if (!$ids) { ca_back('No enrolled toys to ping yet.', false, 0); }
+                    [$n, $code] = rit_make_ping($ids, $mins);
+                    ca_back('📸 Proof ping sent to ' . $n . ' toy' . ($n === 1 ? '' : 's') . ' (each has their own code). ' . $mins . ' minutes on the clock.', true, 0);
+                }
+                $need();
+                [$n, $code] = rit_make_ping([$mid], $mins);
+                ca_back('📸 Proof ping sent. Code ' . $code . ', ' . $mins . ' minutes on the clock.', true, $mid);
+            case 'rit_lines':
+                $need();
+                $ln = trim((string)($_POST['line'] ?? ''));
+                if ($ln === '') { ca_back('Type the line they must write.', false, $mid); }
+                rit_give_lines($mid, $ln, (int)($_POST['count'] ?? 50), clean_text((string)($_POST['reason'] ?? ''), 200));
+                ca_back('✍️ Lines set: ' . max(1, min(500, (int)($_POST['count'] ?? 50))) . '× “' . clean_text($ln, 200) . '”. Their app is locked on the lines box until it’s done.', true, $mid);
+            case 'rit_lines_cancel':
+                $pdo->prepare('UPDATE rit_lines SET cancelled = 1 WHERE id = ? AND member_id = ? AND completed_at IS NULL')->execute([(int)($_POST['id'] ?? 0), $mid]);
+                ca_back('Lines cancelled.', true, $mid);
             case 'settings':
                 $prices = [];
                 foreach (['enrol', 'weekly', 'buyout'] as $k) { $v = (float)str_replace([',', '£'], '', (string)($_POST['price_' . $k] ?? '')); if ($v >= 1 && $v <= 100000) { $prices[$k] = $v; } }
@@ -248,12 +282,13 @@ $act = static function (string $action, int $mid, string $label, string $cls = '
 $fmtDue = static function (?string $utc): string { return $utc ? ctl_uk($utc, 'D j M, H:i') : '—'; };
 
 /** "Needs you now" strip. $only = limit to one toy (toy page), 0 = everything. Returns '' when nothing is waiting. */
-$needs = static function (int $only) use ($alerts, $pending, $subTasks, $withdraws, $H, $hid, $thumb, $testPill, $act, $S, $csrf): string {
+$needs = static function (int $only) use ($alerts, $pending, $subTasks, $withdraws, $H, $hid, $thumb, $testPill, $act, $S, $csrf, $tmId): string {
     $A = array_values(array_filter($alerts, static fn($a) => !$only || (int)$a['member_id'] === $only));
     $P = array_values(array_filter($pending, static fn($a) => !$only || (int)$a['member_id'] === $only));
     $K = array_values(array_filter($subTasks, static fn($a) => !$only || (int)$a['member_id'] === $only));
     $W = array_values(array_filter($withdraws, static fn($a) => !$only || (int)$a['member_id'] === $only));
-    $n = count($A) + count($P) + count($K) + count($W);
+    [$RN, $RH] = rit_needs_html($only, $csrf, $tmId);
+    $n = count($A) + count($P) + count($K) + count($W) + $RN;
     if ($n === 0) { return ''; }
     $stay = $only > 0;
     $h = '<section class="need" id="need"><h2>🚨 Needs you now <span class="cnt">' . $n . '</span></h2>';
@@ -264,7 +299,7 @@ $needs = static function (int $only) use ($alerts, $pending, $subTasks, $withdra
             . '<div class="nl">' . $H($a['label']) . '</div>'
             . '<form method="post" class="pun">' . $f . '<input type="hidden" name="action" value="punish"><select name="punish" aria-label="Punishment">'
             . '<option value="lock:12">🔒 Lockdown 12h</option><option value="lock:24">🔒 Lockdown 24h</option><option value="lock:48">🔒 Lockdown 48h</option>'
-            . '<option value="fee:10">💸 Fine £10</option><option value="fee:20" selected>💸 Fine £20</option><option value="fee:50">💸 Fine £50</option></select><button class="b pri" type="submit">Punish</button></form>'
+            . '<option value="fee:10">💸 Fine £10</option><option value="fee:20" selected>💸 Fine £20</option><option value="fee:50">💸 Fine £50</option><option value="lines:50">✍️ Lines ×50</option><option value="lines:100">✍️ Lines ×100</option></select><button class="b pri" type="submit">Punish</button></form>'
             . '<div class="two-b"><form method="post">' . $f . '<input type="hidden" name="action" value="alert_checkin"><button class="b gold" type="submit" title="Sends: Explain yourself. Now. (60 min deadline)">⏰ Check-in</button></form>'
             . '<form method="post">' . $f . '<input type="hidden" name="action" value="dismiss"><button class="b ghost" type="submit">Dismiss</button></form></div></div>';
     }
@@ -280,6 +315,7 @@ $needs = static function (int $only) use ($alerts, $pending, $subTasks, $withdra
             . '<div class="pf">' . $thumb($k['media_id'] ? (int)$k['media_id'] : null, 'Task proof') . '<div><div class="nl">📋 <b>' . $H($k['title']) . '</b></div><div class="dim">' . $H($k['response']) . '</div></div></div>'
             . '<div class="two-b">' . $act('task_review', $mid, 'Approve ✓', 'pri', ['id' => (int)$k['id'], 'verdict' => 'approve'], '', $stay) . $act('task_review', $mid, 'Reject', 'del', ['id' => (int)$k['id'], 'verdict' => 'reject'], '', $stay) . '</div></div>';
     }
+    $h .= $RH;
     foreach ($W as $w) {
         $mid = (int)$w['member_id'];
         $h .= '<div class="nitem"><div class="nh"><a class="who" href="?toy=' . $mid . '">' . $H($w['handle']) . ' ›</a>' . $testPill($mid) . '</div><div class="nl">🚪 Ended control on ' . $H(ctl_uk($w['withdraw_requested_at'])) . '. No consequences. Auto-deletes in ' . (int)ctl_cfg_file()['withdraw_auto_days'] . ' days.</div>'
@@ -364,6 +400,7 @@ $title = $toyId > 0 ? 'Toy file' : 'Control';
  .sheet details { margin-top: 10px; } .sheet summary { cursor: pointer; color: var(--rg); font-size: 0.9rem; padding: 6px 0; }
  .statrow { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid rgba(255,255,255,0.08); } .statrow:first-of-type { border-top: 0; }
  @media (min-width: 700px) { .tabs button { font-size: 0.95rem; } .tile-grid { grid-template-columns: repeat(3, 1fr); } .qa { grid-template-columns: repeat(6, 1fr); } .photos { grid-template-columns: repeat(3, 1fr); } .pun { max-width: 420px; } }
+<?= rit_admin_css() ?>
 </style></head><body><main class="adm">
 <h1>Control App 🎀</h1>
 <nav class="topnav"><a href="index.php">Owner home</a><a href="tribute-proofs.php">Tribute proofs<?= tribute_nav_badge() ?></a><a href="messages.php">Messages<?= messages_nav_badge() ?></a><a href="applications.php">Applications</a><a href="../control.php" target="_blank" rel="noopener">Member view ↗</a></nav>
@@ -418,6 +455,8 @@ if ($toyId > 0):
   <button type="button" class="b" data-qa="task"><span class="em">📋</span>Task</button>
   <button type="button" class="b" data-qa="checkin"><span class="em">⏰</span>Check-in</button>
   <button type="button" class="b" data-qa="lockdown"><span class="em">🔒</span>Lockdown</button>
+  <button type="button" class="b" data-qa="ping"><span class="em">📸</span>Proof ping</button>
+  <button type="button" class="b" data-qa="lines"><span class="em">✍️</span>Lines</button>
   <button type="button" class="b" data-qa="fine"><span class="em">💸</span>Fine</button>
   <button type="button" class="b" data-send><span class="em">🔔</span>Notify</button>
   <?= $act('fee_paid', $toyId, '<span class="em">✅</span>Week paid') ?>
@@ -439,6 +478,8 @@ if ($toyId > 0):
   <input name="amount" id="fineAmt" value="20" inputmode="decimal" placeholder="20" required>
   <div class="chips"><button type="button" data-amt="10">£10</button><button type="button" data-amt="20">£20</button><button type="button" data-amt="50">£50</button></div>
   <input name="note" maxlength="200" placeholder="Why? (optional)" style="margin-top:8px"><p class="dim" style="margin-top:6px">Adds to what they owe. Use a minus (e.g. -20) if they paid some off.</p><button class="b pri">Add fine</button></form>
+<?= rit_admin_quick_forms($toyId, $csrf) ?>
+<?= rit_admin_toy_html($toyId, $csrf) ?>
 <details class="sec"><summary>📍 Locations <span class="cnt2"><?= count($locs) ?></span></summary><div class="inner">
 <p class="dim">Only locations they sent themselves. UK time.</p>
 <?php if (!$locs): ?><p class="dim">None yet.</p><?php else: ?><div class="locs"><?php foreach ($locs as $i => $l): ?>
@@ -478,6 +519,7 @@ if ($toyId > 0):
 <h3>Ledger</h3>
 <?php if (!$ledger): ?><p class="dim">Clean slate.</p><?php endif; ?>
 <?php foreach ($ledger as $l): ?><div class="it"><div class="it-h"><span><?= $H($l['note']) ?><span class="dim"> · <?= $H(ctl_uk($l['created_at'], 'j M H:i')) ?></span></span><b class="<?= (float)$l['amount_gbp'] > 0 ? 'hot' : 'gold' ?>"><?= (float)$l['amount_gbp'] > 0 ? '+' : '−' ?><?= $H(price_label(abs((float)$l['amount_gbp']))) ?></b></div></div><?php endforeach; ?>
+<?= rit_admin_receipts_html($toyId, $csrf) ?>
 <h3 style="margin-top:14px">Payments &amp; proofs</h3>
 <?php if (!$proofs): ?><p class="dim">None yet.</p><?php endif; ?>
 <?php foreach ($proofs as $p): ?><div class="it"><div class="it-h"><b><?= $H(CTL_PROOF_KINDS[$p['kind']] ?? $p['kind']) ?><?= $p['addon_key'] ? ' · ' . $H($p['addon_key']) : '' ?> <span class="gold"><?= $H(price_label((float)$p['amount_gbp'])) ?></span></b><span class="st"><?= $H($p['status']) ?></span></div>
@@ -533,6 +575,7 @@ else:
     $pm = (int)$pdo->query('SELECT COUNT(DISTINCT member_id) FROM push_subscriptions WHERE member_id NOT IN (SELECT id FROM members WHERE is_test = 1)')->fetchColumn();
 ?>
 <div class="sendbar"><button type="button" class="b pri big" data-send>📣 Send a notification</button>
+  <form method="post" onsubmit="return confirm('Proof ping ALL enrolled toys now? They get a code and the clock starts.')"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="rit_ping"><input type="hidden" name="audience" value="all"><button class="b gold big">📸 Proof ping all toys</button></form>
   <p class="dim">This phone: <span class="js-own-pill nb off">checking…</span> · saved devices: <?= (int)$ownerDevs ?></p>
   <button type="button" class="b pri big js-own-btn" hidden style="margin-top:8px">Turn on notifications 🔔</button>
   <div class="js-own-ios" hidden><b>iPhone: 3 quick steps</b><ol><li>In <b>Safari</b> on this page tap Share ⬆️ → <b>Add to Home Screen</b> → Add.</li><li>Open <b>Jorja Admin</b> from the new icon (not Safari) and log in again.</li><li>Tap the pink <b>Turn on notifications</b> button, then <b>Allow</b>. Once. After that it just works.</li></ol></div>
@@ -557,6 +600,7 @@ else:
       <?php if ($t['last_loc']): ?><span>📍 <?= $H(ctl_uk($t['last_loc'], 'j M H:i')) ?></span><?php endif; ?>
     </div><span class="chev">›</span></a>
 <?php endforeach; ?>
+<?= rit_admin_feed_html() ?>
 </section>
 
 <section class="panel" id="p-push" data-panel="push" hidden>
@@ -591,6 +635,7 @@ else:
   <h3 style="margin-top:16px">Add-ons</h3>
   <?php foreach ($S['addons'] as $k => $ad): ?><div class="adr"><input type="checkbox" name="addon_on_<?= $k ?>" value="1"<?= ($ad['enabled'] ?? true) ? ' checked' : '' ?> aria-label="On"><div><span class="dim"><?= $H($ad['emoji']) ?></span><input name="addon_label_<?= $k ?>" value="<?= $H($ad['label']) ?>"></div><div><span class="dim">£</span><input name="addon_price_<?= $k ?>" value="<?= $H($ad['price']) ?>" inputmode="decimal"></div></div><?php endforeach; ?>
   <button class="b pri">Save</button></form>
+<?= rit_admin_settings_html($csrf) ?>
 </section>
 
 <section class="panel" id="p-testmode" data-panel="testmode" hidden>
@@ -644,6 +689,10 @@ $paN = (int)($pa ?? 0); $pmN = (int)($pm ?? 0);
 ['Lockdown starts in 10 mins','Lockdown in 10 minutes. Say goodbye to your phone, toy.','/control.php'],
 ['New task 📋','There’s a new task in your toy file. The deadline’s ticking.','/control.php'],
 ['Good toy 🎀','Proud of you. Don’t let it go to your head.','/control.php'],
+['Kneel NOW 🧎','Today’s kneel photo isn’t in yet. Knees on the floor, phone up, send it.','/control.php'],
+['Worship lines due ✍️','Your worship lines are due today. Make them good, toy.','/control.php'],
+['Mantra time 🕯️','Today’s mantra is waiting. Type it exactly.','/control.php'],
+['Receipt due 🧾','This week’s spend receipt is due. Amount and proof. Now.','/control.php'],
 ['I’m watching 👀','I can feel you not obeying. Open your file.','/control.php'],
 ['New post 🎀','I’ve just dropped something. Go and worship it.','/']
 ];document.querySelectorAll('.js-tpl').forEach(function(sel){T.forEach(function(t,i){var o=document.createElement('option');o.value=i;o.textContent=t[0];sel.appendChild(o)});sel.addEventListener('change',function(){var f=sel.form,t=T[sel.value];if(!t)return;f.title.value=t[0];f.message.value=t[1];f.url.value=t[2]})});})();</script>

@@ -237,7 +237,7 @@ $handle = (string)($toy['handle'] ?? ($m['display_name'] ?? ''));
 <title>Control App • WORSHIP JORJA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="css/control.css?v=2">
+<link rel="stylesheet" href="css/control.css?v=3">
 </head><body class="ctl<?= $lock ? ' is-locked' : '' ?>"><div id="top"></div>
 <?php if ($testAs) { echo control_test_bar_html(); } ?>
 <div class="ctl-bg" aria-hidden="true"></div>

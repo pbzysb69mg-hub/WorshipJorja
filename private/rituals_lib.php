@@ -264,7 +264,7 @@ function rit_make_ping(array $mids, int $minutes): array {
         $code = RIT_CODES[random_int(0, count(RIT_CODES) - 1)] . random_int(10, 99);
         db()->prepare('INSERT INTO rit_pings (member_id, code, due_at, created_at) VALUES (?,?,?,?)')->execute([$mid, $code, ctl_plus($minutes * 60), now_utc()]);
         control_event($mid, 'ping_sent_to_toy', $code);
-        rit_notify($mid, '📸 Proof ping', $minutes . ' minutes. Pic holding ' . $code . '. Go.');
+        rit_notify($mid, '📸 Proof ping', $minutes . ($minutes === 1 ? ' minute' : ' minutes') . '. Pic holding ' . $code . '. Go.');
         $n++; $last = $code;
     }
     return [$n, $last];
