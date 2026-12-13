@@ -24,6 +24,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             kneeling_delete_for_member($id);
             tribute_delete_for_member($id);
             messages_delete_for_member($id);
+            require_once __DIR__ . '/../private/control_lib.php';
+            control_delete_for_member($id);
             $pdo->prepare('DELETE FROM members WHERE id = ?')->execute([$id]);
             $notice = 'Account deleted.';
         }
