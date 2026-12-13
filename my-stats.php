@@ -10,6 +10,7 @@ $stats = goon_summary((int)$m['id']);
 page_head('My stats', 'wide');
 ?>
     <h1>My goon stats</h1>
+    <?= push_optin_html('default') ?>
     <p class="store-sub">Saved from the Goon Chamber, just for you 💖</p>
     <div class="stats-grid">
         <div class="stat-tile"><b><?= (int)$stats['sessions'] ?></b><span>Sessions</span></div>

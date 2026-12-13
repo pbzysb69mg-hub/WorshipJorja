@@ -1,0 +1,15 @@
+/* "Turn on notifications" widget. Works on the store pages, account and the Control App. */
+.wj-push { display: flex; gap: 14px; align-items: flex-start; margin: 16px 0; padding: 16px 18px; border-radius: 22px; text-align: left;
+  background: linear-gradient(145deg, rgba(60,0,40,0.82), rgba(20,0,14,0.88)); border: 1px solid rgba(255,111,181,0.45); box-shadow: 0 0 26px rgba(255,47,146,0.22), inset 0 1px 0 rgba(255,255,255,0.08); color: #ffe9f3; }
+.wj-push-ic { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: linear-gradient(145deg, #ff7cc0, #ff2f92); box-shadow: 0 6px 18px rgba(255,47,146,0.4); }
+.wj-push-body { flex: 1 1 auto; min-width: 0; }
+.wj-push-t { font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.74rem; color: #ffb6d8; }
+.wj-push-copy { margin: 4px 0 10px; font-size: 0.9rem; line-height: 1.45; color: #ffe3ef; }
+.wj-push-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.wj-push-btn { cursor: pointer; border: 0; border-radius: 9999px; padding: 11px 20px; font: 700 0.9rem 'Inter', system-ui, sans-serif; letter-spacing: 0.04em; color: #fff;
+  background: linear-gradient(180deg, #ff7cc0 0%, #ff2f92 55%, #d4006e 100%); box-shadow: 0 6px 20px rgba(255,47,146,0.45), inset 0 1px 0 rgba(255,255,255,0.5); }
+.wj-push-btn:disabled { opacity: 0.6; }
+.wj-push-off { cursor: pointer; background: transparent; border: 1px solid rgba(255,158,210,0.6); color: #ffd3e6; border-radius: 9999px; padding: 8px 16px; font: 600 0.8rem 'Inter', system-ui, sans-serif; }
+.wj-push [hidden] { display: none !important; }
+.wj-push-status { margin: 8px 0 0; font-size: 0.85rem; color: #ffd3e6; min-height: 1em; } .wj-push-status.bad { color: #ff8aa0; } .wj-push-status a { color: #ffd86b; font-weight: 700; }
+.wj-push-fine { margin: 8px 0 0; font-size: 0.68rem; color: rgba(255,211,230,0.5); }

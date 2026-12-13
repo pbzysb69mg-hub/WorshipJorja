@@ -45,6 +45,7 @@ $draft = $error !== '' ? (string)($_POST['body'] ?? '') : '';
 page_head('Messages', '', '<link rel="stylesheet" href="css/messages.css?v=1">');
 ?>
     <h1>Messages 💌</h1>
+    <?= push_optin_html('default') ?>
     <p class="store-sub">Private line to Goddess Jorja. No Twitter/X needed. Only you and me can see this.</p>
     <div class="store-card">
         <?php if (($_GET['sent'] ?? '') === '1' && $error === ''): ?><div class="st-alert ok msg-flash" role="status">Sent 💖 I'll reply when I'm ready. Don't chase me.</div><?php endif; ?>

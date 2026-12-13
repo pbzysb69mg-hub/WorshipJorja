@@ -7,6 +7,7 @@ require_once __DIR__ . '/confessions_lib.php';
 require_once __DIR__ . '/kneeling_lib.php';
 require_once __DIR__ . '/tribute_lib.php';
 require_once __DIR__ . '/messages_lib.php';
+require_once __DIR__ . '/push_lib.php';
 
 const MEMBER_COOKIE = 'wj_member';
 const SESSION_DAYS = 30;

@@ -6,13 +6,13 @@
 // =====================================================================================
 return [
     'prices' => [
-        'enrol'  => 80,    // enrolment, covers the first week
+        'enrol'  => 50,    // enrolment, covers the first week
         'weekly' => 20,    // ongoing control, per week
         'buyout' => 150,   // buy your freedom back
     ],
     'links' => [
         // THRONE LINK PLACEHOLDERS: swap any of these for a specific Throne item link.
-        'enrol'  => 'https://throne.com/worshipjorja/item/9c785e0c-43e6-4d55-9584-59ca8958bbcd',  // £80 enrolment
+        'enrol'  => 'https://throne.com/worshipjorja/item/01C50571-2C14-4D5B-A01D-18EC18ED96BD',  // £50 enrolment
         'weekly' => 'https://throne.com/worshipjorja/item/D425682B-CA6C-4BEA-8BEA-9C073C03744D',  // £20 weekly
         'buyout' => 'https://throne.com/worshipjorja/item/39E3076E-1EC0-4B47-891E-A1F641E8A935',  // £150 buyout
         'addons' => 'https://throne.com/worshipjorja',                                             // add-ons + paying off what they owe

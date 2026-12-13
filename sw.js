@@ -4,7 +4,7 @@
    - Navigations are network-only; if the network is down it shows the static /offline.html fallback.
    - Only same-origin static assets (css, js, icons, images, fonts) are cached, in a versioned cache.
    Bump VERSION to drop old caches. */
-var VERSION = 'wj-static-v1';
+var VERSION = 'wj-static-v2';
 var OFFLINE_URL = '/offline.html';
 var PRECACHE = [
   OFFLINE_URL,
@@ -73,5 +73,40 @@ self.addEventListener('fetch', function (e) {
       if (hit) { refresh.catch(function () {}); return hit; }
       return refresh;
     });
+  }));
+});
+
+/* ---- Web Push (opt-in; messages are only ever sent by Jorja) ---------------------------------
+   Push events never touch the cache. The payload is JSON: {title, body, url, tag}. */
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
+  var title = (d.title || 'Worship Jorja 🎀').toString().slice(0, 100);
+  var opts = {
+    body: (d.body || '').toString().slice(0, 240),
+    icon: '/images/app/icon-192.png',
+    badge: '/images/app/badge-96.png',
+    tag: d.tag || 'wj-push',
+    renotify: true,
+    data: { url: d.url || '/control.php' }
+  };
+  e.waitUntil(self.registration.showNotification(title, opts));
+});
+
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var target = '/control.php';
+  try {
+    var u = new URL((e.notification.data && e.notification.data.url) || '/control.php', self.location.origin);
+    if (u.origin === self.location.origin) target = u.pathname + u.search + u.hash;   // same-origin only
+  } catch (err) {}
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (c.url && new URL(c.url).origin === self.location.origin && 'focus' in c) {
+        return c.focus().then(function (w) { return (w && 'navigate' in w) ? w.navigate(target) : w; }).catch(function () { return self.clients.openWindow(target); });
+      }
+    }
+    return self.clients.openWindow(target);
   }));
 });

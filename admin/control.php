@@ -6,6 +6,7 @@ require __DIR__ . '/../private/control_admin.php';
 
 $admin = admin_boot(false);
 control_schema();
+push_schema();
 $pdo = db();
 $csrf = (string)$admin['csrf'];
 
@@ -14,6 +15,19 @@ function ca_back(string $msg, bool $ok, int $toy = 0, string $ret = ''): never {
     $url = $ret === 'home' ? 'index.php' : ('control.php' . ($toy > 0 ? '?toy=' . $toy : ''));
     header('Location: ' . $url);
     exit;
+}
+
+/** Push to one toy for an action Ellie just took herself. Silent if they're not subscribed. */
+function ca_push(int $mid, string $kind, string $a = '', string $b = ''): string {
+    $m = [
+        'lockdown' => ['Lockdown 🔒', $a !== '' ? $a : 'You’re locked down. Phone down, hands where I can see them.', 'high'],
+        'checkin' => ['Check in NOW 📍', $a !== '' ? $a : 'Phone out. Check in. Don’t make me ask twice.', 'high'],
+        'task' => ['New task 📋', $a !== '' ? $a : 'It’s in your toy file. The deadline’s ticking.', 'normal'],
+        'approved' => ['Approved 🎀', $a !== '' ? $a : 'Good toy. I checked it and I’m satisfied. For now.', 'normal'],
+        'rejected' => ['Rejected ❌', $a !== '' ? $a : 'I looked at it and no. Try again, and don’t waste my time.', 'normal'],
+        'punish' => ['Punished 😈', $a !== '' ? $a : 'You earned this. Go and look at your file.', 'high'],
+    ][$kind] ?? null;
+    return $m ? push_notify_member($mid, $m[0], $m[1], '/control.php', $m[2]) : '';
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -26,14 +40,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $toy = $mid > 0 ? control_toy($mid) : null;
         $need = static function () use ($toy, $stay, $ret) { if (!$toy) { ca_back('That toy no longer exists.', false, 0, $ret); } };
         switch ($act) {
-            case 'approve_proof': $msg = control_approve_proof((int)($_POST['id'] ?? 0)); ca_back($msg, true, $stay, $ret);
-            case 'reject_proof': ca_back(control_reject_proof((int)($_POST['id'] ?? 0)) ? 'Proof rejected.' : 'Already reviewed.', true, $stay, $ret);
+            case 'approve_proof':
+                $pid = (int)($_POST['id'] ?? 0);
+                $pq = $pdo->prepare('SELECT member_id, kind FROM control_proofs WHERE id = ?'); $pq->execute([$pid]); $prow = $pq->fetch();
+                $msg = control_approve_proof($pid);
+                if ($prow && str_contains($msg, 'approved') || $prow && str_contains($msg, 'Approved')) { $msg .= ca_push((int)$prow['member_id'], 'approved', 'Your ' . strtolower(CTL_PROOF_KINDS[$prow['kind']] ?? 'payment') . ' proof is approved. Good toy.'); }
+                ca_back($msg, true, $stay, $ret);
+            case 'reject_proof':
+                $pid = (int)($_POST['id'] ?? 0);
+                $pq = $pdo->prepare('SELECT member_id, kind FROM control_proofs WHERE id = ?'); $pq->execute([$pid]); $prow = $pq->fetch();
+                $did = control_reject_proof($pid);
+                ca_back($did ? 'Proof rejected.' . ($prow ? ca_push((int)$prow['member_id'], 'rejected', 'Your ' . strtolower(CTL_PROOF_KINDS[$prow['kind']] ?? 'payment') . ' proof was rejected. Send a proper one.') : '') : 'Already reviewed.', true, $stay, $ret);
             case 'task_review':
                 $ok = ($_POST['verdict'] ?? '') === 'approve';
                 $st = $pdo->prepare("UPDATE control_tasks SET status = ?, reviewed_at = ? WHERE id = ? AND status = 'submitted'");
                 $st->execute([$ok ? 'approved' : 'rejected', now_utc(), (int)($_POST['id'] ?? 0)]);
-                if ($mid) { control_event($mid, $ok ? 'task_approved' : 'task_rejected', '#' . (int)($_POST['id'] ?? 0)); }
-                ca_back($ok ? 'Task approved.' : 'Task rejected. They have to redo it.', true, $stay, $ret);
+                $tq = $pdo->prepare('SELECT member_id, title FROM control_tasks WHERE id = ?'); $tq->execute([(int)($_POST['id'] ?? 0)]); $trow = $tq->fetch();
+                if ($trow) { $mid = (int)$trow['member_id']; control_event($mid, $ok ? 'task_approved' : 'task_rejected', '#' . (int)($_POST['id'] ?? 0)); }
+                ca_back(($ok ? 'Task approved.' : 'Task rejected. They have to redo it.') . ($trow ? ca_push($mid, $ok ? 'approved' : 'rejected', $ok ? 'Task “' . $trow['title'] . '” approved. Good toy.' : 'Task “' . $trow['title'] . '” rejected. Do it again, properly.') : ''), true, $stay, $ret);
             case 'dismiss':
                 control_dismiss_alert((string)($_POST['atype'] ?? ''), (int)($_POST['aid'] ?? 0));
                 ca_back('Alert dismissed.', true, $stay, $ret);
@@ -41,8 +65,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $need();
                 [$kind, $val] = explode(':', (string)($_POST['punish'] ?? '') . ':');
                 $val = (int)$val;
-                if ($kind === 'lock' && $val >= 1 && $val <= 336) { control_add_lockdown($mid, $val, 'Punishment: ' . clean_text((string)($_POST['why'] ?? 'you missed something'), 200)); $msg = $val . 'h lockdown started.'; }
-                elseif ($kind === 'fee' && $val >= 1 && $val <= 5000) { control_ledger_add($mid, $val, 'Fine: missed ' . ($_POST['atype'] ?? 'rule')); control_event($mid, 'fined', price_label($val)); $msg = price_label($val) . ' added to what they owe.'; }
+                if ($kind === 'lock' && $val >= 1 && $val <= 336) { control_add_lockdown($mid, $val, 'Punishment: ' . clean_text((string)($_POST['why'] ?? 'you missed something'), 200)); $msg = $val . 'h lockdown started.' . ca_push($mid, 'punish', 'You missed something. Punishment: ' . $val . 'h lockdown. Phone down.'); }
+                elseif ($kind === 'fee' && $val >= 1 && $val <= 5000) { control_ledger_add($mid, $val, 'Fine: missed ' . ($_POST['atype'] ?? 'rule')); control_event($mid, 'fined', price_label($val)); $msg = price_label($val) . ' added to what they owe.' . ca_push($mid, 'punish', 'You missed something. Fine: ' . price_label($val) . ' added to what you owe.'); }
                 else { ca_back('Pick a punishment.', false, $stay, $ret); }
                 if (!empty($_POST['atype'])) { control_dismiss_alert((string)$_POST['atype'], (int)($_POST['aid'] ?? 0)); }
                 ca_back($msg . ' Alert cleared.', true, $stay, $ret);
@@ -50,24 +74,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $need();
                 control_add_checkin($mid, 'Explain yourself. Now.', 60, false);
                 if (!empty($_POST['atype'])) { control_dismiss_alert((string)$_POST['atype'], (int)($_POST['aid'] ?? 0)); }
-                ca_back('Check-in sent (60 min deadline). Alert cleared.', true, $stay, $ret);
+                ca_back('Check-in sent (60 min deadline). Alert cleared.' . ca_push($mid, 'checkin', 'Explain yourself. Now. You have 60 minutes.'), true, $stay, $ret);
             case 'checkin':
                 $need();
                 $prompt = clean_text((string)($_POST['prompt'] ?? ''), 300);
                 if ($prompt === '') { ca_back('Write the check-in prompt.', false, $mid); }
                 control_add_checkin($mid, $prompt, max(5, min(10080, (int)($_POST['minutes'] ?? 60))), !empty($_POST['needs_location']));
-                ca_back('Check-in sent.', true, $mid);
+                ca_back('Check-in sent.' . ca_push($mid, 'checkin', $prompt), true, $mid);
             case 'task':
                 $need();
                 $title = clean_text((string)($_POST['title'] ?? ''), 120);
                 if ($title === '') { ca_back('Give the task a title.', false, $mid); }
                 $details = trim(mb_substr(strip_tags((string)($_POST['details'] ?? '')), 0, 1000));
                 control_add_task($mid, $title, $details, max(1, min(720, (int)($_POST['hours'] ?? 24))), !empty($_POST['needs_photo']));
-                ca_back('Task assigned.', true, $mid);
+                ca_back('Task assigned.' . ca_push($mid, 'task', $title . ' · due in ' . max(1, min(720, (int)($_POST['hours'] ?? 24))) . 'h'), true, $mid);
             case 'lockdown':
                 $need();
                 control_add_lockdown($mid, max(1, min(336, (int)($_POST['hours'] ?? 12))), clean_text((string)($_POST['reason'] ?? ''), 300), max(0, min(168, (int)($_POST['start_in'] ?? 0))));
-                ca_back('Lockdown set.', true, $mid);
+                ca_back('Lockdown set.' . ca_push($mid, 'lockdown', ((int)($_POST['start_in'] ?? 0) > 0 ? 'Lockdown starts in ' . (int)$_POST['start_in'] . 'h' : 'Lockdown starts NOW') . ' for ' . max(1, min(336, (int)($_POST['hours'] ?? 12))) . 'h. Phone down, toy.'), true, $mid);
             case 'end_lockdown':
                 $pdo->prepare('UPDATE control_lockdowns SET ended_early_at = ? WHERE id = ? AND member_id = ?')->execute([now_utc(), (int)($_POST['id'] ?? 0), $mid]);
                 control_event($mid, 'lockdown_ended', 'Ended early by Jorja');
@@ -105,6 +129,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             case 'delete_toy':
                 control_delete_for_member($mid);
                 ca_back($act === 'process_withdraw' ? 'Withdrawal processed. Their Control data is deleted.' : 'Toy file deleted.', true, 0);
+            case 'push_send':
+                $title = clean_text((string)($_POST['title'] ?? ''), 80); $body = clean_text((string)($_POST['message'] ?? ''), 200); $url = (string)($_POST['url'] ?? '');
+                $aud = (string)($_POST['audience'] ?? 'toy');
+                if ($title === '' || $body === '') { ca_back('Write a title and a message first.', false, $aud === 'toy' ? $mid : 0); }
+                if (!push_enabled()) { ca_back('Push keys are not installed on the server.', false, 0); }
+                if ($aud === 'toy') { $need(); $res = push_send_to([$mid], $title, $body, $url, 'toy', 'normal', $mid); $back = $mid; }
+                elseif ($aud === 'active') { $ids = $pdo->query("SELECT member_id FROM control_toys WHERE status = 'active'")->fetchAll(PDO::FETCH_COLUMN); $res = push_send_to(array_map('intval', $ids), $title, $body, $url, 'active', 'normal'); $back = 0; }
+                elseif ($aud === 'members') { if (($_POST['confirm_all'] ?? '') !== '1') { ca_back('Tick the box to confirm sending to ALL subscribed members.', false, 0); } $res = push_send_to(null, $title, $body, $url, 'members', 'normal'); $back = 0; }
+                elseif ($aud === 'me') { $me = member_current(); if (!$me) { ca_back('Test sends go to the owner member account. Log in with it.', false, 0); } $res = push_send_to([(int)$me['id']], $title, $body, $url, 'me', 'normal', (int)$me['id']); $back = 0; }
+                else { ca_back('Pick who to send to.', false, 0); }
+                $_SESSION['ca_push'] = $res;
+                ca_back('Notification sent: ' . $res['ok'] . ' delivered, ' . $res['fail'] . ' failed' . ($res['removed'] ? ', ' . $res['removed'] . ' dead subscription(s) removed' : '') . ' (' . $res['devices'] . ' device' . ($res['devices'] === 1 ? '' : 's') . ').', $res['devices'] === 0 || $res['ok'] > 0 || $res['fail'] === 0, $back);
             case 'settings':
                 $prices = [];
                 foreach (['enrol', 'weekly', 'buyout'] as $k) { $v = (float)str_replace([',', '£'], '', (string)($_POST['price_' . $k] ?? '')); if ($v >= 1 && $v <= 100000) { $prices[$k] = $v; } }
@@ -129,6 +165,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 $flash = $_SESSION['ca_flash'] ?? null;
 unset($_SESSION['ca_flash']);
+$pushRes = $_SESSION['ca_push'] ?? null;
+unset($_SESSION['ca_push']);
 $toyId = (int)($_GET['toy'] ?? 0);
 $alerts = control_missed();
 $S = control_settings();
@@ -180,7 +218,8 @@ $statusPill = static fn(string $s) => '<span class="pill s-' . e($s) . '">' . e(
 </style></head><body><main class="adm">
 <h1>Control App 🎀📱</h1>
 <div class="nav2"><a href="index.php">Owner home</a> <a href="control.php"><strong>Control</strong></a> <a href="tribute-proofs.php">Tribute Proofs<?= tribute_nav_badge() ?></a> <a href="messages.php">Messages<?= messages_nav_badge() ?></a> <a href="applications.php">Applications</a> <a href="../control.php" target="_blank" rel="noopener">Member view ↗</a></div>
-<?php if ($flash): ?><div class="msg <?= $flash[0] ? 'ok' : 'err' ?>"><?= $H($flash[1]) ?></div><?php endif; ?>
+<?php if ($flash): ?><div class="msg <?= $flash[0] ? 'ok' : 'err' ?>"><?= $H($flash[1]) ?>
+<?php if ($pushRes && $pushRes['rows']): ?><ul style="margin:8px 0 0 18px;font-size:0.85rem"><?php foreach ($pushRes['rows'] as $row): ?><li><?= $row[2] ? '✅' : '❌' ?> <?= $H($row[0]) ?> — <?= $H($row[1]) ?></li><?php endforeach; ?></ul><?php elseif ($pushRes): ?><div class="dim">No subscribed devices to send to.</div><?php endif; ?></div><?php endif; ?>
 <?= control_alert_card($alerts, $csrf) ?>
 <?php
 if ($toyId > 0):
@@ -248,6 +287,11 @@ if ($toyId > 0):
   <form method="post" class="box f"><?= $hid($toyId) ?><input type="hidden" name="action" value="lockdown"><h3>🔒 Lockdown</h3>
     <input name="reason" maxlength="300" placeholder="Reason (they see it)">
     <label>For <input type="number" name="hours" value="12" min="1" max="336" style="width:80px"> hours, starting in <input type="number" name="start_in" value="0" min="0" max="168" style="width:70px"> h</label><div class="row"><button class="mini ok">Lock them</button></div></form>
+  <form method="post" class="box f"><?= $hid($toyId) ?><input type="hidden" name="action" value="push_send"><input type="hidden" name="audience" value="toy"><h3>🔔 Send notification</h3>
+    <?php $pc = push_count_for_member($toyId); ?><p class="dim"><?= $pc ? $pc . ' device' . ($pc === 1 ? '' : 's') . ' subscribed' : 'Not subscribed to notifications yet' ?></p>
+    <select class="js-tpl"><option value="">Pick a template…</option></select>
+    <input name="title" maxlength="80" placeholder="Title" required><textarea name="message" rows="2" maxlength="200" placeholder="Message" required></textarea><input name="url" maxlength="300" value="/control.php" placeholder="Opens (path, default /control.php)">
+    <div class="row"><button class="mini ok"<?= $pc ? '' : ' title="No devices yet"' ?>>Send 🔔</button></div></form>
   <form method="post" class="box f"><?= $hid($toyId) ?><input type="hidden" name="action" value="ledger"><h3>💸 Tribute owed</h3>
     <input name="amount" placeholder="+20 fine, or -20 paid off" required><input name="note" maxlength="200" placeholder="Note"><div class="row"><button class="mini ok">Add to ledger</button></div></form>
   <form method="post" class="box f"><?= $hid($toyId) ?><input type="hidden" name="action" value="buyout"><h3>🗝️ Buyout</h3>
@@ -340,6 +384,18 @@ else:
   <td class="<?= (float)$t['owed'] > 0 ? 'hot' : '' ?>"><?= $H(price_label(max(0, (float)$t['owed']))) ?></td><td><?= $H(ctl_uk($t['last_loc'])) ?></td><td class="<?= !empty($missedBy[$t['member_id']]) ? 'hot' : '' ?>"><?= (int)($missedBy[$t['member_id']] ?? 0) ?></td></tr>
 <?php endforeach; ?></table><?php endif; ?>
 
+<h2>🔔 Send notifications</h2>
+<?php $pa = (int)$pdo->query("SELECT COUNT(DISTINCT s.member_id) FROM push_subscriptions s JOIN control_toys t ON t.member_id = s.member_id AND t.status = 'active'")->fetchColumn(); $pm = (int)$pdo->query('SELECT COUNT(DISTINCT member_id) FROM push_subscriptions')->fetchColumn(); ?>
+<form method="post" class="box f"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="push_send">
+  <p class="dim"><?= $pa ?> enrolled toy<?= $pa === 1 ? '' : 's' ?> and <?= $pm ?> member<?= $pm === 1 ? '' : 's' ?> in total have notifications on (iPhone: only from the home-screen app, iOS 16.4+). One toy? Use the box in their file.</p>
+  <select class="js-tpl"><option value="">Pick a template…</option></select>
+  <input name="title" maxlength="80" placeholder="Title" required><textarea name="message" rows="2" maxlength="200" placeholder="Message" required></textarea><input name="url" maxlength="300" value="/control.php" placeholder="Opens (path, default /control.php)">
+  <label>Send to <select name="audience"><option value="active">All enrolled toys (<?= $pa ?>)</option><option value="members">ALL subscribed members (<?= $pm ?>)</option><?php if (($admin['via'] ?? '') === 'owner'): ?><option value="me">Just me (test on my own phone)</option><?php endif; ?></select></label>
+  <label><input type="checkbox" name="confirm_all" value="1"> I mean it: send to everyone if "ALL subscribed members" is picked</label>
+  <div class="row"><button class="mini ok">Send 🔔</button></div>
+  <?php $plog = $pdo->query('SELECT * FROM push_log ORDER BY id DESC LIMIT 8')->fetchAll(); if ($plog): ?><table style="margin-top:10px"><tr><th>When (UK)</th><th>To</th><th>Title</th><th>Result</th></tr><?php foreach ($plog as $pl): ?><tr><td><?= $H(ctl_uk($pl['created_at'], 'j M H:i')) ?></td><td><?= $H($pl['audience']) ?><?= $pl['member_id'] ? ' #' . (int)$pl['member_id'] : '' ?></td><td><?= $H($pl['title']) ?></td><td><?= (int)$pl['ok_count'] ?> ✅ <?= (int)$pl['fail_count'] ? (int)$pl['fail_count'] . ' ❌' : '' ?><?= (int)$pl['removed_count'] ? ' · ' . (int)$pl['removed_count'] . ' removed' : '' ?></td></tr><?php endforeach; ?></table><?php endif; ?>
+</form>
+
 <h2>⚙️ Prices &amp; Throne links</h2>
 <form method="post" class="box f"><input type="hidden" name="csrf" value="<?= $H($csrf) ?>"><input type="hidden" name="action" value="settings">
   <div class="grid">
@@ -352,4 +408,13 @@ else:
   <div class="row"><button class="mini ok">Save prices &amp; links</button></div>
 </form>
 <?php endif; ?>
+<script>(function(){var T=[
+['Check in NOW 📍','Phone out. Check in. Now. Don’t make me ask twice.','/control.php'],
+['Your tribute’s late, pathetic','Your weekly fee is overdue. Pay up before I get creative.','/control.php'],
+['Lockdown starts in 10 mins','Lockdown in 10 minutes. Say goodbye to your phone, toy.','/control.php'],
+['New task 📋','There’s a new task in your toy file. The deadline’s ticking.','/control.php'],
+['Good toy 🎀','Proud of you. Don’t let it go to your head.','/control.php'],
+['I’m watching 👀','I can feel you not obeying. Open your file.','/control.php'],
+['New post 🎀','I’ve just dropped something. Go and worship it.','/']
+];document.querySelectorAll('.js-tpl').forEach(function(sel){T.forEach(function(t,i){var o=document.createElement('option');o.value=i;o.textContent=t[0];sel.appendChild(o)});sel.addEventListener('change',function(){var f=sel.form,t=T[sel.value];if(!t)return;f.title.value=t[0];f.message.value=t[1];f.url.value=t[2]})});})();</script>
 </main></body></html>

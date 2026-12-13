@@ -79,6 +79,7 @@ $joined = date('j M Y', strtotime((string)$m['created_at'] . ' UTC'));
             <?php else: ?>Not verified · <a href="apply.php#already-tributed">Claim your badge 👑</a><?php endif; ?>
         </span></div>
         <?php if ($vb): ?><div class="acct-row"><span>Verified</span><span><?= e($ld((string)$vb['granted_at'])) ?> · <a href="apply.php#already-tributed">View badge</a></span></div><?php endif; ?>
+        <?= push_optin_html('account') ?>
         <a class="st-btn" href="freebies.php">GO TO FREEBIES 🎁</a>
         <a class="st-btn alt" href="my-stats.php">My goon stats &amp; badges</a>
         <a class="st-btn alt" href="confessions.php">Confession wall</a>

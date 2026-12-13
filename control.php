@@ -54,6 +54,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             if (($_POST['confirm'] ?? '') !== '1') { ctl_flash('Tick the box to confirm you want to end control.', false); }
             $pdo->prepare("UPDATE control_toys SET status = 'withdrawn', withdraw_requested_at = ?, updated_at = ? WHERE member_id = ?")->execute([now_utc(), now_utc(), $mid]);
             control_event($mid, 'withdraw_requested', 'Member ended control');
+            push_delete_for_member($mid);
             unset($_SESSION['ctl_unlock']);
             ctl_flash('Control ended. Your file and everything in it will be deleted shortly. No hard feelings, no consequences.');
         }
@@ -66,7 +67,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $handle = clean_text((string)($_POST['handle'] ?? ''), 60);
             if (mb_strlen($handle, 'UTF-8') < 2) { ctl_flash('Tell me your X @handle or sub name.', false); }
             $amt = ctl_money((string)($_POST['amount'] ?? ''));
-            if ($amt === null) { ctl_flash('Enter the amount you sent, e.g. 80.', false); }
+            if ($amt === null) { ctl_flash('Enter the amount you sent, e.g. 50.', false); }
             $p = control_process_upload($_FILES['photo'] ?? null);
             $now = now_utc();
             $pdo->prepare("INSERT INTO control_toys (member_id, handle, status, consent_text, consent_at, created_at, updated_at) VALUES (?,?,?,?,?,?,?)
@@ -291,6 +292,8 @@ $handle = (string)($toy['handle'] ?? ($m['display_name'] ?? ''));
     <p class="ctl-geo-status ctl-dim"></p>
     <button class="ctl-btn" type="submit">SEND CHECK-IN</button></form>
 <?php endforeach; ?></section><?php endif; ?>
+
+<section class="ctl-card"><?= push_optin_html('control') ?></section>
 
 <section class="ctl-card"><h2>Tasks 📋</h2>
 <?php if (!$tasks): ?><p class="ctl-dim">No tasks yet. Enjoy it while it lasts.</p><?php endif; ?>

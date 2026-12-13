@@ -87,7 +87,7 @@ $steps = [
     ['4', 'Wait for me', "I read applications when I choose to. If you're accepted you start on trial and have to earn your place."],
 ];
 $tips = [
-    ['🎀', 'My Control App (on this site, any phone)', "My own techdomme Control App, right here on my site: tasks with deadlines, lockdowns, check-ins, location check-ins you send me yourself, a tribute ledger and a buyout. £80 enrolment (first week covered), then £20 a week. Enrol at worshipjorja.co.uk/control.php."],
+    ['🎀', 'My Control App (on this site, any phone)', "My own techdomme Control App, right here on my site: tasks with deadlines, lockdowns, check-ins, location check-ins you send me yourself, a tribute ledger and a buyout. £50 enrolment (first week covered), then £20 a week. Enrol at worshipjorja.co.uk/control.php."],
     ['🔒', 'Kidslox (main pick, Android + iPhone)', "You install Kidslox on your phone and link it to my Kidslox parent account. From then on I control it remotely from my own phone: app blocking, daily limits, schedules, instant lock and optional location. You set it up yourself and can unlink or switch it off. It also has a content-monitoring add-on that can flag images, which I'd leave switched off."],
     ['🛡️', 'Qustodio (alternative, Android + iPhone)', "Same idea: you install it on your phone and link it to my parent account, and I manage screen time, app blocking, location and web filtering remotely from my phone. On Android it can also be protected so the app is harder to remove."],
     ['📲', 'Chastify (Android only)', "A chastity and keyholding app. You set up its Device Control on your Android phone and grant control to me as your keyholder. I then manage app blocks and screen-time rules remotely from my side."],

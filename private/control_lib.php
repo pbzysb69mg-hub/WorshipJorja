@@ -430,6 +430,8 @@ function control_delete_for_member(int $memberId): void {
     foreach (['control_media', 'control_proofs', 'control_tasks', 'control_checkins', 'control_locations', 'control_lockdowns', 'control_ledger', 'control_events', 'control_toys'] as $t) {
         $pdo->prepare("DELETE FROM $t WHERE member_id = ?")->execute([$memberId]);
     }
+    require_once __DIR__ . '/push_lib.php';
+    push_delete_for_member($memberId);   // withdrawing / leaving also removes their notification subscriptions
 }
 /** Buyout release: they're free. Personal data goes; a released stub (handle + date) stays so they can't re-enrol by accident. */
 function control_release(int $memberId): void {
