@@ -1,0 +1,40 @@
+/* Wheel of Ruin 🎡 dark-pink luxury (matches subid.css / sissy.css) */
+.wor-main { color: #fff; }
+.wor-hero { text-align: center; margin-bottom: 1.6rem; }
+.wor-kicker { letter-spacing: .18em; text-transform: uppercase; font-size: .8rem; color: #ffb3e6; margin: 0 0 .4rem; }
+.wor-main h1 { font-size: clamp(2.2rem, 9vw, 3.6rem); }
+.wor-sub { max-width: 620px; margin: .6rem auto 0; opacity: .9; }
+.wor-panel { background: linear-gradient(160deg, rgba(60,0,40,.75), rgba(15,0,12,.85)); border: 1px solid rgba(255,0,170,.35); border-radius: 22px; padding: 1.3rem 1.1rem; margin: 0 0 1.4rem; box-shadow: 0 0 30px rgba(255,0,170,.12); }
+.wor-main h2 { text-align: center; color: #ff7ad1; font-size: clamp(1.25rem, 5vw, 1.6rem); margin: 0 0 .9rem; }
+.wor-layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.4rem; align-items: start; }
+@media (max-width: 900px) { .wor-layout { grid-template-columns: minmax(0, 1fr); } }
+.wor-label { display: block; font-weight: 800; color: #ffd1f0; margin: 1.1rem 0 .5rem; }
+.wor-label em { font-style: normal; font-weight: 600; font-size: .82rem; color: #ffb3e6; opacity: .85; }
+.wor-input { width: 100%; padding: .85rem 1rem; border-radius: 14px; border: 2px solid rgba(255,79,195,.5); background: rgba(0,0,0,.4); color: #fff; font-size: 1.05rem; font-family: inherit; box-sizing: border-box; }
+.wor-input:focus { outline: none; border-color: #ff4fc3; box-shadow: 0 0 16px rgba(255,79,195,.5); }
+.wor-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .55rem; }
+.wor-tab { padding: .8rem .6rem; border-radius: 14px; border: 2px solid rgba(255,255,255,.25); background: rgba(255,255,255,.05); color: #fff; font-weight: 800; font-size: .95rem; cursor: pointer; font-family: inherit; transition: transform .12s, box-shadow .12s; }
+.wor-tab:hover { border-color: #ff4fc3; }
+.wor-tab.is-on { background: linear-gradient(135deg, #ff4fc3, #ff1493); border-color: #ffd1f0; box-shadow: 0 0 18px rgba(255,79,195,.65); }
+.wor-tab:disabled { opacity: .55; cursor: not-allowed; }
+.wor-wheelwrap { max-width: 640px; margin: 0 auto; line-height: 0; border-radius: 50%; }
+#worWheel { width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; cursor: pointer; filter: drop-shadow(0 0 26px rgba(255,0,170,.5)); }
+.wor-go { display: flex; justify-content: center; align-items: center; padding: .95rem 1rem; border: none; border-radius: 999px; cursor: pointer; font-weight: 800; font-size: .98rem; color: #fff; text-decoration: none; text-align: center; font-family: inherit; background: linear-gradient(135deg, #ff00aa, #ff4fc3 50%, #c4007a); box-shadow: 0 0 24px rgba(255,0,170,.5); }
+.wor-go.alt { background: linear-gradient(135deg, #d4a017, #ffd86b 50%, #b8860b); color: #2a1500; box-shadow: 0 0 20px rgba(255,216,107,.4); }
+.wor-go.wor-pay { background: linear-gradient(135deg, #14000f, #5b0036 55%, #c4003c); border: 2px solid #ffd86b; color: #ffe9a8; box-shadow: 0 0 22px rgba(196,0,60,.55); }
+.wor-go:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+.wor-spin { width: 100%; max-width: 640px; margin: 1.1rem auto 0; font-size: 1.15rem; padding: 1.1rem 1rem; }
+.wor-spin:disabled { opacity: .7; }
+.wor-note { font-size: .82rem; opacity: .8; margin: .8rem 0 0; text-align: center; }
+.wor-empty { text-align: center; padding: 2rem 1rem; border: 2px dashed rgba(255,79,195,.4); border-radius: 16px; color: #ffd1f0; font-weight: 700; margin-bottom: 1rem; }
+.wor-badge { display: inline-block; padding: .35rem .9rem; border-radius: 999px; background: linear-gradient(135deg, #ff4fc3, #ff1493); border: 2px solid #ffd1f0; font-weight: 800; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+.wor-fate { text-align: center; margin-bottom: 1rem; }
+.wor-fatetitle { font-size: clamp(1.5rem, 6vw, 2rem); color: #ffd86b; margin: .7rem 0 .4rem; text-shadow: 0 0 18px rgba(255,216,107,.35); }
+.wor-fatetext { font-weight: 600; line-height: 1.5; margin: 0 0 .8rem; }
+.wor-bail { margin: 0 0 1rem; padding: .7rem .8rem; border-radius: 14px; background: rgba(0,0,0,.45); border: 2px solid #ffd86b; font-weight: 800; letter-spacing: .04em; color: #ffe9a8; }
+.wor-bail b { color: #fff; font-size: 1.25em; }
+.wor-canvaswrap { border-radius: 18px; box-shadow: 0 0 30px rgba(255,0,170,.4); line-height: 0; }
+#worCard { width: 100%; height: auto; aspect-ratio: 1200 / 750; border-radius: 18px; display: block; }
+.wor-actions { display: grid; gap: .7rem; }
+.wor-fine { text-align: center; font-size: .78rem; opacity: .7; margin: .5rem 0 1rem; }
+.wor-fine a { color: #ffb3e6; }
