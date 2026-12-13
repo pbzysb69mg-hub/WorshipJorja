@@ -37,6 +37,7 @@ try {
     <meta name="rating" content="adult">
     <title>Unsubscribe • WORSHIP JORJA</title>
     <link rel="stylesheet" href="css/shared.css?v=7">
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#ff2f92"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="WorshipJorja"><link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
 </head>
 <body>
     <nav class="navbar">
@@ -73,5 +74,6 @@ try {
         </div>
     </footer>
 <script src="js/snow.js?v=1" defer></script><script src="js/track.js?v=1" defer></script>
+<script src="/js/pwa.js?v=1" defer></script>
 </body>
 </html>

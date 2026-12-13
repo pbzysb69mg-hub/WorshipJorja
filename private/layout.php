@@ -74,7 +74,7 @@ function page_head(string $title, string $mainClass = '', string $extraHead = ''
         $nav .= '<a href="login.php" class="nav-link">LOG IN</a>';
     }
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
-       . '<meta name="viewport" content="width=device-width, initial-scale=1.0">' . seo_tags($seo)
+       . '<meta name="viewport" content="width=device-width, initial-scale=1.0">' . '<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#ff2f92"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="WorshipJorja"><link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">' . seo_tags($seo)
        . '<title>' . (isset($seo['title']) ? e((string)$seo['title']) : e($title) . ' • WORSHIP JORJA') . '</title>'
        . '<link rel="stylesheet" href="css/shared.css?v=7"><link rel="stylesheet" href="css/store.css?v=13">' . $extraHead . '</head><body>'
        . '<nav class="navbar"><div class="nav-container"><a href="index.html" class="logo"><span class="logo-text">WORSHIP JORJA</span></a>'
@@ -84,8 +84,8 @@ function page_head(string $title, string $mainClass = '', string $extraHead = ''
 
 function page_foot(): void {
     echo '</main><footer class="site-footer"><div class="footer-inner"><nav class="footer-links" aria-label="Legal">'
-       . '<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a><a href="contact.html">Contact</a></nav>'
+       . '<a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a><a href="contact.html">Contact</a><a href="app.php">Get the App 📲</a></nav>'
        . '<p class="footer-2257">18+ only. All people depicted were 18 or over at the time of creation.</p></div></footer>'
        . '<script src="js/age-gate.js?v=5"></script>'
-       . '<script>document.getElementById("storeHamburger")&&document.getElementById("storeHamburger").addEventListener("click",function(){var n=document.getElementById("storeNavLinks");if(n)n.classList.toggle("show");});</script><script src="js/snow.js?v=1" defer></script><script src="js/track.js?v=1" defer></script></body></html>';
+       . '<script>document.getElementById("storeHamburger")&&document.getElementById("storeHamburger").addEventListener("click",function(){var n=document.getElementById("storeNavLinks");if(n)n.classList.toggle("show");});</script><script src="js/snow.js?v=1" defer></script><script src="js/track.js?v=1" defer></script><script src="/js/pwa.js?v=1" defer></script></body></html>';
 }

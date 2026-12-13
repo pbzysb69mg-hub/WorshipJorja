@@ -1,0 +1,67 @@
+/* "Get the WorshipJorja app" banner (injected by js/pwa.js) */
+#wjAppBanner { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 2500;
+  max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 12px; border-radius: 22px;
+  background: linear-gradient(145deg, rgba(70,0,46,0.97), rgba(22,0,15,0.97)); border: 1px solid #f6d9c4;
+  box-shadow: 0 10px 34px rgba(0,0,0,0.55), 0 0 28px rgba(255,0,170,0.35); color: #fff; font-family: 'Inter', system-ui, sans-serif;
+  animation: wjAppIn .35s ease-out; }
+@keyframes wjAppIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+#wjAppBanner img { width: 52px; height: 52px; border-radius: 13px; flex: 0 0 52px; box-shadow: 0 0 14px rgba(255,60,160,.55); }
+#wjAppBanner .wj-app-txt { flex: 1 1 auto; min-width: 0; }
+#wjAppBanner .wj-app-title { font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 700; font-size: 1rem; color: #ff9ed2; line-height: 1.2; }
+#wjAppBanner .wj-app-sub { font-size: 0.8rem; color: #f3dcec; line-height: 1.3; margin-top: 2px; }
+#wjAppBanner .wj-app-actions { display: flex; gap: 10px; margin-top: 6px; align-items: center; flex-wrap: wrap; }
+#wjAppBanner .wj-app-btn { display: inline-block; padding: 7px 16px; border: 0; border-radius: 9999px; cursor: pointer;
+  background: linear-gradient(135deg, #ff00aa, #ff1493); color: #fff; font-weight: 800; font-size: 0.82rem; text-decoration: none; font-family: inherit; }
+#wjAppBanner .wj-app-how { color: #ffd6ea; font-size: 0.78rem; text-decoration: underline; }
+#wjAppBanner .wj-app-x { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,214,235,.5); background: rgba(255,255,255,.08);
+  color: #fff; font-size: 1rem; line-height: 1; cursor: pointer; align-self: flex-start; }
+@media (max-width: 380px) { #wjAppBanner img { width: 44px; height: 44px; flex-basis: 44px; } }
+
+.app-steps[hidden] { display: none !important; }
+/* app.php install guide */
+.app-hero { text-align: center; margin: 0.4rem 0 1.4rem; }
+.app-hero img { width: 120px; height: 120px; border-radius: 28px; box-shadow: 0 0 34px rgba(255,60,160,.6), 0 0 0 2px #f6d9c4; }
+.app-kicker { display: inline-block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; color: #4a0030; background: linear-gradient(135deg,#fff2b8,#ffd86b); border-radius: 9999px; padding: 3px 14px; margin: 1rem 0 0.6rem; }
+.app-lead { color: #f3dcec; max-width: 560px; margin: 0.4rem auto 0; line-height: 1.55; text-align: center; }
+.app-install { text-align: center; margin: 1rem 0 0.4rem; }
+.app-tabs { display: flex; gap: 10px; justify-content: center; margin: 1.6rem 0 1rem; }
+.app-tab { padding: 10px 22px; border-radius: 9999px; border: 1px solid rgba(255,105,180,.55); background: rgba(255,255,255,.05); color: #ffd6ea; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 0.95rem; }
+.app-tab[aria-selected="true"] { background: linear-gradient(135deg, #ff00aa, #ff1493); color: #fff; border-color: #ffd6ea; box-shadow: 0 4px 18px rgba(255,0,170,.45); }
+.app-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 720px) { .app-steps { grid-template-columns: 1fr; max-width: 340px; margin: 0 auto; } }
+.app-step { border-radius: 24px; padding: 16px 14px 18px; text-align: center; background: linear-gradient(145deg, rgba(60,0,40,0.82), rgba(20,0,14,0.88)); border: 1px solid rgba(246,217,196,.55); box-shadow: 0 0 24px rgba(255,0,170,0.18); }
+.app-step .app-num { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; align-items: center; justify-content: center; font-weight: 800; color: #fff; background: linear-gradient(135deg,#ff2f92,#d8147a); border: 2px solid #f6d9c4; margin-bottom: 8px; }
+.app-step h3 { font-family: 'Space Grotesk', sans-serif; color: #ff9ed2; font-size: 1.05rem; margin: 0 0 4px; }
+.app-step p { color: #f3dcec; font-size: 0.9rem; line-height: 1.45; margin: 0 0 12px; }
+.app-note { text-align: center; color: #e9c9dd; font-size: 0.88rem; margin-top: 1.4rem; line-height: 1.5; }
+
+/* Illustrated phone mockups (pure CSS/SVG, no screenshots) */
+.mk { position: relative; width: 170px; height: 330px; margin: 0 auto; border-radius: 28px; padding: 7px; box-sizing: border-box;
+  background: linear-gradient(145deg, #fbe6d6, #c98a62 45%, #f6d9c4 70%, #b87a55); box-shadow: 0 12px 30px rgba(0,0,0,.55); }
+.mk-s { position: relative; width: 100%; height: 100%; border-radius: 22px; overflow: hidden; background: radial-gradient(circle at 50% 20%, #6b1238, #2a0716 55%, #12040c); }
+.mk-notch { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 52px; height: 12px; border-radius: 8px; background: #0a0206; z-index: 3; }
+.mk-and .mk-notch { width: 10px; height: 10px; border-radius: 50%; top: 7px; }
+.mk-page { position: absolute; inset: 0; padding: 30px 12px 0; box-sizing: border-box; }
+.mk-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.14); margin: 7px 0; }
+.mk-bar.s { width: 60%; }
+.mk-logo { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .5px; background: linear-gradient(90deg,#fff,#ff69b4); -webkit-background-clip: text; background-clip: text; color: transparent; text-align: center; margin-bottom: 8px; }
+.mk-pic { height: 90px; border-radius: 10px; background: linear-gradient(135deg, rgba(255,47,146,.55), rgba(255,150,205,.25)); border: 1px solid rgba(255,214,235,.35); }
+.mk-url { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 26px; border-radius: 13px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.2); display: flex; align-items: center; justify-content: space-between; padding: 0 9px; box-sizing: border-box; font-size: 8px; color: #ffe3f0; }
+.mk-url.top { bottom: auto; top: 24px; }
+.mk-dim { position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+.mk-sheet { position: absolute; left: 6px; right: 6px; bottom: 6px; border-radius: 14px; background: #2b1220; border: 1px solid rgba(255,214,235,.25); padding: 8px 8px 6px; box-sizing: border-box; }
+.mk-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px; font-size: 9px; color: #ffe3f0; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
+.mk-row:last-child { border-bottom: 0; }
+.mk-row.hl { background: rgba(255,47,146,.35); border-radius: 8px; color: #fff; font-weight: 700; box-shadow: 0 0 0 1.5px #ff7cc0, 0 0 12px rgba(255,60,160,.7); }
+.mk-menu { position: absolute; right: 8px; top: 52px; width: 108px; border-radius: 10px; background: #2b1220; border: 1px solid rgba(255,214,235,.25); padding: 4px; box-sizing: border-box; }
+.mk-wall { position: absolute; inset: 0; background: radial-gradient(circle at 30% 15%, #ff7cc0 0%, #c2186f 35%, #5a0d35 70%, #240616 100%); }
+.mk-time { position: absolute; top: 30px; left: 0; right: 0; text-align: center; font-size: 26px; font-weight: 300; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.mk-grid { position: absolute; top: 84px; left: 12px; right: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; }
+.mk-app { text-align: center; }
+.mk-app i { display: block; width: 28px; height: 28px; margin: 0 auto; border-radius: 7px; background: rgba(255,255,255,.28); border: 1px solid rgba(255,255,255,.25); }
+.mk-app b { display: block; font-size: 6.5px; font-weight: 500; color: #fff; margin-top: 3px; white-space: nowrap; }
+.mk-app.wj i { background: url('/images/app/icon-192.png') center/cover; border: 0; box-shadow: 0 0 0 2px #fff, 0 0 14px rgba(255,255,255,.8); }
+.mk-app.wj b { font-weight: 800; }
+.mk-dock { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 40px; border-radius: 14px; background: rgba(255,255,255,.22); }
+.mk-pulse { position: absolute; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #ffd86b; box-shadow: 0 0 12px #ffd86b; animation: mkPulse 1.4s ease-out infinite; z-index: 4; }
+@keyframes mkPulse { 0% { transform: scale(.7); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }

@@ -474,6 +474,7 @@
             .navbar .nav-links.show > * { flex-shrink: 0; }
         }
 </style>
+    <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#ff2f92"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="WorshipJorja"><link rel="apple-touch-icon" href="/images/app/apple-touch-icon.png">
 </head>
 <body>
     <div id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageGateHeading" aria-describedby="ageGateText">
@@ -544,6 +545,14 @@
                     <div class="msg-callout-btns">
                         <a href="join.php?next=messages" class="btn btn-pink" id="msgCalloutBtn">JOIN FREE &amp; MESSAGE ME 💌</a>
                         <a href="login.php?next=messages" class="btn btn-secondary" id="msgCalloutLogin">I HAVE AN ACCOUNT · LOG IN</a>
+                    </div>
+                </div>
+                <div class="msg-callout" id="appCallout" style="margin-top:1.2rem">
+                    <span class="msg-callout-kicker">📲 NEW · WORSHIPJORJA APP</span>
+                    <h3>Get the WorshipJorja app 🎀</h3>
+                    <p>Save me to your home screen, toy. I want to live on your phone. One tap on my pink WJ icon and you're straight back in front of me. Free, no app store needed.</p>
+                    <div class="msg-callout-btns">
+                        <a href="app.php" class="btn btn-pink">SHOW ME HOW 📲</a>
                     </div>
                 </div>
             </div>
@@ -793,6 +802,7 @@
                 <a href="privacy.html">Privacy</a>
                 <a href="refund.html">Refunds</a>
                 <a href="contact.html">Contact</a>
+                <a href="app.php">Get the App 📲</a>
             </nav>
             <p class="footer-2257">18+ only. All people depicted were 18 or over at the time of creation.</p>
         </div>
@@ -1681,5 +1691,6 @@
         };
     </script>
 <script src="js/goon-collages.js?v=4" defer></script><script src="js/snow.js?v=1" defer></script><script src="js/track.js?v=1" defer></script>
+<script src="/js/pwa.js?v=1" defer></script>
 </body>
 </html>

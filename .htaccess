@@ -28,3 +28,13 @@
         Header set X-Robots-Tag "noindex, nofollow"
     </Files>
 </IfModule>
+
+# Installable app (PWA): manifest MIME type, and never let phones keep a stale service worker or manifest.
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "^(sw\.js|manifest\.webmanifest)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>

@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Worship Jorja",
+  "short_name": "WorshipJorja",
+  "description": "The official Worship Jorja app. Save me to your home screen, toy. 18+.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c0512",
+  "theme_color": "#ff2f92",
+  "lang": "en-GB",
+  "categories": ["lifestyle", "entertainment"],
+  "icons": [
+    { "src": "/images/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/images/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/images/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
