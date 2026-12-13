@@ -587,7 +587,7 @@ else:
 ['Good toy 🎀','Proud of you. Don’t let it go to your head.','/control.php'],
 ['I’m watching 👀','I can feel you not obeying. Open your file.','/control.php'],
 ['New post 🎀','I’ve just dropped something. Go and worship it.','/']
-];document.querySelectorAll('.js-tpl').forEach(function(sel){T.forEach(function(t,i){var o=document.createElement('option');o.value=i;o.textContent=t[0];sel.appendChild(o)});sel.addEventListener('change',function(){var f=sel.form,t=T[sel.value];if(!t)return;f.title.value=t[0];f.message.value=t[1];f.url.value=t[2]})});})();<\/script>
+];document.querySelectorAll('.js-tpl').forEach(function(sel){T.forEach(function(t,i){var o=document.createElement('option');o.value=i;o.textContent=t[0];sel.appendChild(o)});sel.addEventListener('change',function(){var f=sel.form,t=T[sel.value];if(!t)return;f.title.value=t[0];f.message.value=t[1];f.url.value=t[2]})});})();</script>
 <script>(function(){
 // Tabs (overview): remembers the last tab; #testmode from "Exit test" opens Test.
 var tabs=[].slice.call(document.querySelectorAll('[data-tab]')), panels=[].slice.call(document.querySelectorAll('[data-panel]'));
@@ -607,7 +607,7 @@ qb.forEach(function(b){b.addEventListener('click',function(){var n=b.getAttribut
   if(!was){var p=qp.filter(function(p){return p.getAttribute('data-qp')===n;})[0]; p.hidden=false; b.classList.add('on'); var i=p.querySelector('input:not([type=hidden]),textarea'); p.scrollIntoView({behavior:'smooth',block:'nearest'});}
 });});
 document.querySelectorAll('.chips button').forEach(function(c){c.addEventListener('click',function(){document.getElementById('fineAmt').value=c.getAttribute('data-amt');});});
-})();<\/script>
+})();</script>
 </main>
 <script>(function(){
 var box=document.getElementById('ownerPush'); if(!box) return;
