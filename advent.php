@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/private/lib.php';
 require __DIR__ . '/private/layout.php';
 require __DIR__ . '/private/advent.php';
+require __DIR__ . '/private/advent_submissions.php';
 
 $now = time();
 $days = range(ADVENT_FIRST, ADVENT_LAST);
@@ -13,9 +14,18 @@ foreach ($days as $d) {
     if (advent_is_open($d, $now)) { $openCount++; }
     elseif ($next === null) { $next = $d; }
 }
+// Owner-approved comments only, anonymised (see advent_sub_public_comments). A DB hiccup must never break the page.
+$pubByDay = [];
+try {
+    foreach (advent_sub_public_comments(null, 200) as $c) { $pubByDay[$c['day']][] = $c; }
+    krsort($pubByDay);
+} catch (Throwable $ex) {
+    error_log('advent public comments error: ' . $ex->getMessage());
+    $pubByDay = [];
+}
 $fonts = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
        . '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&amp;family=Fredoka:wght@500;600;700&amp;display=swap">'
-       . '<link rel="stylesheet" href="css/advent.css?v=5">';
+       . '<link rel="stylesheet" href="css/advent.css?v=6">';
 page_head('Advent Tasks 🎄', 'wide advent-main', $fonts, [
     'index' => true,
     'path' => '/advent.php',
@@ -53,6 +63,23 @@ page_head('Advent Tasks 🎄', 'wide advent-main', $fonts, [
     </ol>
 
     <p class="adv-how">Every task has a tribute element, and every door has a <strong>Tribute on Throne</strong> button. Playing is free, how much you spend is up to you (and only ever what you can comfortably afford). 🎀</p>
+    <section class="adv-pub" id="advComments" aria-labelledby="advPubTitle">
+        <h2 id="advPubTitle">Approved Advent Confessions 💌</h2>
+        <p class="adv-pub-sub">Goddess Jorja reads every confession and only the ones she approves show up here, always anonymous. 🎀</p>
+<?php if (!$pubByDay): ?>
+        <p class="adv-pub-empty">No confessions approved yet. Open a door, do the task, and tell Goddess Jorja. 💖</p>
+<?php else: foreach ($pubByDay as $d => $list): ?>
+        <div class="adv-pub-day">
+            <h3>Day <?= (int)$d ?></h3>
+            <ul class="adv-pub-list">
+<?php foreach ($list as $c): ?>
+                <li class="adv-pub-item"><p class="adv-pub-text"><?= e($c['text']) ?></p><p class="adv-pub-by"><?= e(ADVENT_ANON_LABEL) ?><?= $c['when'] !== '' ? ' · ' . e($c['when']) : '' ?></p></li>
+<?php endforeach; ?>
+            </ul>
+        </div>
+<?php endforeach; endif; ?>
+    </section>
+
     <p class="adv-fine">18+ only. All tasks are optional fantasy play; stop anytime.</p>
 
     <div class="adv-modal" id="advModal" hidden>
@@ -72,8 +99,8 @@ page_head('Advent Tasks 🎄', 'wide advent-main', $fonts, [
                 <div class="adv-tell" id="advTell" hidden>
                     <form class="adv-form" id="advForm" novalidate>
                         <h3 class="adv-tell-title">Tell Goddess Jorja 💌</h3>
-                        <p class="adv-tell-sub">Confess how you did it. Day <span id="advTellDay">10</span> is sent automatically.</p>
-                        <label class="adv-lab" for="advName">Your name or handle</label>
+                        <p class="adv-tell-sub">Confess how you did it. Day <span id="advTellDay">10</span> is sent automatically. If Goddess approves your confession it may be shown on this page anonymously (your name is never shown).</p>
+                        <label class="adv-lab" for="advName">Your name or handle <span class="adv-opt">(private, only Goddess sees it)</span></label>
                         <input class="adv-in" id="advName" name="name" type="text" maxlength="60" required autocomplete="nickname" placeholder="e.g. @walletboy">
                         <label class="adv-lab" for="advMsg">Message or confession</label>
                         <textarea class="adv-in adv-ta" id="advMsg" name="message" maxlength="1000" required rows="4" placeholder="Tell her what you did..."></textarea>

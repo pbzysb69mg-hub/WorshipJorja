@@ -152,3 +152,14 @@
 
 /* Live UK clock under the hero */
 .adv-clock { margin: 6px auto 0; font-size: .85rem; opacity: .85; letter-spacing: .02em; }
+
+/* Public approved (anonymous) confessions */
+.adv-pub { max-width: 40rem; margin: 2.4rem auto 1rem; }
+.adv-pub h2 { font-family: var(--adv-bubble); font-weight: 400; text-align: center; font-size: clamp(1.6rem, 6vw, 2.3rem); color: #fff; text-shadow: 0 3px 0 #8a0058, 0 0 16px rgba(255,47,179,.6); margin-bottom: .3rem; }
+.adv-pub-sub, .adv-pub-empty { text-align: center; color: #ffe3f3; font-size: .95rem; margin-bottom: 1rem; }
+.adv-pub-day { margin: 1.2rem 0; }
+.adv-pub-day h3 { font-family: var(--adv-bubble); font-weight: 400; color: var(--adv-gold); font-size: 1.15rem; letter-spacing: .04em; margin-bottom: .5rem; }
+.adv-pub-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.adv-pub-item { background: rgba(255,255,255,.08); border: 1px solid rgba(255,194,230,.4); border-radius: 16px; padding: 12px 14px; }
+.adv-pub-text { color: #fff; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 .4rem; }
+.adv-pub-by { color: #ffc2e6; font-size: .8rem; font-weight: 700; margin: 0; }

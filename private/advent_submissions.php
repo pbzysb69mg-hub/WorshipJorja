@@ -22,6 +22,9 @@ function advent_sub_schema(): void {
     if (!in_array('shot_data', $cols, true)) { db()->exec("ALTER TABLE advent_submissions ADD COLUMN shot_data LONGBLOB NULL"); }
     if (!in_array('shot_mime', $cols, true)) { db()->exec("ALTER TABLE advent_submissions ADD COLUMN shot_mime VARCHAR(30) NULL"); }
     if (!in_array('shot_name', $cols, true)) { db()->exec("ALTER TABLE advent_submissions ADD COLUMN shot_name VARCHAR(60) NULL"); }
+    // Owner approval gate: every submission starts 'pending' (existing rows too) and is private until the owner approves it in admin/advent.php.
+    if (!in_array('status', $cols, true)) { db()->exec("ALTER TABLE advent_submissions ADD COLUMN status VARCHAR(10) NOT NULL DEFAULT 'pending', ADD KEY idx_status (status)"); }
+    if (!in_array('decided_at', $cols, true)) { db()->exec("ALTER TABLE advent_submissions ADD COLUMN decided_at DATETIME NULL"); }
     $done = true;
 }
 
@@ -92,4 +95,54 @@ function advent_sub_counts(): array {
     $out = [];
     foreach (db()->query('SELECT day, COUNT(*) AS n FROM advent_submissions GROUP BY day ORDER BY day')->fetchAll() as $r) { $out[(int)$r['day']] = (int)$r['n']; }
     return $out;
+}
+
+// ---------------------------------------------------------------------------
+// Public, anonymous feed of OWNER-APPROVED comments. Nothing pending/rejected is ever returned, and no name, handle, email,
+// link, id or IP data leaves this file: public rows contain only 'day', 'text' (redacted) and 'when' (date).
+// ---------------------------------------------------------------------------
+
+const ADVENT_ANON_LABEL = 'Anonymous Toy 🎀';
+
+/** Redacts anything that could identify the sender from a comment: the sender's own name/handle, @handles, emails, links, phone numbers. */
+function advent_sub_public_text(string $message, string $name): string {
+    $hide = '[hidden]';
+    $t = $message;
+    $n = trim(ltrim(trim($name), '@'));
+    $t = preg_replace('/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/iu', $hide, $t) ?? $t;
+    $t = preg_replace('#\b(?:https?://|www\.)\S+#iu', '[link hidden]', $t) ?? $t;
+    $t = preg_replace('#\b[a-z0-9\-]+(?:\.[a-z0-9\-]+)*\.(?:com|net|org|co|uk|me|io|tv|xxx|fans|ly|link|gg|app|to|cc|us|au|ie|eu|vip|club|live|site|online)\b(?:/\S*)?#iu', '[link hidden]', $t) ?? $t;
+    $t = preg_replace('/(?<![\w@])@[\w.]{1,30}/u', $hide, $t) ?? $t;
+    $t = preg_replace('/\+?\d[\d\s().\-]{7,}\d/u', $hide, $t) ?? $t;
+    if (mb_strlen($n, 'UTF-8') >= 2) { $t = preg_replace('/@?' . preg_quote($n, '/') . '/iu', $hide, $t) ?? $t; }
+    return trim($t);
+}
+
+/**
+ * Turns raw DB rows into the public view. Defence in depth: only rows whose status is exactly 'approved' pass, whatever the caller selected.
+ * Returns [['day'=>int,'text'=>string,'when'=>'13 Dec'], ...] and nothing else.
+ */
+function advent_sub_public_view(array $rows): array {
+    $out = [];
+    foreach ($rows as $r) {
+        if (($r['status'] ?? '') !== 'approved') { continue; }
+        $text = advent_sub_public_text((string)($r['message'] ?? ''), (string)($r['name'] ?? ''));
+        if ($text === '') { continue; }
+        $when = '';
+        try { $when = (new DateTimeImmutable((string)$r['created_at'], new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Europe/London'))->format('j M'); } catch (Throwable $ex) { $when = ''; }
+        $out[] = ['day' => (int)$r['day'], 'text' => $text, 'when' => $when];
+    }
+    return $out;
+}
+
+/** Approved comments for unlocked days only, newest first. Optional $day narrows to one day. */
+function advent_sub_public_comments(?int $day = null, int $limit = 200): array {
+    advent_sub_schema();
+    $sql = "SELECT day, name, message, status, created_at FROM advent_submissions WHERE status = 'approved'";
+    $args = [];
+    if ($day !== null) { $sql .= ' AND day = ?'; $args[] = $day; }
+    $sql .= ' ORDER BY COALESCE(decided_at, created_at) DESC, id DESC LIMIT ' . max(1, min(500, $limit));
+    $st = db()->prepare($sql);
+    $st->execute($args);
+    return array_values(array_filter(advent_sub_public_view($st->fetchAll()), static fn(array $c): bool => advent_is_open($c['day']) && ($day === null || $c['day'] === $day)));
 }

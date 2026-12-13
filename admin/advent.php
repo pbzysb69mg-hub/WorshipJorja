@@ -8,7 +8,8 @@ require_once __DIR__ . '/../private/freebie_downloads.php';
 $admin = admin_boot(false);
 
 $notice = $error = '';
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'delete') {
+$act = (string)($_POST['action'] ?? '');
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && in_array($act, ['delete', 'approve', 'reject', 'unapprove'], true)) {
     if (!admin_csrf_ok()) {
         $error = 'Session expired, please try again.';
     } else {
@@ -16,12 +17,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
         if ($id !== false && $id !== null && $id > 0) {
             try {
                 advent_sub_schema();
-                $st = db()->prepare('DELETE FROM advent_submissions WHERE id = ?');
-                $st->execute([$id]);
-                $notice = $st->rowCount() ? 'Submission deleted.' : 'That submission was already gone.';
+                if ($act === 'delete') {
+                    $st = db()->prepare('DELETE FROM advent_submissions WHERE id = ?');
+                    $st->execute([$id]);
+                    $notice = $st->rowCount() ? 'Submission deleted.' : 'That submission was already gone.';
+                } else {
+                    // approve = visible publicly (anonymously) on advent.php; reject/unapprove = hidden from the public.
+                    $new = ['approve' => 'approved', 'reject' => 'rejected', 'unapprove' => 'pending'][$act];
+                    $st = db()->prepare('UPDATE advent_submissions SET status = ?, decided_at = UTC_TIMESTAMP() WHERE id = ?');
+                    $st->execute([$new, $id]);
+                    $notice = ['approved' => 'Approved. It now shows publicly on the Advent page, anonymously.', 'rejected' => 'Rejected. It stays hidden.', 'pending' => 'Hidden again (back to pending).'][$new];
+                }
             } catch (Throwable $ex) {
-                error_log('admin advent delete error: ' . $ex->getMessage());
-                $error = 'Could not delete that right now.';
+                error_log('admin advent action error: ' . $ex->getMessage());
+                $error = 'Could not update that right now.';
             }
         }
     }
@@ -29,17 +38,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') ==
 
 $filter = filter_var($_GET['day'] ?? null, FILTER_VALIDATE_INT);
 if ($filter === false || $filter === null || $filter < ADVENT_FIRST || $filter > ADVENT_LAST) { $filter = 0; }
+$stFilter = (string)($_GET['status'] ?? '');
+if (!in_array($stFilter, ['pending', 'approved', 'rejected'], true)) { $stFilter = ''; }
+$stCounts = ['pending' => 0, 'approved' => 0, 'rejected' => 0];
 $rows = []; $counts = []; $total = 0; $dbErr = '';
 try {
     advent_sub_schema();
     $counts = advent_sub_counts();
     $total = array_sum($counts);
-    if ($filter) {
-        $st = db()->prepare('SELECT id, day, name, message, proof_url, shot_name, shot_mime, created_at FROM advent_submissions WHERE day = ? ORDER BY created_at DESC, id DESC LIMIT 1000');
-        $st->execute([$filter]);
-    } else {
-        $st = db()->query('SELECT id, day, name, message, proof_url, shot_name, shot_mime, created_at FROM advent_submissions ORDER BY created_at DESC, id DESC LIMIT 1000');
-    }
+    foreach (db()->query('SELECT status, COUNT(*) AS n FROM advent_submissions GROUP BY status')->fetchAll() as $sc) { if (isset($stCounts[$sc['status']])) { $stCounts[$sc['status']] = (int)$sc['n']; } }
+    $where = []; $args = [];
+    if ($filter) { $where[] = 'day = ?'; $args[] = $filter; }
+    if ($stFilter !== '') { $where[] = 'status = ?'; $args[] = $stFilter; }
+    $st = db()->prepare('SELECT id, day, name, message, proof_url, shot_name, shot_mime, status, created_at FROM advent_submissions' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY created_at DESC, id DESC LIMIT 1000');
+    $st->execute($args);
     $rows = $st->fetchAll();
 } catch (Throwable $ex) {
     error_log('admin advent error: ' . $ex->getMessage());
@@ -66,15 +78,22 @@ try {
 <?php if ($notice): ?><div class="msg ok"><?= e($notice) ?></div><?php endif; ?>
 <div class="stats">
   <div class="stat"><b><?= (int)$total ?></b>Total submissions</div>
-  <div class="stat"><b><?= count($counts) ?></b>Days with submissions</div>
+  <div class="stat"><b><?= (int)$stCounts['pending'] ?></b>Waiting for approval</div>
+  <div class="stat"><b><?= (int)$stCounts['approved'] ?></b>Approved (public, anonymous)</div>
+  <div class="stat"><b><?= (int)$stCounts['rejected'] ?></b>Rejected</div>
 </div>
+<nav class="days" aria-label="Filter by status">
+<?php foreach (['' => 'All statuses', 'pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected'] as $sk => $sl): ?>
+  <a href="advent.php?<?= e(http_build_query(array_filter(['status' => $sk, 'day' => $filter ?: null]))) ?>" class="<?= $stFilter === $sk ? 'on' : '' ?>"><?= e($sl) ?><?= $sk !== '' ? ' (' . (int)$stCounts[$sk] . ')' : '' ?></a>
+<?php endforeach; ?>
+</nav>
 <nav class="days" aria-label="Filter by day">
-  <a href="advent.php" class="<?= $filter ? '' : 'on' ?>">All (<?= (int)$total ?>)</a>
+  <a href="advent.php<?= $stFilter !== '' ? '?status=' . e($stFilter) : '' ?>" class="<?= $filter ? '' : 'on' ?>">All (<?= (int)$total ?>)</a>
 <?php for ($d = ADVENT_FIRST; $d <= ADVENT_LAST; $d++): $n = $counts[$d] ?? 0; ?>
-  <a href="advent.php?day=<?= $d ?>" class="<?= $filter === $d ? 'on' : ($n ? '' : 'zero') ?>">Day <?= $d ?> (<?= $n ?>)</a>
+  <a href="advent.php?day=<?= $d ?><?= $stFilter !== '' ? '&amp;status=' . e($stFilter) : '' ?>" class="<?= $filter === $d ? 'on' : ($n ? '' : 'zero') ?>">Day <?= $d ?> (<?= $n ?>)</a>
 <?php endfor; ?>
 </nav>
-<div class="tbl"><table><thead><tr><th>When (UK time)</th><th>Day</th><th>Name / handle</th><th>Message</th><th>Screenshot</th><th></th></tr></thead><tbody>
+<div class="tbl"><table><thead><tr><th>When (UK time)</th><th>Day</th><th>Name / handle</th><th>Message</th><th>Screenshot</th><th>Status</th><th></th></tr></thead><tbody>
 <?php foreach ($rows as $r): $proof = (string)($r['proof_url'] ?? ''); $proofOk = $proof !== '' && preg_match('#^https?://#i', $proof) && advent_sub_url_problem($proof) === null; $hasShot = !empty($r['shot_name']); ?>
 <tr>
  <td style="white-space:nowrap"><?= e(dl_london_time((string)$r['created_at'])) ?></td>
@@ -82,9 +101,12 @@ try {
  <td><?= e((string)$r['name']) ?></td>
  <td class="sub-msg"><?= e((string)$r['message']) ?></td>
  <td><?php if ($hasShot): ?><a href="advent-shot.php?id=<?= (int)$r['id'] ?>" target="_blank" rel="noopener"><img class="shot-thumb" src="advent-shot.php?id=<?= (int)$r['id'] ?>&amp;thumb=1" alt="Screenshot from <?= e((string)$r['name']) ?>" loading="lazy"></a><?php elseif ($proofOk): ?><a href="<?= e($proof) ?>" target="_blank" rel="noopener nofollow">Open proof ↗</a><?php elseif ($proof !== ''): ?><span class="dim">invalid link</span><?php else: ?><span class="dim">—</span><?php endif; ?></td>
- <td><form method="post" onsubmit="return confirm('Delete this submission?');"><input type="hidden" name="csrf" value="<?= e((string)$admin['csrf']) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><button class="mini del" type="submit">Delete</button></form></td>
+ <td><?php $sv = (string)($r['status'] ?? 'pending'); ?><span class="day-pill"><?= e($sv === 'approved' ? 'Public ✓' : ($sv === 'rejected' ? 'Rejected' : 'Pending')) ?></span></td>
+ <td style="white-space:nowrap">
+  <?php foreach (($sv === 'approved' ? ['unapprove' => 'Hide'] : ($sv === 'rejected' ? ['approve' => 'Approve'] : ['approve' => 'Approve', 'reject' => 'Reject'])) as $ak => $al): ?><form method="post"><input type="hidden" name="csrf" value="<?= e((string)$admin['csrf']) ?>"><input type="hidden" name="action" value="<?= e($ak) ?>"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><button class="mini" type="submit"><?= e($al) ?></button></form> <?php endforeach; ?>
+  <form method="post" onsubmit="return confirm('Delete this submission?');"><input type="hidden" name="csrf" value="<?= e((string)$admin['csrf']) ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><button class="mini del" type="submit">Delete</button></form></td>
 </tr>
-<?php endforeach; if (!$rows): ?><tr><td colspan="6" class="dim">No submissions<?= $filter ? ' for Day ' . $filter : '' ?> yet.</td></tr><?php endif; ?>
+<?php endforeach; if (!$rows): ?><tr><td colspan="7" class="dim">No submissions<?= $filter ? ' for Day ' . $filter : '' ?> yet.</td></tr><?php endif; ?>
 </tbody></table></div>
-<p class="dim" style="margin-top:1.2rem">Messages visitors send from the Advent Tasks page ("I did it, tell Goddess Jorja"). Newest first. Submissions are private to you; nothing is emailed.</p>
+<p class="dim" style="margin-top:1.2rem">Messages visitors send from the Advent Tasks page ("I did it, tell Goddess Jorja"). Newest first. New submissions are private (Pending) until you press Approve. Approved ones appear on the public Advent page with the name hidden (shown as "Anonymous Toy 🎀") and any @handles, emails and links in the text redacted; you always see the real name here. Nothing is emailed.</p>
 </main></body></html>
