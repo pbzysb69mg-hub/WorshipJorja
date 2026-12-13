@@ -34,7 +34,7 @@
   }
   function dismissed() { try { return localStorage.getItem(DISMISS_KEY) === '1'; } catch (e) { return false; } }
   function isBannerPage() {
-    var p = location.pathname.replace(/\/index\.html$/, '/');
+    var p = location.pathname.replace(/\/index(-preview)?\.html$/, '/');
     if (p === '/' || p === '') return true;
     return /^\/(account|messages|freebies|my-stats|my-videos)\.php$/.test(p);
   }
