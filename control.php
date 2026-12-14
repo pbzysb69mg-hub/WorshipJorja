@@ -266,7 +266,7 @@ function ctl_manual_html(string $cta = ''): string {
     }
     $h .= '</div><button type="button" class="cm-nav prev" aria-label="Previous card">‹</button><button type="button" class="cm-nav next" aria-label="Next card">›</button></div>'
         . '<div class="cm-dots" id="cmDots" aria-hidden="true">' . str_repeat('<i></i>', 7) . '</div><p class="cm-count" id="cmCount">1 / 7 · swipe →</p>'
-        . '<div class="cm-actions"><a class="ctl-btn ghost" href="images/control-manual/control-app-manual.pdf" download="WorshipJorja-Control-App-manual.pdf">Download the manual (PDF) 📄</a>' . $cta . '</div><p class="ctl-priv">🔒 Private &amp; secure. No location is taken and nothing is tracked unless you pay for the Control App.</p></section>';
+        . '<div class="cm-actions"><a class="ctl-btn ghost" href="images/control-manual/control-app-manual.pdf" download="WorshipJorja-Control-App-manual.pdf">Download the manual (PDF) 📄</a>' . $cta . '</div><p class="ctl-priv">🔒 Private &amp; secure. No location is taken and everything stays secure unless you pay for the Control App.</p></section>';
     return $h;
 }
 
