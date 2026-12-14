@@ -27,7 +27,7 @@ if (!$m && !$testAs) {
 <title>Control App • WORSHIP JORJA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;700&family=Pacifico&display=swap">
-<link rel="stylesheet" href="css/control.css?v=4">
+<link rel="stylesheet" href="css/control.css?v=5">
 </head><body class="ctl"><div id="top"></div>
 <div class="ctl-bg" aria-hidden="true"></div>
 <header class="ctl-top"><a href="index.html" class="ctl-brand">WORSHIP JORJA</a><span class="ctl-tag">CONTROL&nbsp;APP</span><a href="login.php?next=control" class="ctl-acct">Log in</a></header>
@@ -65,7 +65,7 @@ if (isset($_GET['guide']) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
 <title>How it works • Control App • WORSHIP JORJA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="css/control.css?v=4">
+<link rel="stylesheet" href="css/control.css?v=5">
 </head><body class="ctl"><div class="ctl-bg" aria-hidden="true"></div>
 <header class="ctl-top"><a href="index.html" class="ctl-brand">WORSHIP JORJA</a><span class="ctl-tag">CONTROL&nbsp;APP</span><a href="control.php" class="ctl-acct">‹ Back</a></header>
 <main class="ctl-phone">
@@ -266,7 +266,7 @@ function ctl_manual_html(string $cta = ''): string {
     }
     $h .= '</div><button type="button" class="cm-nav prev" aria-label="Previous card">‹</button><button type="button" class="cm-nav next" aria-label="Next card">›</button></div>'
         . '<div class="cm-dots" id="cmDots" aria-hidden="true">' . str_repeat('<i></i>', 7) . '</div><p class="cm-count" id="cmCount">1 / 7 · swipe →</p>'
-        . '<div class="cm-actions"><a class="ctl-btn ghost" href="images/control-manual/control-app-manual.pdf" download="WorshipJorja-Control-App-manual.pdf">Download the manual (PDF) 📄</a>' . $cta . '</div></section>';
+        . '<div class="cm-actions"><a class="ctl-btn ghost" href="images/control-manual/control-app-manual.pdf" download="WorshipJorja-Control-App-manual.pdf">Download the manual (PDF) 📄</a>' . $cta . '</div><p class="ctl-priv">🔒 Private &amp; secure. No location is taken and nothing is tracked unless you pay for the Control App.</p></section>';
     return $h;
 }
 
@@ -305,7 +305,7 @@ $handle = (string)($toy['handle'] ?? ($m['display_name'] ?? ''));
 <title>Control App • WORSHIP JORJA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="css/control.css?v=4">
+<link rel="stylesheet" href="css/control.css?v=5">
 </head><body class="ctl<?= $lock ? ' is-locked' : '' ?>"><div id="top"></div>
 <?php if ($testAs) { echo control_test_bar_html(); } ?>
 <div class="ctl-bg" aria-hidden="true"></div>

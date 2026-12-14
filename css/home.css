@@ -201,6 +201,7 @@ h2, h3, .members-title, .page-header h2 { font-family: var(--serif); letter-spac
 .wj-ctl-go.wj-btn { width: 100%; max-width: 420px; min-height: 60px; font-size: .98rem; }
 .wj-ctl-how { color: var(--wj-rose); font-size: .9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; padding: 6px; }
 .wj-ctl-how:hover { color: #fff; }
+.wj-ctl-priv { display: inline-block; margin: .9rem 0 0; padding: .3rem .75rem; border: 1px solid rgba(255,47,146,.35); border-radius: 999px; background: rgba(255,47,146,.08); font-size: .72rem; line-height: 1.4; color: #f3c4da; }
 .wj-ctl-fine { margin: .9rem 0 0; font-size: .74rem; color: #d8aec2; }
 @media (min-width: 760px) {
   .wj-ctl-card { padding: 3rem 2.6rem 2.6rem; }

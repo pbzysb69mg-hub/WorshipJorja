@@ -155,3 +155,5 @@ body:has(.rit-block) { overflow: hidden; }
 .cm-actions { display: grid; gap: 10px; margin-top: 14px; }
 .ctl-guest-cta { display: grid; gap: 10px; margin-top: 16px; }
 .ctl-how-link { margin: 10px 0 0; font-size: .8rem; } .ctl-how-link a { color: #f0c4b4; }
+
+.ctl-priv { display: inline-block; margin: 14px auto 0; padding: 5px 12px; border: 1px solid rgba(255,47,146,.35); border-radius: 999px; background: rgba(255,47,146,.08); font-size: .74rem; line-height: 1.45; color: #f3c4da; }
